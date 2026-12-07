@@ -988,6 +988,17 @@ function updateKPI(){
 }
 
 // ── PERIOD BUTTONS ─────────────────────────────────────────────────────────
+// collapse/expand a year's periods in the period bar (remembered per browser)
+function getCollapsedYears(){ try{return JSON.parse(localStorage.getItem('bixbit_collapsed_years')||'{}');}catch(e){return {};} }
+function isYearCollapsed(y,maxYear){
+  const m=getCollapsedYears();
+  if(m[y]!==undefined) return !!m[y];
+  return y<maxYear;   // by default older years are folded once a newer year exists
+}
+function setYearCollapsed(y,v){
+  const m=getCollapsedYears(); m[y]=v;
+  try{localStorage.setItem('bixbit_collapsed_years',JSON.stringify(m));}catch(e){}
+}
 function addYearBtn(container,y){
   const b=document.createElement('button');
   b.className='per-btn yr-btn'+(yearView===y?' on':'');
@@ -1000,15 +1011,22 @@ function renderPeriodBtns(){
     const container=document.getElementById(containerId); container.innerHTML='';
     const plist=Object.values(periods).map(function(p,i){return {p:p,i:i};})
       .sort(function(a,b){return ((periodYear(a.p)||0)-(periodYear(b.p)||0))||(a.i-b.i);}).map(function(x){return x.p;});
-    const multiYear=new Set(plist.map(periodYear)).size>1;
+    const maxYear=Math.max.apply(null,plist.map(periodYear).filter(Boolean).concat([0]));
     let lastYear=null;
     plist.forEach(p=>{
-      if(periodYear(p)!==lastYear && lastYear && containerId==='repPerBtns') addYearBtn(container,lastYear);
-      if(multiYear && periodYear(p)!==lastYear){
-        const yl=document.createElement('span'); yl.className='per-year'; yl.textContent=periodYear(p)||'—';
+      const y=periodYear(p);
+      if(y!==lastYear && lastYear && containerId==='repPerBtns' && !isYearCollapsed(lastYear,maxYear)) addYearBtn(container,lastYear);
+      if(y && y!==lastYear){
+        const col=isYearCollapsed(y,maxYear);
+        const n=plist.filter(function(q){return periodYear(q)===y;}).length;
+        const yl=document.createElement('button'); yl.className='per-year per-year-btn';
+        yl.textContent=(col?'▸ ':'▾ ')+y+(col?' ('+n+')':'');
+        yl.title=col?'Показать отчёты и планы '+y:'Скрыть отчёты и планы '+y;
+        yl.onclick=function(){ setYearCollapsed(y,!col); renderPeriodBtns(); };
         container.appendChild(yl);
       }
-      lastYear=periodYear(p);
+      lastYear=y;
+      if(y && isYearCollapsed(y,maxYear)) return;
       const wrap=document.createElement('span');
       wrap.style.cssText='display:inline-flex;align-items:center;margin-right:4px';
       const b=document.createElement('button');
@@ -1040,7 +1058,7 @@ function renderPeriodBtns(){
       }
       container.appendChild(wrap);
     });
-    if(lastYear && containerId==='repPerBtns') addYearBtn(container,lastYear);
+    if(lastYear && containerId==='repPerBtns' && !isYearCollapsed(lastYear,maxYear)) addYearBtn(container,lastYear);
   });
   document.getElementById('planPeriodName').textContent=periods[pid].label;
   document.getElementById('repPeriodName').textContent=repTitle();
@@ -3357,6 +3375,8 @@ body.dark{
 .per-btn.yr-btn{margin-left:8px;border-style:dashed}
 .per-btn.yr-btn.on{border-style:solid}
 #panel-report tbody td:first-child,#panel-plan tbody td:first-child{overflow-wrap:anywhere;word-break:break-word}
+.per-year-btn{background:none;border:none;cursor:pointer;font-family:inherit;padding:6px 8px;border-radius:6px;color:var(--ds-muted,#666)}
+.per-year-btn:hover{background:var(--ds-fill,#f5f4f4);color:var(--ds-text,#060606)}
 </style>
 </body>
 </html>
