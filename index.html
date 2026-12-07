@@ -2064,7 +2064,8 @@ function yearLatest(y){
   yearPeriods(y).forEach(function(p){
     p.tasks.forEach(function(t){
       if(!(t.name||'').trim()) return;
-      map[taskKey(t)]={t:t,q:periodQ(p),pid:p.id};
+      const k=taskKey(t), prev=map[k]?[map[k].t].concat(map[k].prev):[];
+      map[k]={t:t,q:periodQ(p),pid:p.id,prev:prev};
     });
   });
   return Object.values(map);
@@ -2077,7 +2078,14 @@ function extractUrls(str){return (String(str||'').match(/https?:\/\/[^\s]+/g)||[
 // ── YEAR VIEW (Report tab, read-only, same layout as a quarter) ──
 let yearView=null;           // null = quarter view, number = year
 function yearAllTasks(){     // latest version of every task in the year
-  return yearLatest(yearView).map(function(x){return Object.assign({},x.t,{_yq:x.q});});
+  return yearLatest(yearView).map(function(x){
+    const c=Object.assign({},x.t,{_yq:x.q});
+    // static fields (plan, files, approval) fall back to the nearest earlier quarter if the latest copy lost them
+    ['res_plan','files','agree'].forEach(function(f){
+      if(!(c[f]||'').trim()){ const e=x.prev.find(function(t){return (t[f]||'').trim();}); if(e) c[f]=e[f]; }
+    });
+    return c;
+  });
 }
 function statsTasks(){ return yearView?yearAllTasks():periods[pid].tasks; }
 function tableTasks(){
@@ -3348,6 +3356,7 @@ body.dark{
 #repBody textarea.ce[readonly]{cursor:default}
 .per-btn.yr-btn{margin-left:8px;border-style:dashed}
 .per-btn.yr-btn.on{border-style:solid}
+#panel-report tbody td:first-child,#panel-plan tbody td:first-child{overflow-wrap:anywhere;word-break:break-word}
 </style>
 </body>
 </html>
