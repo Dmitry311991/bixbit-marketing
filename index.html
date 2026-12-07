@@ -584,19 +584,22 @@ body.dark .ai-gen-btn:hover{color:#34d399;border-color:#34d399;background:#052e1
 <div class="panel" id="panel-report">
   <div class="period-bar">
     <div id="repPerBtns"></div>
-    <button class="new-per-btn" id="yearRepBtn" style="border-style:solid;border-color:var(--blue);color:var(--blue)">Годовой отчёт</button>
     <span class="period-name" id="repPeriodName"></span>
   </div>
   <div id="repStats" class="rep-grid"></div>
   <div class="filter-bar">
     <div class="search-row">
       <input class="srch" id="repSearch" placeholder="Поиск по отчёту...">
+      <select id="repYearScope" class="col-mgr-btn" style="display:none;cursor:pointer;border-style:solid">
+        <option value="done">Только выполненные</option>
+        <option value="all">Все задачи года</option>
+      </select>
       <button class="export-btn" id="exportRep">↓ CSV отчёт</button>
       <button class="ai-btn" id="exportPdfBtn" style="background:linear-gradient(135deg,#0040DD,#0075FF)">Скачать PDF</button>
     </div>
     <div class="dir-btns" id="repDirBtns"></div>
   </div>
-  <p class="rep-tbl-note">Статус синхронизируется с планом. Плановый результат — редактируется здесь и в плане одновременно. Фактический результат, файлы и комментарии — только в отчёте.</p>
+  <p class="rep-tbl-note" id="repNote">Статус синхронизируется с планом. Плановый результат — редактируется здесь и в плане одновременно. Фактический результат, файлы и комментарии — только в отчёте.</p>
   <div class="tbl-wrap">
     <table>
       <colgroup><col class="cn"><col style="width:13%"><col style="width:14%"><col style="width:14%"><col style="width:10%"><col style="width:11%"><col style="width:12%"></colgroup>
@@ -607,22 +610,6 @@ body.dark .ai-gen-btn:hover{color:#34d399;border-color:#34d399;background:#052e1
 </div>
 
 </div><!-- /body -->
-
-<!-- YEAR REPORT MODAL -->
-<div class="modal-bg" id="yearRepModal">
-  <div class="modal yr-modal">
-    <div class="yr-head">
-      <h3 style="margin:0">Годовой отчёт</h3>
-      <select id="yrSel" class="yr-sel"></select>
-      <button class="mbtn-cancel" id="yrClose" style="margin-left:auto">Закрыть</button>
-    </div>
-    <div id="yrBody"></div>
-    <div class="modal-btns">
-      <button class="mbtn-cancel" id="yrCsv">↓ CSV</button>
-      <button class="mbtn-ok" id="yrPdf">Скачать PDF</button>
-    </div>
-  </div>
-</div>
 
 <!-- NEXT YEAR PLAN MODAL -->
 <div class="modal-bg" id="nextYearModal">
@@ -1001,6 +988,13 @@ function updateKPI(){
 }
 
 // ── PERIOD BUTTONS ─────────────────────────────────────────────────────────
+function addYearBtn(container,y){
+  const b=document.createElement('button');
+  b.className='per-btn yr-btn'+(yearView===y?' on':'');
+  b.textContent='Годовой отчёт '+y;
+  b.onclick=function(){yearView=y; repDir='all'; renderAll();};
+  container.appendChild(b);
+}
 function renderPeriodBtns(){
   ['perBtns','repPerBtns'].forEach(containerId=>{
     const container=document.getElementById(containerId); container.innerHTML='';
@@ -1009,17 +1003,18 @@ function renderPeriodBtns(){
     const multiYear=new Set(plist.map(periodYear)).size>1;
     let lastYear=null;
     plist.forEach(p=>{
+      if(periodYear(p)!==lastYear && lastYear && containerId==='repPerBtns') addYearBtn(container,lastYear);
       if(multiYear && periodYear(p)!==lastYear){
-        lastYear=periodYear(p);
-        const yl=document.createElement('span'); yl.className='per-year'; yl.textContent=lastYear||'—';
+        const yl=document.createElement('span'); yl.className='per-year'; yl.textContent=periodYear(p)||'—';
         container.appendChild(yl);
       }
+      lastYear=periodYear(p);
       const wrap=document.createElement('span');
       wrap.style.cssText='display:inline-flex;align-items:center;margin-right:4px';
       const b=document.createElement('button');
-      b.className='per-btn'+(p.id===pid?' on':'');
+      b.className='per-btn'+(p.id===pid&&!(containerId==='repPerBtns'&&yearView)?' on':'');
       b.textContent=p.label;
-      b.onclick=function(){pid=p.id; planDir='all'; repDir='all'; renderAll();};
+      b.onclick=function(){pid=p.id; yearView=null; planDir='all'; repDir='all'; renderAll();};
       wrap.appendChild(b);
       // Delete button — only for periods that are NOT q1/q2/q3 (defaults)
       const isDefault = ['q1','q2'].includes(p.id); // only Q1 and Q2 are protected
@@ -1045,15 +1040,17 @@ function renderPeriodBtns(){
       }
       container.appendChild(wrap);
     });
+    if(lastYear && containerId==='repPerBtns') addYearBtn(container,lastYear);
   });
   document.getElementById('planPeriodName').textContent=periods[pid].label;
-  document.getElementById('repPeriodName').textContent=periods[pid].label;
+  document.getElementById('repPeriodName').textContent=repTitle();
+  applyRepMode();
   updateNextYearBtn();
 }
 
 // ── DIR BUTTONS ────────────────────────────────────────────────────────────
 function renderDirBtns(containerId, activeDir, onClick){
-  const tasks=periods[pid].tasks;
+  const tasks=(containerId==='repDirBtns'&&yearView)?tableTasks():periods[pid].tasks;
   const dirs=['all',...new Set(tasks.map(t=>t.dir))];
   const wrap=document.getElementById(containerId); wrap.innerHTML='';
   dirs.forEach(d=>{
@@ -1528,7 +1525,7 @@ function renderPlanTable(){
 
 // ── REPORT TABLE ──────────────────────────────────────────────────────────
 function repRows(){
-  return periods[pid].tasks.filter(function(t){
+  return (yearView?tableTasks():periods[pid].tasks).filter(function(t){
     if(repDir!=='all'&&t.dir!==repDir) return false;
     if(!repQ) return true;
     return (t.name+t.dir).toLowerCase().includes(repQ.toLowerCase());
@@ -1636,12 +1633,12 @@ function renderRepTable(){
   let h='';
   Object.keys(grp).forEach(function(d){
     h+='<tr class="sec-row"><td colspan="7">'+esc(d.toUpperCase())+' · '+grp[d].length+'</td></tr>';
-    grp[d].forEach(function(t){h+=repRowHTML(t);});
+    grp[d].forEach(function(t){h+=yearView?repRowHTMLYear(t):repRowHTML(t);});
   });
   if(!h) h='<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--ds-subtle);font-size:14px">Задачи не найдены</td></tr>';
   const tb=document.getElementById('repBody');
   tb.innerHTML=h;
-  tb.querySelectorAll('tr.dr').forEach(function(tr){bindRepRow(tr);});
+  if(!yearView) tb.querySelectorAll('tr.dr').forEach(function(tr){bindRepRow(tr);});
   // Multiple timing attempts to ensure correct heights
   requestAnimationFrame(function(){ autoHAll(tb); });
   setTimeout(function(){ autoHAll(tb); }, 50);
@@ -1672,7 +1669,7 @@ function syncPlanRow(id){
 
 // ── REPORT STATS ──────────────────────────────────────────────────────────
 function renderRepStats(){
-  const tasks=periods[pid].tasks;
+  const tasks=statsTasks();
   const dirs=[...new Set(tasks.map(function(t){return t.dir;}))];
   const total=tasks.length;
   const done=tasks.filter(function(t){return t.st==='Выполнено';}).length;
@@ -1717,7 +1714,7 @@ function renderRepStats(){
 
 // ── CSV EXPORT ─────────────────────────────────────────────────────────────
 function exportCSV(isRep){
-  const tasks=periods[pid].tasks;
+  const tasks=isRep?tableTasks():periods[pid].tasks;
   const head=isRep
     ?['Направление','Задача','Плановый результат','Фактический результат','Статус','Файлы','Комментарии','Согласование']
     :['Направление','Задача','Описание','Плановый результат','Статус','Согласование','Бюджет','Файлы','Комментарии'];
@@ -1727,7 +1724,7 @@ function exportCSV(isRep){
   const csv=[head].concat(rows).map(function(r){return r.map(function(v){return '"'+(v||'').replace(/"/g,'""')+'"';}).join(',');}).join('\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
-  a.download='bixbit_'+(isRep?'report':'plan')+'_'+pid+'.csv'; a.click();
+  a.download='bixbit_'+(isRep?'report':'plan')+'_'+((isRep&&yearView)?('year_'+yearView):pid)+'.csv'; a.click();
 }
 
 // ── DETAIL PANEL ──────────────────────────────────────────────────────────
@@ -2009,7 +2006,7 @@ document.getElementById('repSearch').addEventListener('input',function(){repQ=th
 document.getElementById('exportPlan').addEventListener('click',function(){exportCSV(false);});
 document.getElementById('exportRep').addEventListener('click',function(){exportCSV(true);});
 document.getElementById('exportPdfBtn').addEventListener('click',function(){
-  const tasks=periods[pid].tasks;
+  const tasks=statsTasks();
   const total=tasks.length;
   const done=tasks.filter(function(t){return t.st==='Выполнено';}).length;
   const prog=tasks.filter(function(t){return t.st==='В работе'||t.st==='Макет в дизайне'||t.st==='В тех отделе'||t.st==='У интегратора'||t.st==='В работе у интегратора'||t.st==='Согласование';}).length;
@@ -2018,10 +2015,10 @@ document.getElementById('exportPdfBtn').addEventListener('click',function(){
   const pct=total?Math.round(done/total*100):0;
 
   const grp={};
-  tasks.forEach(function(t){ if(!grp[t.dir]) grp[t.dir]=[]; grp[t.dir].push(t); });
+  tableTasks().forEach(function(t){ if(!grp[t.dir]) grp[t.dir]=[]; grp[t.dir].push(t); });
 
-  let html='<h1>BiXBiT — Отчёт по маркетингу</h1>'
-    +'<div class="pr-sub">'+esc(periods[pid].label)+' · сформировано '+new Date().toLocaleDateString('ru-RU')+'</div>'
+  let html='<h1>BiXBiT — '+(yearView?'Годовой отчёт':'Отчёт')+' по маркетингу</h1>'
+    +'<div class="pr-sub">'+esc(repTitle())+' · сформировано '+new Date().toLocaleDateString('ru-RU')+'</div>'
     +'<div class="pr-kpi">'
     +'<div>Всего задач<b>'+total+'</b></div>'
     +'<div>Выполнено<b>'+done+' ('+pct+'%)</b></div>'
@@ -2077,82 +2074,43 @@ function allYears(){
 }
 function extractUrls(str){return (String(str||'').match(/https?:\/\/[^\s]+/g)||[]);}
 
-function yearReportData(y){
-  const all=yearLatest(y);
-  const done=all.filter(function(x){return x.t.st==='Выполнено';});
-  const byQ={1:0,2:0,3:0,4:0};
-  done.forEach(function(x){if(byQ[x.q]!==undefined)byQ[x.q]++;});
-  const grp={};
-  done.forEach(function(x){(grp[x.t.dir]=grp[x.t.dir]||[]).push(x);});
-  return {y:y,total:all.length,done:done,byQ:byQ,grp:grp};
+// ── YEAR VIEW (Report tab, read-only, same layout as a quarter) ──
+let yearView=null;           // null = quarter view, number = year
+function yearAllTasks(){     // latest version of every task in the year
+  return yearLatest(yearView).map(function(x){return Object.assign({},x.t,{_yq:x.q});});
 }
-
-function renderYearReport(){
-  const y=+document.getElementById('yrSel').value;
-  const d=yearReportData(y);
-  const pct=d.total?Math.round(d.done.length/d.total*100):0;
-  let h='<div class="yr-kpi">'
-    +'<div>Задач за год<b>'+d.total+'</b></div>'
-    +'<div>Выполнено<b>'+d.done.length+' ('+pct+'%)</b></div>'
-    +[1,2,3,4].map(function(q){return '<div>Q'+q+'<b>'+d.byQ[q]+'</b></div>';}).join('')
-    +'</div>';
-  const dirs=Object.keys(d.grp);
-  if(!dirs.length) h+='<div class="yr-empty">За '+y+' год нет выполненных задач</div>';
-  dirs.forEach(function(dir){
-    h+='<div class="yr-sec">'+esc(dir)+' · '+d.grp[dir].length+'</div>';
-    d.grp[dir].forEach(function(x){
-      const t=x.t, urls=extractUrls(t.files);
-      h+='<div class="yr-task"><div><span class="yr-q">'+(x.q?'Q'+x.q:'—')+'</span></div>'
-        +'<div><b>'+esc(t.name)+'</b></div>'
-        +'<div><span class="yr-h">План</span>'+esc(t.res_plan||'—')+'</div>'
-        +'<div><span class="yr-h">Факт</span>'+esc(t.res_actual||'—')
-        +(urls.length?'<div style="margin-top:4px">'+urls.map(function(u){return '<div><a href="'+esc(u)+'" target="_blank">'+esc(shortUrl(u))+'</a></div>';}).join('')+'</div>':'')
-        +'</div></div>';
-    });
-  });
-  document.getElementById('yrBody').innerHTML=h;
+function statsTasks(){ return yearView?yearAllTasks():periods[pid].tasks; }
+function tableTasks(){
+  if(!yearView) return periods[pid].tasks;
+  const all=yearAllTasks();
+  return document.getElementById('repYearScope').value==='all'?all:all.filter(function(t){return t.st==='Выполнено';});
 }
-
-document.getElementById('yearRepBtn').addEventListener('click',function(){
-  const years=allYears();
-  if(!years.length){alert('Не найдено периодов с указанным годом в названии (например «Q1 2026»)');return;}
-  const cur=periodYear(periods[pid])||years[years.length-1];
-  const sel=document.getElementById('yrSel');
-  sel.innerHTML=years.map(function(y){return '<option value="'+y+'"'+(y===cur?' selected':'')+'>'+y+' год</option>';}).join('');
-  renderYearReport();
-  document.getElementById('yearRepModal').classList.add('open');
-});
-document.getElementById('yrSel').addEventListener('change',renderYearReport);
-document.getElementById('yrClose').addEventListener('click',function(){document.getElementById('yearRepModal').classList.remove('open');});
-document.getElementById('yrCsv').addEventListener('click',function(){
-  const y=+document.getElementById('yrSel').value;
-  const d=yearReportData(y);
-  const head=['Квартал','Направление','Задача','Плановый результат','Фактический результат','Файлы','Комментарии'];
-  const rows=d.done.map(function(x){return [x.q?'Q'+x.q:'',x.t.dir,x.t.name,x.t.res_plan,x.t.res_actual,x.t.files,x.t.comments];});
-  const csv=[head].concat(rows).map(function(r){return r.map(function(v){return '"'+String(v||'').replace(/"/g,'""')+'"';}).join(',');}).join('\n');
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));
-  a.download='bixbit_year_report_'+y+'.csv'; a.click();
-});
-document.getElementById('yrPdf').addEventListener('click',function(){
-  const y=+document.getElementById('yrSel').value;
-  const d=yearReportData(y);
-  const pct=d.total?Math.round(d.done.length/d.total*100):0;
-  let html='<h1>BiXBiT — Годовой отчёт по маркетингу</h1>'
-    +'<div class="pr-sub">'+y+' год · сформировано '+new Date().toLocaleDateString('ru-RU')+'</div>'
-    +'<div class="pr-kpi"><div>Задач за год<b>'+d.total+'</b></div><div>Выполнено<b>'+d.done.length+' ('+pct+'%)</b></div>'
-    +[1,2,3,4].map(function(q){return '<div>Q'+q+'<b>'+d.byQ[q]+'</b></div>';}).join('')+'</div>';
-  Object.keys(d.grp).forEach(function(dir){
-    html+='<div class="pr-sec">'+esc(dir.toUpperCase())+' · '+d.grp[dir].length+' задач</div>'
-      +'<table><thead><tr><th style="width:36px">Кв.</th><th>Задача</th><th>Плановый результат</th><th>Фактический результат</th></tr></thead><tbody>';
-    d.grp[dir].forEach(function(x){
-      html+='<tr><td>'+(x.q?'Q'+x.q:'')+'</td><td>'+esc(x.t.name)+'</td><td>'+esc(x.t.res_plan||'')+'</td><td>'+esc(x.t.res_actual||'')+'</td></tr>';
-    });
-    html+='</tbody></table>';
-  });
-  document.getElementById('printReport').innerHTML=html;
-  window.print();
-});
+function repTitle(){ return yearView?(yearView+' год'):periods[pid].label; }
+function applyRepMode(){
+  document.getElementById('repYearScope').style.display=yearView?'':'none';
+  document.getElementById('repNote').textContent=yearView
+    ?'Годовой отчёт собран из всех кварталов года. Если задача повторяется в нескольких кварталах, показано её состояние в последнем из них. Редактирование — в отчётах кварталов.'
+    :'Статус синхронизируется с планом. Плановый результат — редактируется здесь и в плане одновременно. Фактический результат, файлы и комментарии — только в отчёте.';
+}
+function repRowHTMLYear(t){
+  const sc=sCls(t.st);
+  const lines=String(t.files||'').split(/\n+/).map(function(x){return x.trim();}).filter(Boolean);
+  const files=lines.map(function(l){
+    const urls=extractUrls(l);
+    return urls.length?urls.map(function(u){return '<div class="fl-link"><a href="'+esc(u)+'" target="_blank" title="'+esc(u)+'">'+esc(shortUrl(u))+'</a></div>';}).join('')
+                      :'<div style="font-size:12px;color:var(--ds-muted)">'+esc(l)+'</div>';
+  }).join('');
+  return '<tr class="dr" data-id="'+t.id+'">'
+    +'<td data-label="Задача" style="font-weight:600;font-size:14px">'+esc(t.name)+'<br><span style="font-size:12px;color:var(--ds-muted);font-weight:400">'+esc(t.dir)+'</span> <span class="yr-q">'+(t._yq?'Q'+t._yq:'—')+'</span></td>'
+    +'<td data-label="Плановый результат"><textarea class="ce" readonly rows="1">'+esc(t.res_plan)+'</textarea></td>'
+    +'<td data-label="Фактический результат"><textarea class="ce" readonly rows="1">'+esc(t.res_actual)+'</textarea></td>'
+    +'<td data-label="Комментарии"><textarea class="ce" readonly rows="1">'+esc(t.comments)+'</textarea></td>'
+    +'<td data-label="Статус"><select class="sst '+sc+'" disabled><option>'+esc(t.st)+'</option></select></td>'
+    +'<td data-label="Файлы"><div class="fl fl-wrap">'+files+'</div></td>'
+    +'<td data-label="Согласование" style="font-size:13px;color:var(--ds-muted)">'+esc(t.agree)+'</td>'
+    +'</tr>';
+}
+document.getElementById('repYearScope').addEventListener('change',function(){repDir='all';renderAll();});
 
 // ── Next-year plan ──
 const QMONTHS={1:['Январь – Март','JAN–MAR'],2:['Апрель – Июнь','APR–JUN'],3:['Июль – Сентябрь','JUL–SEP'],4:['Октябрь – Декабрь','OCT–DEC']};
@@ -2246,7 +2204,7 @@ document.getElementById('nyOk').addEventListener('click',async function(){
     });
     clones.forEach(function(t){target.tasks.push(t);});
     await Promise.all(clones.map(function(t){return dbSaveTask(t,targetId);}));
-    pid=targetId; planDir='all'; repDir='all';
+    pid=targetId; yearView=null; planDir='all'; repDir='all';
     document.getElementById('nextYearModal').classList.remove('open');
     renderAll();
     alert('Готово: '+(dst.length?'':'созданы Q1–Q4 '+ni.dst+'. ')+'перенесено задач: '+clones.length);
@@ -3386,6 +3344,10 @@ body.dark{
 .ny-row input{margin-top:2px}
 .ny-st{margin-left:auto;font-size:10px;color:var(--ds-muted,#666);white-space:nowrap}
 .per-year{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--ds-muted,#666);margin:0 6px 0 10px;align-self:center}
+#repBody select.sst:disabled{opacity:1;cursor:default;-webkit-text-fill-color:currentColor}
+#repBody textarea.ce[readonly]{cursor:default}
+.per-btn.yr-btn{margin-left:8px;border-style:dashed}
+.per-btn.yr-btn.on{border-style:solid}
 </style>
 </body>
 </html>
