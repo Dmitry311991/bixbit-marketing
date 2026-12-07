@@ -548,6 +548,7 @@ body.dark .ai-gen-btn:hover{color:#34d399;border-color:#34d399;background:#052e1
   <div class="period-bar">
     <div id="perBtns"></div>
     <button class="new-per-btn" id="newPerBtn">＋ Новый период</button>
+    <button class="new-per-btn" id="nextYearBtn" style="border-style:solid;border-color:var(--blue);color:var(--blue)">＋ План на следующий год</button>
     <button class="new-per-btn" id="globalSearchBtn" style="border-style:solid;border-color:var(--blue);color:var(--blue)">Искать везде</button>
     <span class="period-name" id="planPeriodName"></span>
   </div>
@@ -583,6 +584,7 @@ body.dark .ai-gen-btn:hover{color:#34d399;border-color:#34d399;background:#052e1
 <div class="panel" id="panel-report">
   <div class="period-bar">
     <div id="repPerBtns"></div>
+    <button class="new-per-btn" id="yearRepBtn" style="border-style:solid;border-color:var(--blue);color:var(--blue)">Годовой отчёт</button>
     <span class="period-name" id="repPeriodName"></span>
   </div>
   <div id="repStats" class="rep-grid"></div>
@@ -605,6 +607,38 @@ body.dark .ai-gen-btn:hover{color:#34d399;border-color:#34d399;background:#052e1
 </div>
 
 </div><!-- /body -->
+
+<!-- YEAR REPORT MODAL -->
+<div class="modal-bg" id="yearRepModal">
+  <div class="modal yr-modal">
+    <div class="yr-head">
+      <h3 style="margin:0">Годовой отчёт</h3>
+      <select id="yrSel" class="yr-sel"></select>
+      <button class="mbtn-cancel" id="yrClose" style="margin-left:auto">Закрыть</button>
+    </div>
+    <div id="yrBody"></div>
+    <div class="modal-btns">
+      <button class="mbtn-cancel" id="yrCsv">↓ CSV</button>
+      <button class="mbtn-ok" id="yrPdf">Скачать PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEXT YEAR PLAN MODAL -->
+<div class="modal-bg" id="nextYearModal">
+  <div class="modal yr-modal">
+    <h3 id="nyTitle">План на следующий год</h3>
+    <div id="nyInfo" class="yr-note"></div>
+    <div id="nyTargetWrap" style="display:none;margin-bottom:10px"><label>Перенести в период</label><select id="nyTarget"></select></div>
+    <label class="ny-all"><input type="checkbox" id="nyAll" checked> Перенести незавершённые задачи <span id="nyCnt"></span></label>
+    <div id="nyList" class="ny-list"></div>
+    <div class="yr-note">При переносе: статус → «В ожидании», факт и комментарии очищаются, срок сбрасывается. Исходные задачи остаются в старом году.</div>
+    <div class="modal-btns">
+      <button class="mbtn-cancel" id="nyCancel">Отмена</button>
+      <button class="mbtn-ok" id="nyOk">Создать</button>
+    </div>
+  </div>
+</div>
 
 <!-- NEW PERIOD MODAL -->
 <div class="modal-bg" id="newPerModal">
@@ -970,7 +1004,16 @@ function updateKPI(){
 function renderPeriodBtns(){
   ['perBtns','repPerBtns'].forEach(containerId=>{
     const container=document.getElementById(containerId); container.innerHTML='';
-    Object.values(periods).forEach(p=>{
+    const plist=Object.values(periods).map(function(p,i){return {p:p,i:i};})
+      .sort(function(a,b){return ((periodYear(a.p)||0)-(periodYear(b.p)||0))||(a.i-b.i);}).map(function(x){return x.p;});
+    const multiYear=new Set(plist.map(periodYear)).size>1;
+    let lastYear=null;
+    plist.forEach(p=>{
+      if(multiYear && periodYear(p)!==lastYear){
+        lastYear=periodYear(p);
+        const yl=document.createElement('span'); yl.className='per-year'; yl.textContent=lastYear||'—';
+        container.appendChild(yl);
+      }
       const wrap=document.createElement('span');
       wrap.style.cssText='display:inline-flex;align-items:center;margin-right:4px';
       const b=document.createElement('button');
@@ -1005,6 +1048,7 @@ function renderPeriodBtns(){
   });
   document.getElementById('planPeriodName').textContent=periods[pid].label;
   document.getElementById('repPeriodName').textContent=periods[pid].label;
+  updateNextYearBtn();
 }
 
 // ── DIR BUTTONS ────────────────────────────────────────────────────────────
@@ -1997,6 +2041,217 @@ document.getElementById('exportPdfBtn').addEventListener('click',function(){
 
   document.getElementById('printReport').innerHTML=html;
   window.print();
+});
+
+// ── YEAR REPORT + NEXT-YEAR PLAN ───────────────────────────────────────────
+function periodYear(p){
+  const m=((p.label||'')+' '+(p.code||'')).match(/20\d\d/);
+  return m?+m[0]:null;
+}
+function periodQ(p){
+  const m=((p.label||'')+' '+(p.code||'')).match(/Q\s?([1-4])/i);
+  return m?+m[1]:null;
+}
+function yearPeriods(y){
+  return Object.values(periods).map(function(p,i){return {p:p,i:i};})
+    .filter(function(x){return periodYear(x.p)===y;})
+    .sort(function(a,b){return ((periodQ(a.p)||9)-(periodQ(b.p)||9))||(a.i-b.i);})
+    .map(function(x){return x.p;});
+}
+function taskKey(t){
+  return (t.dir||'').trim().toLowerCase()+'||'+(t.name||'').trim().toLowerCase().replace(/\s+/g,' ');
+}
+// Latest version of every task within a year (later quarter wins)
+function yearLatest(y){
+  const map={};
+  yearPeriods(y).forEach(function(p){
+    p.tasks.forEach(function(t){
+      if(!(t.name||'').trim()) return;
+      map[taskKey(t)]={t:t,q:periodQ(p),pid:p.id};
+    });
+  });
+  return Object.values(map);
+}
+function allYears(){
+  return [...new Set(Object.values(periods).map(periodYear).filter(Boolean))].sort();
+}
+function extractUrls(str){return (String(str||'').match(/https?:\/\/[^\s]+/g)||[]);}
+
+function yearReportData(y){
+  const all=yearLatest(y);
+  const done=all.filter(function(x){return x.t.st==='Выполнено';});
+  const byQ={1:0,2:0,3:0,4:0};
+  done.forEach(function(x){if(byQ[x.q]!==undefined)byQ[x.q]++;});
+  const grp={};
+  done.forEach(function(x){(grp[x.t.dir]=grp[x.t.dir]||[]).push(x);});
+  return {y:y,total:all.length,done:done,byQ:byQ,grp:grp};
+}
+
+function renderYearReport(){
+  const y=+document.getElementById('yrSel').value;
+  const d=yearReportData(y);
+  const pct=d.total?Math.round(d.done.length/d.total*100):0;
+  let h='<div class="yr-kpi">'
+    +'<div>Задач за год<b>'+d.total+'</b></div>'
+    +'<div>Выполнено<b>'+d.done.length+' ('+pct+'%)</b></div>'
+    +[1,2,3,4].map(function(q){return '<div>Q'+q+'<b>'+d.byQ[q]+'</b></div>';}).join('')
+    +'</div>';
+  const dirs=Object.keys(d.grp);
+  if(!dirs.length) h+='<div class="yr-empty">За '+y+' год нет выполненных задач</div>';
+  dirs.forEach(function(dir){
+    h+='<div class="yr-sec">'+esc(dir)+' · '+d.grp[dir].length+'</div>';
+    d.grp[dir].forEach(function(x){
+      const t=x.t, urls=extractUrls(t.files);
+      h+='<div class="yr-task"><div><span class="yr-q">'+(x.q?'Q'+x.q:'—')+'</span></div>'
+        +'<div><b>'+esc(t.name)+'</b></div>'
+        +'<div><span class="yr-h">План</span>'+esc(t.res_plan||'—')+'</div>'
+        +'<div><span class="yr-h">Факт</span>'+esc(t.res_actual||'—')
+        +(urls.length?'<div style="margin-top:4px">'+urls.map(function(u){return '<div><a href="'+esc(u)+'" target="_blank">'+esc(shortUrl(u))+'</a></div>';}).join('')+'</div>':'')
+        +'</div></div>';
+    });
+  });
+  document.getElementById('yrBody').innerHTML=h;
+}
+
+document.getElementById('yearRepBtn').addEventListener('click',function(){
+  const years=allYears();
+  if(!years.length){alert('Не найдено периодов с указанным годом в названии (например «Q1 2026»)');return;}
+  const cur=periodYear(periods[pid])||years[years.length-1];
+  const sel=document.getElementById('yrSel');
+  sel.innerHTML=years.map(function(y){return '<option value="'+y+'"'+(y===cur?' selected':'')+'>'+y+' год</option>';}).join('');
+  renderYearReport();
+  document.getElementById('yearRepModal').classList.add('open');
+});
+document.getElementById('yrSel').addEventListener('change',renderYearReport);
+document.getElementById('yrClose').addEventListener('click',function(){document.getElementById('yearRepModal').classList.remove('open');});
+document.getElementById('yrCsv').addEventListener('click',function(){
+  const y=+document.getElementById('yrSel').value;
+  const d=yearReportData(y);
+  const head=['Квартал','Направление','Задача','Плановый результат','Фактический результат','Файлы','Комментарии'];
+  const rows=d.done.map(function(x){return [x.q?'Q'+x.q:'',x.t.dir,x.t.name,x.t.res_plan,x.t.res_actual,x.t.files,x.t.comments];});
+  const csv=[head].concat(rows).map(function(r){return r.map(function(v){return '"'+String(v||'').replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download='bixbit_year_report_'+y+'.csv'; a.click();
+});
+document.getElementById('yrPdf').addEventListener('click',function(){
+  const y=+document.getElementById('yrSel').value;
+  const d=yearReportData(y);
+  const pct=d.total?Math.round(d.done.length/d.total*100):0;
+  let html='<h1>BiXBiT — Годовой отчёт по маркетингу</h1>'
+    +'<div class="pr-sub">'+y+' год · сформировано '+new Date().toLocaleDateString('ru-RU')+'</div>'
+    +'<div class="pr-kpi"><div>Задач за год<b>'+d.total+'</b></div><div>Выполнено<b>'+d.done.length+' ('+pct+'%)</b></div>'
+    +[1,2,3,4].map(function(q){return '<div>Q'+q+'<b>'+d.byQ[q]+'</b></div>';}).join('')+'</div>';
+  Object.keys(d.grp).forEach(function(dir){
+    html+='<div class="pr-sec">'+esc(dir.toUpperCase())+' · '+d.grp[dir].length+' задач</div>'
+      +'<table><thead><tr><th style="width:36px">Кв.</th><th>Задача</th><th>Плановый результат</th><th>Фактический результат</th></tr></thead><tbody>';
+    d.grp[dir].forEach(function(x){
+      html+='<tr><td>'+(x.q?'Q'+x.q:'')+'</td><td>'+esc(x.t.name)+'</td><td>'+esc(x.t.res_plan||'')+'</td><td>'+esc(x.t.res_actual||'')+'</td></tr>';
+    });
+    html+='</tbody></table>';
+  });
+  document.getElementById('printReport').innerHTML=html;
+  window.print();
+});
+
+// ── Next-year plan ──
+const QMONTHS={1:['Январь – Март','JAN–MAR'],2:['Апрель – Июнь','APR–JUN'],3:['Июль – Сентябрь','JUL–SEP'],4:['Октябрь – Декабрь','OCT–DEC']};
+function nextYearInfo(){
+  const src=periodYear(periods[pid])||allYears().slice(-1)[0]||new Date().getFullYear();
+  return {src:src,dst:src+1};
+}
+function updateNextYearBtn(){
+  const b=document.getElementById('nextYearBtn'); if(!b) return;
+  b.textContent='＋ План на '+nextYearInfo().dst;
+}
+let nyItems=[];
+function openNextYearModal(){
+  const ni=nextYearInfo();
+  const dstPeriods=yearPeriods(ni.dst);
+  const exists=dstPeriods.length>0;
+  document.getElementById('nyTitle').textContent='План на '+ni.dst+' год';
+  document.getElementById('nyInfo').textContent=exists
+    ?'Периоды '+ni.dst+' уже созданы ('+dstPeriods.map(function(p){return periodQ(p)?'Q'+periodQ(p):p.label;}).join(', ')+'). Можно добавить в них задачи из '+ni.src+'.'
+    :'Будут созданы 4 периода: Q1–Q4 '+ni.dst+'. Незавершённые задачи '+ni.src+' года попадут в Q1 (можно снять галочки).';
+  const tw=document.getElementById('nyTargetWrap');
+  if(exists){
+    tw.style.display='';
+    const q1=dstPeriods.find(function(p){return periodQ(p)===1;})||dstPeriods[0];
+    document.getElementById('nyTarget').innerHTML=dstPeriods.map(function(p){return '<option value="'+p.id+'"'+(p===q1?' selected':'')+'>'+esc(p.label)+'</option>';}).join('');
+  } else tw.style.display='none';
+  document.getElementById('nyOk').textContent=exists?'Перенести':'Создать план';
+  // unfinished = latest version in source year is not done
+  const have={};
+  if(exists){ const tp=dstPeriods.find(function(p){return p.id===document.getElementById('nyTarget').value;}); if(tp) tp.tasks.forEach(function(t){have[taskKey(t)]=1;}); }
+  nyItems=yearLatest(ni.src).filter(function(x){return x.t.st!=='Выполнено';});
+  nyItems.forEach(function(x){x.dup=!!have[taskKey(x.t)];});
+  renderNyList();
+  document.getElementById('nextYearModal').classList.add('open');
+}
+function renderNyList(){
+  const grp={};
+  nyItems.forEach(function(x,i){(grp[x.t.dir]=grp[x.t.dir]||[]).push({x:x,i:i});});
+  let h='';
+  Object.keys(grp).forEach(function(dir){
+    h+='<div class="ny-dir">'+esc(dir)+'</div>';
+    grp[dir].forEach(function(o){
+      h+='<label class="ny-row'+(o.x.dup?' dis':'')+'"><input type="checkbox" class="ny-cb" data-i="'+o.i+'"'+(o.x.dup?' disabled':' checked')+'>'
+        +'<span>'+esc(o.x.t.name)+'</span><span class="ny-st">'+(o.x.dup?'уже в плане':esc(o.x.t.st||'')+(o.x.q?' · Q'+o.x.q:''))+'</span></label>';
+    });
+  });
+  if(!h) h='<div class="yr-empty">Незавершённых задач нет</div>';
+  document.getElementById('nyList').innerHTML=h;
+  document.querySelectorAll('#nyList .ny-cb').forEach(function(cb){cb.addEventListener('change',nyCount);});
+  nyCount();
+}
+function nyCount(){
+  const cbs=[...document.querySelectorAll('#nyList .ny-cb:not(:disabled)')];
+  const n=cbs.filter(function(c){return c.checked;}).length;
+  document.getElementById('nyCnt').textContent='('+n+' из '+cbs.length+')';
+  const all=document.getElementById('nyAll');
+  all.checked=cbs.length>0&&n===cbs.length;
+}
+document.getElementById('nextYearBtn').addEventListener('click',openNextYearModal);
+document.getElementById('nyCancel').addEventListener('click',function(){document.getElementById('nextYearModal').classList.remove('open');});
+document.getElementById('nyAll').addEventListener('change',function(){
+  const v=this.checked;
+  document.querySelectorAll('#nyList .ny-cb:not(:disabled)').forEach(function(c){c.checked=v;});
+  nyCount();
+});
+document.getElementById('nyTarget').addEventListener('change',function(){
+  const tp=periods[this.value]; const have={};
+  if(tp) tp.tasks.forEach(function(t){have[taskKey(t)]=1;});
+  nyItems.forEach(function(x){x.dup=!!have[taskKey(x.t)];});
+  renderNyList();
+});
+document.getElementById('nyOk').addEventListener('click',async function(){
+  const btn=this; btn.disabled=true;
+  try{
+    const ni=nextYearInfo();
+    let dst=yearPeriods(ni.dst);
+    let targetId;
+    if(!dst.length){
+      const base=Date.now();
+      for(let q=1;q<=4;q++){
+        const id='per'+(base+q);
+        periods[id]={id:id,label:'Q'+q+' '+ni.dst+' · '+QMONTHS[q][0],code:'Q'+q+'_'+ni.dst+' · '+QMONTHS[q][1],tasks:[]};
+        await dbSavePeriod(periods[id]);
+        if(q===1) targetId=id;
+      }
+    } else targetId=document.getElementById('nyTarget').value;
+    const picked=[...document.querySelectorAll('#nyList .ny-cb:checked')].map(function(c){return nyItems[+c.dataset.i];});
+    const target=periods[targetId];
+    const clones=picked.map(function(x){
+      return Object.assign({},x.t,{id:nextId++,st:'В ожидании',res_actual:'',comments:'',due:''});
+    });
+    clones.forEach(function(t){target.tasks.push(t);});
+    await Promise.all(clones.map(function(t){return dbSaveTask(t,targetId);}));
+    pid=targetId; planDir='all'; repDir='all';
+    document.getElementById('nextYearModal').classList.remove('open');
+    renderAll();
+    alert('Готово: '+(dst.length?'':'созданы Q1–Q4 '+ni.dst+'. ')+'перенесено задач: '+clones.length);
+  }catch(e){ console.error(e); alert('Ошибка: '+e.message); }
+  btn.disabled=false;
 });
 
 // ── DARK THEME ─────────────────────────────────────────────────────────────
@@ -3108,6 +3363,29 @@ body.dark{
   #printReport td{border-color:#e5e5e5}
   #printReport .pr-sec{color:#7b0138;font-family:'Onest',sans-serif}
 }
+
+/* ── Year report / next-year plan ── */
+.yr-modal{width:860px;max-width:94vw}
+.yr-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.yr-sel{font:inherit;font-size:13px;font-weight:600;padding:6px 10px;border:1.5px solid var(--ds-border,#e5e5e5);border-radius:8px;background:var(--ds-fill,#f5f4f4);color:var(--ds-text,#060606)}
+.yr-kpi{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.yr-kpi>div{flex:1 1 130px;border:1px solid var(--ds-border,#e5e5e5);border-radius:8px;padding:10px 12px;font-size:11px;color:var(--ds-muted,#666);text-transform:uppercase;letter-spacing:.05em}
+.yr-kpi b{display:block;font-size:20px;font-weight:600;color:var(--ds-text,#060606);text-transform:none;letter-spacing:0;margin-top:2px}
+.yr-sec{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ds-muted,#666);margin:16px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--ds-border,#e5e5e5)}
+.yr-task{display:grid;grid-template-columns:44px 1.2fr 1fr 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--ds-border,#e5e5e5);font-size:12px;line-height:1.45}
+.yr-task .yr-h{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--ds-muted,#666);display:block;margin-bottom:2px}
+.yr-q{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;background:var(--ds-fill,#f5f4f4);color:var(--ds-text,#060606);height:fit-content}
+.yr-task a{color:var(--blue,#0075FF);word-break:break-all}
+.yr-note{font-size:12px;color:var(--ds-muted,#666);margin:8px 0;line-height:1.45}
+.yr-empty{padding:24px;text-align:center;color:var(--ds-muted,#666);font-size:13px}
+.ny-all{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin:6px 0}
+.ny-list{max-height:46vh;overflow-y:auto;border:1px solid var(--ds-border,#e5e5e5);border-radius:8px;padding:6px 12px;margin-bottom:8px}
+.ny-dir{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ds-muted,#666);margin:10px 0 4px}
+.ny-row{display:flex;gap:8px;align-items:flex-start;font-size:12px;padding:4px 0;line-height:1.4}
+.ny-row.dis{opacity:.45}
+.ny-row input{margin-top:2px}
+.ny-st{margin-left:auto;font-size:10px;color:var(--ds-muted,#666);white-space:nowrap}
+.per-year{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--ds-muted,#666);margin:0 6px 0 10px;align-self:center}
 </style>
 </body>
 </html>
