@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BiXBiT Digital · План и факт</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Onest:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --page:#f9f9f9;--surface:#fff;--fill:#f5f4f4;--hover:#f5f4f4;--border:#e5e5e5;--border-soft:#f2f2f2;--border-strong:#d2cece;
+  --text:#060606;--muted:#666;--subtle:#808080;--disabled:#b5b5b5;
+  --primary:#7b0138;--primary-hover:#a31455;--primary-active:#5f012c;--hl:#fbf4f7;--hl2:#f6e4ec;
+  --sel:#060606;--sel-c:#fff;--sel-hover:#262525;
+  --sec:rgba(6,6,6,.08);--sec-h:rgba(6,6,6,.12);--sec-a:rgba(6,6,6,.16);
+  --focus:#c8417e;--mask:rgba(6,6,6,.4);
+  --bar:#060606;--bar-track:#f2f2f2;--bar-hl:#7b0138;
+  --ok-bg:#f0faf5;--ok-fg:#1a613d;--ok-bd:#abe5c9;--ok:#257e52;
+  --info-bg:#f1f5f9;--info-fg:#2e4c6b;--info-bd:#bacee0;--info:#5a82ab;
+  --warn-bg:#fbf6ef;--warn-fg:#755418;--warn-bd:#eed8b2;--warn:#cc9633;
+  --err-bg:#fbf0ef;--err-fg:#862b1d;--err-bd:#efc0b5;--err:#c9513b;
+  --neu-bg:#f5f4f4;--neu-fg:#3c3c3c;--neu-bd:#d2cece;--neu:#9b9b9b;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --page:#1b1a1a;--surface:#161515;--fill:#1b1a1a;--hover:#262525;--border:#262525;--border-soft:#262525;--border-strong:#3c3c3c;
+  --text:#fff;--muted:#9b9b9b;--subtle:#808080;--disabled:#3c3c3c;
+  --primary:#c8417e;--primary-hover:#d68faf;--primary-active:#a31455;--hl:#262525;--hl2:#2f0116;
+  --sel:#fff;--sel-c:#060606;--sel-hover:#f2f2f2;
+  --sec:rgba(255,255,255,.10);--sec-h:rgba(255,255,255,.15);--sec-a:rgba(255,255,255,.20);
+  --focus:#fff;--mask:rgba(6,6,6,.6);
+  --bar:#fff;--bar-track:#262525;--bar-hl:#c8417e;
+  --ok-bg:#081f14;--ok-fg:#60c794;--ok-bd:#144b30;--ok:#60c794;
+  --info-bg:#101923;--info-fg:#799ec3;--info-bd:#243b53;--info:#799ec3;
+  --warn-bg:#33250b;--warn-fg:#d8aa5a;--warn-bd:#553d12;--warn:#d8aa5a;
+  --err-bg:#2e0e09;--err-fg:#da7262;--err-bd:#4d1810;--err:#da7262;
+  --neu-bg:#1b1a1a;--neu-fg:#d2cece;--neu-bd:#3c3c3c;--neu:#808080;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --page:#1b1a1a;--surface:#161515;--fill:#1b1a1a;--hover:#262525;--border:#262525;--border-soft:#262525;--border-strong:#3c3c3c;
+  --text:#fff;--muted:#9b9b9b;--subtle:#808080;--disabled:#3c3c3c;
+  --primary:#c8417e;--primary-hover:#d68faf;--primary-active:#a31455;--hl:#262525;--hl2:#2f0116;
+  --sel:#fff;--sel-c:#060606;--sel-hover:#f2f2f2;
+  --sec:rgba(255,255,255,.10);--sec-h:rgba(255,255,255,.15);--sec-a:rgba(255,255,255,.20);
+  --focus:#fff;--mask:rgba(6,6,6,.6);
+  --bar:#fff;--bar-track:#262525;--bar-hl:#c8417e;
+  --ok-bg:#081f14;--ok-fg:#60c794;--ok-bd:#144b30;--ok:#60c794;
+  --info-bg:#101923;--info-fg:#799ec3;--info-bd:#243b53;--info:#799ec3;
+  --warn-bg:#33250b;--warn-fg:#d8aa5a;--warn-bd:#553d12;--warn:#d8aa5a;
+  --err-bg:#2e0e09;--err-fg:#da7262;--err-bd:#4d1810;--err:#da7262;
+  --neu-bg:#1b1a1a;--neu-fg:#d2cece;--neu-bd:#3c3c3c;--neu:#808080;
+  color-scheme:dark}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--page);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input,textarea,select{font-family:inherit}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+h1,h2,h3,.onest{font-family:'Onest',sans-serif;letter-spacing:-.01em}
+
+/* header */
+.hdr{background:#060606;color:#fff;border-bottom:1px solid #262525;position:sticky;top:0;z-index:20}
+.hdr-in{max-width:1320px;margin:0 auto;padding:16px 28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.hdr-logo svg{width:130px;height:auto;display:block}
+.hdr-title{display:flex;flex-direction:column;gap:2px}
+.hdr-title b{font-family:'Onest',sans-serif;font-weight:600;font-size:15px}
+.hdr-title span{font-size:11px;color:rgba(255,255,255,.6);letter-spacing:.04em;text-transform:uppercase}
+.pills{display:flex;gap:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px;margin-left:8px}
+.pill{border:none;background:transparent;color:rgba(255,255,255,.7);font-size:14px;font-weight:500;padding:6px 18px;border-radius:999px;cursor:pointer;letter-spacing:-.01em}
+.pill:hover{background:rgba(255,255,255,.10);color:#fff}
+.pill.on{background:#fff;color:#060606}
+.hdr-act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:none;border-radius:2px;font-size:11px;font-weight:500;line-height:1.3;text-transform:uppercase;letter-spacing:.02em;padding:10px 14px;cursor:pointer;transition:background .12s;white-space:nowrap}
+.btn-dk{background:rgba(255,255,255,.10);color:#fff}.btn-dk:hover{background:rgba(255,255,255,.15)}.btn-dk:active{background:rgba(255,255,255,.2)}
+.btn-acc{background:#7b0138;color:#fff}.btn-acc:hover{background:#a31455}.btn-acc:active{background:#5f012c}
+.btn-sec{background:var(--sec);color:var(--text)}.btn-sec:hover{background:var(--sec-h)}
+.btn-pri{background:var(--sel);color:var(--sel-c)}.btn-pri:hover{background:var(--sel-hover)}
+.btn:disabled{opacity:.4;cursor:default}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.hdr .btn:focus-visible{outline-color:#fff}
+
+.wrap{max-width:1320px;margin:0 auto;padding:24px 28px 64px}
+.srcbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);margin-bottom:20px}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:4px;background:var(--fill);border:1px solid var(--border);font-size:12px;color:var(--text)}
+.chip i{width:8px;height:8px;border-radius:999px;display:inline-block}
+.sec{margin-top:32px}
+.sec-h{display:flex;align-items:baseline;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.sec-h h2{font-size:24px;font-weight:600}
+.sec-h p{color:var(--muted);font-size:13px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:4px}
+.grid>*{min-width:0}
+.kpi-v small{white-space:nowrap}
+.over{color:var(--warn-fg)}
+.grid{display:grid;gap:12px}
+.g6{grid-template-columns:repeat(6,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+
+/* KPI tile */
+.kpi{padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.kpi-l{font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;display:flex;justify-content:space-between;gap:6px}
+.kpi-v{font-family:'Onest',sans-serif;font-size:30px;font-weight:600;letter-spacing:-.01em;line-height:1.1}
+.kpi-v small{font-size:14px;color:var(--muted);font-weight:500}
+.kpi-s{font-size:12px;color:var(--muted)}
+.kpi-empty{color:var(--disabled)}
+.track{height:6px;background:var(--bar-track);border-radius:2px;overflow:hidden;position:relative}
+.track>span{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:2px}
+.track.hl>span{background:var(--bar-hl)}
+.delta{font-size:12px;font-weight:600;white-space:nowrap}
+.d-ok{color:var(--ok)}.d-bad{color:var(--err)}.d-flat{color:var(--muted)}
+.src{font-size:10px;font-weight:500;letter-spacing:.04em;color:var(--subtle)}
+.edit-link{background:none;border:none;color:var(--muted);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-size:12px;padding:0;align-self:flex-start}
+.edit-link:hover{color:var(--text)}
+
+/* AI */
+.ai{padding:20px 24px}
+.ai-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.ai-top h3{font-size:18px;font-weight:600}
+.ai-empty{color:var(--muted);font-size:14px}
+.ai-sum{font-size:15px;line-height:1.6;margin:8px 0 16px;max-width:900px}
+.ai-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ai-col{border:1px solid var(--border);border-radius:4px;padding:14px 16px}
+.ai-col h4{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.ai-col ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.ai-col li{font-size:13px;line-height:1.45}
+.ai-col li b{font-weight:600}
+.dot{width:8px;height:8px;border-radius:999px;display:inline-block;flex:none}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ai-err{color:var(--err-fg);background:var(--err-bg);border:1px solid var(--err-bd);border-radius:2px;padding:8px 12px;font-size:13px;margin-top:8px}
+
+/* channel cards */
+.ch{padding:18px 20px}
+.ch-h{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.ch-h h3{font-size:18px;font-weight:600}
+.ch-sub{font-size:12px;color:var(--muted);margin-bottom:12px}
+.mt{width:100%;border-collapse:collapse;font-size:13px}
+.mt th{text-align:left;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid var(--border)}
+.mt td{padding:8px;border-bottom:1px solid var(--border-soft);vertical-align:middle}
+.mt tr:last-child td{border-bottom:none}
+.mt td.r,.mt th.r{text-align:right}
+.mt .pc{width:120px}
+.pcw{display:flex;align-items:center;gap:8px}
+.pcw .track{flex:1}
+.pcw span.v{font-size:12px;font-weight:600;width:38px;text-align:right}
+.warnflag{border-bottom:1px dotted var(--warn);cursor:help}
+.manual-cell{color:var(--disabled)}
+.st-ok{color:var(--ok-fg)}.st-bad{color:var(--err-fg)}
+
+/* directions */
+.dir{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.dir-h{display:flex;align-items:flex-start;gap:12px}
+.dir-h h3{font-size:18px;font-weight:600;flex:1}
+.dir-pct{font-family:'Onest',sans-serif;font-size:22px;font-weight:600;white-space:nowrap}
+.dir-pct small{font-size:12px;color:var(--muted);font-weight:500;font-family:'Inter',sans-serif}
+.stack{display:flex;height:10px;gap:2px;border-radius:2px;overflow:hidden;background:var(--bar-track)}
+.stack span{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dir-plan{font-size:13px;color:var(--muted);line-height:1.5;max-height:4.5em;overflow:hidden;position:relative}
+.dir-plan.open{max-height:none}
+.tl{list-style:none;display:flex;flex-direction:column;border-top:1px solid var(--border)}
+.tl li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-soft);font-size:13px;align-items:flex-start}
+.tl li:last-child{border-bottom:none}
+.tl .t-n{flex:1;min-width:0}
+.tl .t-n b{font-weight:500;display:block}
+.tl .t-n em{font-style:normal;color:var(--muted);font-size:12px;display:block;margin-top:2px}
+.badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:4px;border:1px solid;white-space:nowrap;flex:none}
+.b-ok{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-bd)}
+.b-info{background:var(--info-bg);color:var(--info-fg);border-color:var(--info-bd)}
+.b-warn{background:var(--warn-bg);color:var(--warn-fg);border-color:var(--warn-bd)}
+.b-neu{background:var(--neu-bg);color:var(--neu-fg);border-color:var(--neu-bd)}
+.b-err{background:var(--err-bg);color:var(--err-fg);border-color:var(--err-bd)}
+.toggle{background:none;border:none;color:var(--text);font-size:11px;font-weight:500;letter-spacing:.02em;text-transform:uppercase;cursor:pointer;padding:6px 0;align-self:flex-start;text-decoration:underline;text-underline-offset:3px}
+.ai-v{font-size:13px;line-height:1.5;border-left:2px solid var(--primary);padding:6px 10px;background:var(--hl);border-radius:0 4px 4px 0}
+
+/* year charts */
+.mini{padding:16px 18px}
+.mini h4{font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.mini .big{font-family:'Onest',sans-serif;font-size:22px;font-weight:600;margin-bottom:10px}
+.cols{display:flex;align-items:flex-end;gap:10px;height:120px;border-bottom:1px solid var(--border);padding-top:16px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;cursor:default}
+.col .bar{width:100%;max-width:44px;background:var(--bar);border-radius:4px 4px 0 0;min-height:2px}
+.col.cur .bar{background:var(--bar-hl)}
+.col .bv{font-size:11px;font-weight:600;margin-bottom:4px;white-space:nowrap}
+.col:hover .bar{opacity:.85}
+.xl{display:flex;gap:10px;margin-top:6px}
+.xl span{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.tt{position:fixed;z-index:50;pointer-events:none;background:#060606;color:#fff;border:1px solid #262525;border-radius:4px;padding:8px 10px;font-size:12px;line-height:1.4;max-width:280px;opacity:0;transition:opacity .1s}
+.tt.on{opacity:1}
+.qt{width:100%;border-collapse:collapse;font-size:13px}
+.qt th{font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--border);text-align:right;background:var(--page)}
+.qt th:first-child,.qt td:first-child{text-align:left}
+.qt td{padding:8px 10px;border-bottom:1px solid var(--border-soft);text-align:right;white-space:nowrap}
+.qt tr.grp td{background:var(--fill);font-weight:600;text-align:left;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.qt td.cur{font-weight:600}
+.tw{overflow-x:auto}
+.goal{padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.goal h4{font-size:15px;font-weight:600;font-family:'Onest',sans-serif}
+.goal p{font-size:13px;color:var(--muted);line-height:1.5;white-space:pre-line}
+.qrow{display:flex;gap:6px}
+.qrow div{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.qrow div b{display:block;font-size:13px;color:var(--text);font-weight:600}
+
+/* modal */
+.mbg{position:fixed;inset:0;background:var(--mask);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+.mbg.on{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:4px;width:640px;max-width:100%;max-height:88vh;overflow:auto;padding:24px}
+.modal h3{font-size:20px;font-weight:500;margin-bottom:4px}
+.modal .hint{font-size:13px;color:var(--muted);margin-bottom:16px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.fld label{display:block;font-size:14px;font-weight:500;color:var(--muted);margin-bottom:7px}
+.fld input{width:100%;font-size:16px;padding:10px 12px;border:1px solid transparent;border-radius:2px;background:var(--fill);color:var(--text);outline:none}
+.fld input:focus{border-color:var(--text)}
+.fld small{display:block;font-size:13px;color:var(--subtle);margin-top:7px}
+.fsec{grid-column:1/-1;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:8px;padding-top:12px;border-top:1px solid var(--border)}
+.mbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
+.foot{margin-top:40px;font-size:12px;color:var(--muted);line-height:1.6;border-top:1px solid var(--border);padding-top:16px}
+.hide{display:none!important}
+.ch-top{display:flex;align-items:flex-start;gap:10px}
+.ch-top .btn{margin-left:auto;padding:8px 12px;flex:none}
+.span2{grid-column:1/-1}
+.notes{margin-top:12px}
+.notes label{display:block;font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.notes textarea{width:100%;min-height:64px;resize:vertical;font-size:14px;line-height:1.5;padding:10px 12px;border:1px solid transparent;border-radius:2px;background:var(--fill);color:var(--text);outline:none}
+.notes textarea:focus{border-color:var(--text)}
+.notes .saved{font-size:12px;color:var(--ok);margin-left:8px;opacity:0;transition:opacity .2s}
+.notes .saved.on{opacity:1}
+.st-sel{font-size:11px;font-weight:500;padding:2px 6px;border-radius:4px;border:1px solid;cursor:pointer;flex:none;max-width:150px;font-family:inherit}
+.st-sel:focus{outline:1px solid var(--primary);outline-offset:2px}
+.st-sel:disabled{opacity:.5;cursor:wait}
+.legend button{background:none;border:1px solid transparent;border-radius:4px;padding:2px 6px;margin:-2px -6px;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.legend button:hover{background:var(--hover)}
+.legend button.on{border-color:var(--text);color:var(--text)}
+.legend button.off{opacity:.45}
+.cmp-t{width:100%;border-collapse:collapse;font-size:13px}
+.cmp-t th{position:sticky;top:0;background:var(--surface);font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;padding:8px;border-bottom:1px solid var(--border);text-align:right;cursor:pointer;white-space:nowrap;user-select:none}
+.cmp-t th:first-child,.cmp-t td:first-child{text-align:left}
+.cmp-t th.sorted{color:var(--text)}
+.cmp-t td{padding:8px;border-bottom:1px solid var(--border-soft);text-align:right;white-space:nowrap}
+.cmp-t td:first-child{white-space:normal;min-width:220px}
+.cmp-t tr.tot td{font-weight:600;border-top:1px solid var(--border);background:var(--fill)}
+.st-dot{display:inline-block;width:6px;height:6px;border-radius:999px;margin-right:6px;vertical-align:middle}
+.modal.wide{width:1100px}
+.mhead{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.mhead h3{flex:1}
+.mx{background:none;border:none;font-size:18px;line-height:1;color:var(--muted);cursor:pointer;padding:4px 8px;border-radius:2px}
+.mx:hover{background:var(--hover);color:var(--text)}
+.pg-url{display:block;font-size:11px;color:var(--subtle);margin-top:2px}
+.cin{width:64px;font-size:13px;padding:5px 8px;border:1px solid transparent;border-radius:2px;background:var(--fill);color:var(--text);text-align:right;font-variant-numeric:tabular-nums;outline:none}
+.cin:focus{border-color:var(--text)}
+.pg-list{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}
+.pg-list .chip{font-size:11px;padding:2px 8px}
+.lpills{display:inline-flex;gap:4px;border:1px solid var(--border);border-radius:999px;padding:4px;margin-bottom:12px}
+.lpill{border:none;background:transparent;color:var(--muted);font-size:14px;font-weight:500;padding:6px 16px;border-radius:999px;cursor:pointer}
+.lpill:hover{background:var(--hover);color:var(--text)}
+.lpill.on{background:var(--sel);color:var(--sel-c)}
+.leads{padding:18px 20px}
+.lt{width:100%;border-collapse:collapse;font-size:13px}
+.lt th{font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;padding:8px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+.lt th:first-child,.lt td:first-child{text-align:left}
+.lt th.grp{text-align:center;border-bottom:1px solid var(--border);color:var(--text);font-weight:600}
+.lt td{padding:10px 8px;border-bottom:1px solid var(--border-soft);text-align:right;vertical-align:top;white-space:nowrap}
+.lt td.tot{border-left:1px solid var(--border)}
+.lt .lv{font-family:'Onest',sans-serif;font-size:20px;font-weight:600;line-height:1.2}
+.lt .lp{font-size:12px;color:var(--muted)}
+.lt td .track{margin-top:6px;margin-left:auto;width:90px}
+
+@media (max-width:1100px){.g6{grid-template-columns:repeat(3,1fr)}.ai-cols{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .hdr-in,.wrap{padding-left:16px;padding-right:16px}
+  .g6,.g3,.g2{grid-template-columns:1fr 1fr}
+  .g2.ch-grid,.g3.dir-grid{grid-template-columns:1fr}
+  .pills{margin-left:0}
+  .hdr-act{margin-left:0;width:100%}
+  .fgrid{grid-template-columns:1fr}
+  .kpi-v{font-size:24px}
+  .mt .pc{width:52px}
+  .pcw .track{display:none}
+  .pcw span.v{width:34px}
+}
+@media (max-width:480px){.g6,.g3,.g2{grid-template-columns:1fr}}
+@media print{
+  .notes textarea{border:1px solid #e5e5e5;background:#fff}
+  .st-sel{appearance:none;-webkit-appearance:none}
+  .hdr{position:static}.hdr-act,.edit-link,.toggle,.srcbar button{display:none!important}
+  .card{break-inside:avoid}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="hdr-in">
+    <div class="hdr-logo"><svg width="155" height="46" viewBox="0 0 1400 420" fill="none">
+        <path d="M284.718 344.295L179.393 405.086L132.8 378.405V256.584L284.718 344.295ZM115.297 368.362L9.625 307.851V254.212L115.297 193.201V368.362ZM348.924 307.294L302.37 334.163L196.855 273.243L348.924 185.446V307.294ZM225.603 183.093V236.402L179.206 263.189L132.8 236.396V183.14L179.241 156.326L225.603 183.093ZM161.738 146.238L9.625 234.062V112.395L56.3242 85.3769L161.738 146.238ZM348.748 111.831V165.295L243.076 226.305V50.7822L348.748 111.831ZM225.638 40.6318V162.851L73.8438 75.2119L179.594 14.0322L225.638 40.6318Z" fill="white" stroke="white" stroke-width="5"/>
+        <path d="M430.463 308.789V111.59H534.011C558.614 111.59 576.98 117.5 589.112 129.333C597.761 137.793 602.086 148.584 602.086 161.719C602.086 182.191 591.706 196.834 570.948 205.665C584.018 209.792 593.97 215.702 600.805 223.407C607.64 231.113 611.053 241.438 611.046 254.382C611.046 271.302 604.315 284.574 590.853 294.241C577.392 303.894 558.64 308.748 534.599 308.789H430.463ZM484.976 264.857H528.245C546.12 264.857 555.061 258.66 555.069 246.264C555.069 234.431 545.932 228.522 527.657 228.522H484.987L484.976 264.857ZM484.976 190.212H520.172C537.854 190.212 546.697 184.302 546.697 172.469C546.697 161.212 538.24 155.577 521.325 155.577H484.976V190.212ZM634.686 308.789V156.427H689.489V308.789H634.686ZM633.533 142.619V111.631H690.642V142.619H633.533ZM708.493 308.789L777.686 208.531L711.353 111.659H775.738L811.488 167.149L847.537 111.659H910.434L844.089 207.982L913.282 308.816H849.001L810.346 249.391L771.401 308.816L708.493 308.789ZM934.34 308.789V111.59H1037.89C1062.49 111.59 1080.85 117.5 1092.98 129.333C1101.63 137.793 1105.96 148.584 1105.96 161.719C1105.96 182.191 1095.58 196.834 1074.83 205.665C1087.9 209.792 1097.85 215.702 1104.68 223.407C1111.52 231.113 1114.93 241.438 1114.92 254.382C1114.92 271.302 1108.2 284.574 1094.74 294.241C1081.29 303.894 1062.54 308.734 1038.49 308.748L934.34 308.789ZM988.864 264.857H1032.13C1050.02 264.857 1058.96 258.66 1058.96 246.264C1058.96 234.431 1049.82 228.522 1031.56 228.522H988.888L988.864 264.857ZM988.864 190.212H1024.05C1041.73 190.212 1050.57 184.302 1050.57 172.469C1050.57 161.212 1042.12 155.577 1025.2 155.577H988.899L988.864 190.212ZM1138.54 308.789V156.427H1193.35V308.789H1138.54ZM1137.39 142.619V111.631H1194.5V142.619H1137.39ZM1276.47 308.789V159.512H1215.9V111.631H1393V159.512H1332.43V308.789H1276.47Z" fill="white"/>
+      </svg></div>
+    <div class="hdr-title"><b>Digital</b><span id="hdrSub">План, факт и динамика</span></div>
+    <div class="pills" role="tablist">
+      <button class="pill on" data-view="q4" role="tab">Q4 2026</button>
+      <button class="pill" data-view="year" role="tab">2026 год</button>
+    </div>
+    <div class="hdr-act">
+      <a class="btn btn-dk" id="planLink" href="index.html" title="Вернуться в план-отчёт">← План</a>
+      <button class="btn btn-acc" id="aiBtn">ИИ-анализ</button>
+      <button class="btn btn-dk" id="factBtn">Ввести факт</button>
+      <button class="btn btn-dk" id="reloadBtn">Обновить данные</button>
+      <button class="btn btn-dk" id="printBtn">PDF</button>
+      <button class="btn btn-dk" id="themeBtn">Тема</button>
+      <button class="btn btn-dk" id="userBtn">Войти</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="srcbar" id="srcbar"></div>
+  <div id="view"></div>
+  <div class="foot" id="foot"></div>
+</div>
+
+<div class="mbg" id="factModal"><div class="modal" role="dialog" aria-modal="true">
+  <h3 class="onest">Ручной факт</h3>
+  <p class="hint">Показатели, которых нет в дашборде. Сохраняются в план-отчёте и видны всей команде.</p>
+  <div class="fld" style="margin-bottom:12px"><label for="fq">Квартал</label>
+    <select id="fq" style="width:100%;font-size:16px;padding:10px 12px;border:1px solid transparent;border-radius:2px;background:var(--fill);color:var(--text)"></select></div>
+  <div class="fgrid" id="fgrid"></div>
+  <div class="mbtns"><button class="btn btn-sec" id="fCancel">Отмена</button><button class="btn btn-acc" id="fSave">Сохранить</button></div>
+</div></div>
+
+<div class="mbg" id="keyModal"><div class="modal" role="dialog" aria-modal="true" style="width:480px">
+  <h3 class="onest">Ключ OpenAI</h3>
+  <p class="hint">Тот же ключ, что в план-отчёте (кнопка «GPT ключ»). На сайте план-отчёта он подхватится автоматически.</p>
+  <div class="fld"><label for="keyInp">API-ключ</label><input id="keyInp" type="password" placeholder="sk-..." autocomplete="off"></div>
+  <div class="mbtns"><button class="btn btn-sec" id="kCancel">Отмена</button><button class="btn btn-acc" id="kSave">Сохранить и запустить</button></div>
+</div></div>
+
+<div class="mbg" id="campModal"><div class="modal wide" role="dialog" aria-modal="true">
+  <div class="mhead"><div style="flex:1"><h3 class="onest" id="campTitle">Кампании</h3><p class="hint" id="campSub" style="margin:4px 0 0"></p></div><button class="mx" data-close="campModal" aria-label="Закрыть">✕</button></div>
+  <div id="campBody"></div>
+</div></div>
+
+<div class="mbg" id="topModal"><div class="modal wide" role="dialog" aria-modal="true">
+  <div class="mhead"><div style="flex:1"><h3 class="onest">Топ страниц в поиске</h3><p class="hint" id="topSub" style="margin:4px 0 0"></p></div><button class="mx" data-close="topModal" aria-label="Закрыть">✕</button></div>
+  <div id="topBody"></div>
+</div></div>
+
+<div class="mbg" id="loginModal"><div class="modal" role="dialog" aria-modal="true" style="width:440px">
+  <h3 class="onest">Вход</h3>
+  <p class="hint" id="loginHint">Тот же логин, что в план-отчёте и дашборде. Вход нужен, чтобы вводить факт, менять статусы и подтянуть хешрейт; смотреть отчёт можно без входа.</p>
+  <div class="fld" style="margin-bottom:12px"><label for="lgEmail">Email</label><input id="lgEmail" type="email" autocomplete="username"></div>
+  <div class="fld"><label for="lgPass">Пароль</label><input id="lgPass" type="password" autocomplete="current-password"></div>
+  <div id="loginErr" style="color:var(--err-fg);font-size:13px;margin-top:8px;min-height:18px"></div>
+  <div class="mbtns"><button class="btn btn-sec" data-close="loginModal">Отмена</button><button class="btn btn-acc" id="lgOk">Войти</button></div>
+</div></div>
+
+<div class="tt" id="tt"></div>
+
+<script>
+/* ═══════════════ CONFIG ═══════════════ */
+const CFG={"plan": {"url": "https://pgafsuwvdfdbloyjdspv.supabase.co", "key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBnYWZzdXd2ZGZkYmxveWpkc3B2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI0OTU5MjMsImV4cCI6MjA5ODA3MTkyM30.NBBF-C5NzmvjTD1AvruMlvEn--plwLgHtphC43GgsIw"}, "dash": {"url": "https://bjczjgybcdfpeukfsfwh.supabase.co", "key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJqY3pqZ3liY2RmcGV1a2ZzZndoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIzMjI1NTcsImV4cCI6MjA5Nzg5ODU1N30.pcH1Zsq55vG1XvFBAxJAq7pMrTP2fb-8wt7KqfV3j3s"}};
+const SNAP=null;
+const QS=[
+  {q:'Q1',plan:'q1',dash:'2026-01-01|2026-03-31',label:'Q1'},
+  {q:'Q2',plan:'q2',dash:'2026-04-01|2026-06-30',label:'Q2'},
+  {q:'Q3',plan:'per1783512725324',dash:'2026-07-01|2026-09-30',label:'Q3'},
+  {q:'Q4',plan:'per1791373396612',dash:'2026-10-01|2026-12-31',label:'Q4'}
+];
+/* Шаблон из «Планирование_маркетинг» → лист «План 2026», раздел Digital */
+const KPI_Q4={mql:250,sql:150,ths:20966,ths_base:15636,ths_gain:5330};
+const BUDGET_Q4={google:18600,yandex:4600,linkedin:13000,aads:900};
+const TARGETS_Q4={
+  google:{title:'Google Ads',note:'Antminer, Whatsminer вне РФ, HARD, испаноязычные гео, AMS, новые регионы, серверное направление',rows:[
+    {k:'budget',l:'Бюджет',plan:18600,fmt:'usd',better:'plan'},
+    {k:'impressions',l:'Показы',plan:1100000,better:'up'},
+    {k:'clicks',l:'Клики',plan:95000,better:'up'},
+    {k:'ctr',l:'CTR',plan:9,fmt:'pct',better:'up'},
+    {k:'conversions',l:'Конверсии',plan:200,better:'up'},
+    {k:'cpl',l:'CPL',plan:58,fmt:'usd',better:'down'},
+    {k:'planfix_leads',l:'Лиды Planfix',plan:null,better:'up'},
+    {m:'mql_google',l:'MQL',plan:142,manual:true},{m:'sql_google',l:'SQL',plan:100,manual:true}]},
+  yandex:{title:'Яндекс Директ',note:'Whatsminer РФ (поиск), геоаудитории ферм, перезапуск AMS РФ',rows:[
+    {k:'budget',l:'Бюджет',plan:4600,fmt:'usd',better:'plan'},
+    {k:'clicks',l:'Клики',plan:92000,better:'up'},
+    {k:'conversions',l:'Конверсии',plan:230,better:'up'},
+    {k:'cpl',l:'CPL',plan:null,fmt:'usd',better:'down'},
+    {k:'planfix_leads',l:'Лиды Planfix',plan:null,better:'up'},
+    {m:'mql_yandex',l:'MQL',plan:20,manual:true},{m:'sql_yandex',l:'SQL',plan:5,manual:true}]},
+  linkedin:{title:'LinkedIn Ads',note:'ABM на операторов ферм, хостинги и ДЦ; Lead Gen Forms; Soft-кампании',rows:[
+    {k:'budget',l:'Бюджет',plan:13000,fmt:'usd',better:'plan'},
+    {k:'impressions',l:'Показы',plan:150000,better:'up'},
+    {k:'clicks',l:'Клики',plan:1500,better:'up'},
+    {k:'ctr',l:'CTR',plan:0.8,fmt:'pct',better:'up'},
+    {k:'conversions',l:'Лиды',plan:30,better:'up'},
+    {k:'cpl',l:'CPL',plan:100,fmt:'usd',better:'down'},
+    {m:'mql_linkedin',l:'MQL',plan:10,manual:true},{m:'sql_linkedin',l:'SQL',plan:4,manual:true}]},
+  aads:{title:'A-ADS',note:'Охват крипто-аудитории и набор аудитории для ремаркетинга',rows:[
+    {k:'budget',l:'Бюджет',plan:900,fmt:'usd',better:'plan'},
+    {k:'impressions',l:'Показы',plan:50000000,better:'up'},
+    {k:'clicks',l:'Клики',plan:16000,better:'up'},
+    {k:'planfix_leads',l:'Лиды Planfix',plan:null,better:'up'},
+    {m:'mql_aads',l:'MQL',plan:2,manual:true},{m:'sql_aads',l:'SQL',plan:1,manual:true}]},
+  seo:{title:'SEO и органика',note:'Google Search Console + GA4 (RU/EN/ES), Яндекс Вебмастер',rows:[
+    {k:'gclicks',l:'Клики из Google',plan:9000,better:'up'},
+    {k:'gimpr',l:'Показы в Google',plan:560000,better:'up'},
+    {k:'gctr',l:'CTR в Google',plan:1.8,fmt:'pct',better:'up'},
+    {k:'gconv',l:'Лиды из органики Google',plan:420,better:'up'},
+    {k:'yclicks',l:'Клики из Яндекса',plan:null,better:'up'},
+    {k:'gvisits',m:'seo_g_visits',l:'Визиты из Google (GA4)',plan:16500,better:'up'},
+    {k:'yvisits',m:'seo_y_visits',l:'Визиты из Яндекса (GA4)',plan:7300,better:'up'},
+    {k:'yleads',m:'seo_y_leads',l:'Лиды из органики Яндекса',plan:175,better:'up'},
+    {m:'mql_seo',l:'MQL',plan:25,manual:true},{m:'sql_seo',l:'SQL',plan:15,manual:true}]},
+  ai:{title:'ИИ-выдача (AEO)',note:'Переходы из ChatGPT, Gemini, Claude, Perplexity, Copilot (GA4) и упоминания бренда в ответах ИИ',rows:[
+    {k:'users',l:'Пользователи из ИИ, всего',plan:247,better:'up'},
+    {k:'sessions',l:'Сессии из ИИ',plan:null,better:'up'},
+    {k:'chatgpt_views',l:'ChatGPT · просмотры',plan:795,better:'up'},
+    {k:'chatgpt_users',l:'ChatGPT · пользователи',plan:201,better:'up'},
+    {k:'gemini_views',l:'Gemini · просмотры',plan:117,better:'up'},
+    {k:'gemini_users',l:'Gemini · пользователи',plan:36,better:'up'},
+    {k:'claude_views',l:'Claude · просмотры',plan:15,better:'up'},
+    {k:'claude_users',l:'Claude · пользователи',plan:10,better:'up'},
+    {k:'perplexity_views',l:'Perplexity · просмотры',plan:20,better:'up'},
+    {k:'key_events',l:'Ключевые события из ИИ',plan:null,better:'up'},
+    {m:'ai_mentions',l:'Упоминание бренда в ответах ИИ, %',plan:30,manual:true,fmt:'pct'}]},
+  site:{title:'Сайт (GA4, весь трафик)',note:'Весь трафик и ключевые разделы: главная, AMS, хаб прошивок, блог',rows:[
+    {k:'visits',m:'site_visits',l:'Визиты (сессии)',plan:220000,better:'up'},
+    {k:'views',l:'Просмотры',plan:320000,better:'up'},
+    {k:'conv',m:'site_conv',l:'Ключевые события',plan:2000,better:'up'},
+    {k:'bounce',m:'site_bounce',l:'Отказы',plan:35,better:'down',fmt:'pct'},
+    {k:'home_views',l:'Главная · просмотры',plan:8000,better:'up'},
+    {k:'home_visits',l:'Главная · визиты',plan:7900,better:'up'},
+    {k:'ams_views',l:'AMS · просмотры',plan:48000,better:'up'},
+    {k:'ams_visits',m:'ams_visits',l:'AMS · визиты',plan:30000,better:'up'},
+    {k:'fw_views',l:'Хаб /firmwares · просмотры',plan:9000,better:'up'},
+    {k:'fw_visits',l:'Хаб /firmwares · визиты',plan:9000,better:'up'},
+    {k:'blog_views',l:'Блог · просмотры',plan:9000,better:'up'},
+    {k:'blog_visits',m:'blog_visits',l:'Блог · визиты',plan:8700,better:'up'}]},
+  email:{title:'Email, outbound, ретаргетинг',note:'Mailchimp, LinkedIn outbound, Apollo, ретаргетинг',rows:[
+    {m:'mql_email',l:'MQL Mailchimp',plan:25,manual:true},{m:'sql_email',l:'SQL Mailchimp',plan:15,manual:true},
+    {m:'email_open',l:'Открытия, %',plan:25,manual:true,fmt:'pct'},
+    {m:'mql_outbound',l:'MQL outbound',plan:15,manual:true},{m:'sql_outbound',l:'SQL outbound',plan:10,manual:true},
+    {m:'retarget_leads',l:'Лиды ретаргетинга',plan:50,manual:true}]}
+};
+/* Страницы, добавленные в серверном направлении (для задачи «Апдейт страницы серверное направление») */
+const SERVER_PAGE_LIST=['Главная серверного направления','Страница Product','Страница Modular','Страница CDU','Страница Rack','Страница Immersion tank','Поп-ап калькулятора'];
+const ST_LIST=['Выполнено','В работе','В ожидании','Перенесено','Макет в дизайне','В тех отделе','У интегратора','В работе у интегратора','Согласование','Не выполнено'];
+/* Направления: шаблон таблицы → разделы плана */
+const DIRS=[
+  {id:'site',name:'Работа с сайтом',plan:['Сайт','Работа с сайтом','Проработка инструментов удержания трафик'],
+   q4:'Переработка главной /En /Ru /Es, поддомен серверного направления, обновление /ams и Demo AMS, страницы прошивок Whatsminer, блог, документация + испанский, лендинги под крупные фермы, Farm Protect, португальская версия, удержание на сайте.',
+   year:'Прирост органического трафика +10–15% (≈ +1 200–1 800 визитов/мес), +60–80 лидов/мес, +2 000 TH/s, +1 000 ASIC'},
+  {id:'context',name:'Контекстная реклама',plan:['Контекстная реклама'],
+   q4:'Яндекс: перенос бюджета из РСЯ в поиск, Whatsminer РФ, геоаудитории ферм, перезапуск AMS. Google: антиспам и офлайн-конверсии MQL/SQL, Antminer, Whatsminer вне РФ, HARD, испаноязычные гео, AMS, новые регионы, серверное направление. A-ADS: охват крипто-аудитории.',
+   year:'Все РК протестированы и работают. Хешрейт +10 000 TH/s, +5 000 ASIC в AMS. Бюджет 65 000–107 500 $'},
+  {id:'linkedin',name:'LinkedIn Ads',plan:['Таргетированная реклама'],
+   q4:'ABM на операторов ферм, хостинги и дата-центры (Container, Rack, Hydro, Server Cooling), Lead Gen Forms, Soft-кампании Antminer / Whatsminer / Firmware + AMS.',
+   year:'Хешрейт +2 000 TH/s, +1 000 ASIC в AMS. Бюджет 12 000–36 000 $'},
+  {id:'seo',name:'SEO',plan:['SEO'],
+   q4:'Редиректы прошивок, аудит после spam update, страницы охлаждения, посадочная AMS, доступность для AI-краулеров и разметка, AEO-мониторинг, Bing/IndexNow, ES-направление, ссылочный профиль, глоссарий, SEO AI-агент (≥ 30 материалов).',
+   year:'Google 40 000 визитов, Yandex 20 000; лиды Google 1 800, Yandex 700. +3 000 TH/s, +1 500 ASIC'},
+  {id:'email',name:'Email, outbound и лидогенерация',plan:['Лидогенерация','Инструменты для прогрева и возврата клие'],
+   q4:'Mailchimp: реактивация 975 лидов Q3, 3 волны; прогрев базы 2–4 письма в месяц; автосообщения; LinkedIn outbound (~600 приглашений); Apollo; ретаргетинг.',
+   year:'Лидогенерация: MQL 70–130, SQL 25, +2 000 TH/s, +1 000 ASIC. Email: 2 000–2 500 писем/мес, лиды 30–50'},
+  {id:'acq',name:'Программы привлечения и новые площадки',plan:['Программы привлечения клиентов','Подключение и создание аккаунтов'],
+   q4:'Реферальная программа, переход с конкурентов, баннеры hashrate.no и whattomine, Alibaba (Hard), каталоги оборудования, intent-инструменты.',
+   year:'Пул Tier-1 аккаунтов с высоким intent, рост встреч и конверсии в SQL (ABM / intent)'},
+  {id:'crm',name:'CRM Planfix и аналитика',plan:['Planfix','Сквозная аналитика'],
+   q4:'Пространство «Прошивки + AMS», отчёт по всем заявкам, офлайн-конверсии Google и Яндекс (bx_mql / bx_sql_hard), автоматическая аналитика по лидам, личный кабинет на сайте.',
+   year:'Единая CRM-воронка Firmware / AMS / Hard, MQL→SQL, дашборды и регулярная отчётность'},
+  {id:'ai',name:'ИИ-инструменты и мониторинг',plan:['Внедрение ИИ инструментов','Изучение и внедрение новых инструментов ','Изучение и внедрение новых инструментов','Анализ конкурентов','Разработка чат бота','Cистемы мониторинга конкурентов и прошив'],
+   q4:'Автоматическая отчётность, аудит РК и генерация объявлений, качество лидов и антиспам, мониторинг конкурентов, SEO AI в работе.',
+   year:'Отчёты ≤ 30 минут в неделю, дашборд «факт против плана», спам-лидов вдвое меньше, ≥ 80% платных лидов с gclid / ClientID'}
+];
+const ST_GROUPS=[
+  {id:'done',l:'Выполнено',cls:'b-ok',c:'var(--ok)',match:s=>s==='Выполнено'},
+  {id:'prog',l:'В работе',cls:'b-info',c:'var(--info)',match:s=>/В работе|Макет|тех отдел|интегратор|Согласование/.test(s)},
+  {id:'wait',l:'В ожидании',cls:'b-warn',c:'var(--warn)',match:s=>s==='В ожидании'},
+  {id:'moved',l:'Перенесено',cls:'b-neu',c:'var(--neu)',match:s=>s==='Перенесено'},
+  {id:'no',l:'Не выполнено',cls:'b-err',c:'var(--err)',match:s=>s==='Не выполнено'}
+];
+function stGroup(s){s=s||'';return ST_GROUPS.find(g=>g.match(s))||{id:'none',l:s||'Без статуса',cls:'b-neu',c:'var(--neu)'}}
+
+/* ═══════════════ STATE ═══════════════ */
+let VIEW='q4',DATA=null,SOURCE='snapshot',LOADED_AT=null;
+const LS={
+  get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  raw(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  setRaw(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+};
+let MANUAL=LS.get('bx_report_manual_v1',{});
+let NOTES=LS.get('bx_report_notes_v1',{});
+let HR={byQ:null,all:null,err:'',loading:false,at:null};
+const FILTERS={},OPEN={};
+let CAMP_MAN=LS.get('bx_report_camp_v1',{});
+function man(q,k){const v=(MANUAL[q]||{})[k];return v===''||v==null?null:+v}
+
+/* ═══════════════ DATA ═══════════════ */
+function nz(x){x=+x;return isFinite(x)?x:0}
+function normDash(payload){
+  const P=(payload&&payload.periods)||{};const out={};
+  QS.forEach(Q=>{
+    const p=P[Q.dash]||{};const ch={};
+    ['google','yandex','aads','linkedin'].forEach(n=>{
+      const c=p[n]||{};
+      const o={budget:nz(c.budget),impressions:nz(c.impressions),clicks:nz(c.clicks),conversions:nz(c.conversions),planfix_leads:nz(c.planfix_leads),updated:c.updated||null,
+        campaigns:(c.campaigns||[]).map(x=>({name:x.name,status:x.status,budget:nz(x.budget),clicks:nz(x.clicks),impressions:nz(x.impressions),conversions:nz(x.conversions),planfix_leads:nz(x.planfix_leads)}))};
+      o.ctr=o.impressions?o.clicks/o.impressions*100:null;
+      o.cpc=o.clicks?o.budget/o.clicks:null;
+      o.cpl=o.conversions?o.budget/o.conversions:null;
+      o.active=o.budget>0||o.clicks>0;
+      ch[n]=o});
+    const org=p.organic||{};let gc=0,gi=0,gv=0,yc=0,yv=0;
+    ['ru','en','es'].forEach(g=>{const x=org[g]||{};const G=x.google||{},Y=x.yandex||{};gc+=nz(G.clicks);gi+=nz(G.impressions);gv+=nz(G.conversions);yc+=nz(Y.clicks);yv+=nz(Y.conversions)});
+    const wm=org.yandex_wm;if(wm&&wm.clicks!=null)yc=nz(wm.clicks);
+    const sync=(org.ru&&(org.ru.synced||org.ru.extras_synced))||null;
+    const g4=p.site_ga4||null,o4=(g4&&g4.organic)||{},sec=(g4&&g4.sections)||{},ai4=(g4&&g4.ai)||{},at4=(g4&&g4.ai_total)||{};
+    const gv4=(o,k)=>g4&&o?(o[k]!=null?+o[k]:0):null;
+    ch.seo={gclicks:gc,gimpr:gi,gctr:gi?gc/gi*100:null,gconv:gv,yclicks:yc,yconv:yv,active:gc>0,synced:sync&&sync.gsc_end,
+      gvisits:gv4(o4.google||{},'sessions'),yvisits:gv4(o4.yandex||{},'sessions'),yleads:gv4(o4.yandex||{},'key_events')};
+    ch.site=g4?{visits:+g4.total.sessions,views:+g4.total.views,conv:+g4.total.key_events,bounce:+g4.total.bounce,users:+g4.total.users,
+      home_views:gv4(sec.home,'views'),home_visits:gv4(sec.home,'sessions'),ams_views:gv4(sec.ams,'views'),ams_visits:gv4(sec.ams,'sessions'),
+      fw_views:gv4(sec.firmwares_hub,'views'),fw_visits:gv4(sec.firmwares_hub,'sessions'),blog_views:gv4(sec.blog,'views'),blog_visits:gv4(sec.blog,'sessions'),
+      active:true,range:g4.range,synced:g4.synced}:{};
+    ch.ai=g4?{users:gv4(at4,'users'),sessions:gv4(at4,'sessions'),key_events:gv4(at4,'key_events'),views:gv4(at4,'views'),active:true,synced:g4.synced,sources:ai4}:{};
+    if(g4)['chatgpt','gemini','claude','perplexity','copilot','deepseek'].forEach(n=>{ch.ai[n+'_views']=gv4(ai4[n]||{},'views');ch.ai[n+'_users']=gv4(ai4[n]||{},'users')});
+    ch.top={};['ru','en','es'].forEach(g=>{const m=new Map();((org[g]||{}).pages_all||[]).forEach(x=>{if(!x||!x.url)return;const u=x.url.replace(/^https?:\/\/[^/]+/,'').replace(/#.*$/,'')||'/';
+        const e=m.get(u);if(e){e.clicks+=nz(x.clicks);e.impressions+=nz(x.impressions);return}
+        m.set(u,{url:u,clicks:nz(x.clicks),impressions:nz(x.impressions),position:x.position!=null?+x.position:null,sessions:nz(x.sessions),time:x.avgTime||'',conversions:nz(x.conversions)})});
+      ch.top[g]=[...m.values()].sort((a,b)=>b.clicks-a.clicks||b.impressions-a.impressions).slice(0,50)});
+    const ads=['google','yandex','aads','linkedin'].map(n=>ch[n]);
+    ch.ads={budget:ads.reduce((a,b)=>a+b.budget,0),clicks:ads.reduce((a,b)=>a+b.clicks,0),conversions:ads.reduce((a,b)=>a+b.conversions,0),planfix_leads:ads.reduce((a,b)=>a+b.planfix_leads,0)};
+    ch.ads.cpl_pf=ch.ads.planfix_leads?ch.ads.budget/ch.ads.planfix_leads:null;
+    out[Q.q]=ch});
+  out._at=(payload&&payload.__lastSavedAt)||null;
+  out._hrUrl=(payload&&payload.settings&&payload.settings.hashrate_url)||null;
+  return out}
+function normPlan(tasks,periods){
+  const by={};QS.forEach(Q=>by[Q.q]=[]);
+  const map={};QS.forEach(Q=>map[Q.plan]=Q.q);
+  (tasks||[]).forEach(t=>{const q=map[t.period_id];if(q)by[q].push({id:t.id,dir:(t.dir||'').trim()?t.dir:'Без раздела',name:(t.task_name||'').trim(),st:t.st||'',plan:t.res_plan||'',fact:t.res_actual||'',comments:t.comments||'',due:t.due||'',prio:t.priority||''})});
+  return by}
+function dirOf(t){const d=(t.dir||'').trim();const f=DIRS.find(x=>x.plan.some(p=>p.trim()===d));return f?f.id:'other'}
+
+async function loadLive(){
+  const h=k=>({apikey:k,Authorization:'Bearer '+k});
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
+  try{
+    const [tr,pr,dr]=await Promise.all([
+      fetch(CFG.plan.url+'/rest/v1/tasks?select=id,period_id,dir,task_name,st,res_plan,res_actual,due,priority,comments&order=sort_order',{headers:h(CFG.plan.key),signal:ctl.signal}),
+      fetch(CFG.plan.url+'/rest/v1/periods?select=id,label,code',{headers:h(CFG.plan.key),signal:ctl.signal}),
+      fetch(CFG.dash.url+'/rest/v1/dashboard_state?project=eq.bixbit&select=payload',{headers:h(CFG.dash.key),signal:ctl.signal})]);
+    if(!tr.ok||!pr.ok||!dr.ok)throw new Error('HTTP '+[tr.status,pr.status,dr.status].join('/'));
+    const tasks=await tr.json(),periods=await pr.json(),d=await dr.json();
+    if(!d||!d[0]||!d[0].payload)throw new Error('пустой ответ дашборда');
+    clearTimeout(to);
+    return {plan:normPlan(tasks,periods),dash:normDash(d[0].payload),src:'live',at:new Date().toISOString()};
+  }finally{clearTimeout(to)}
+}
+function loadSnap(){return {plan:normPlan(SNAP.tasks,SNAP.periods),dash:normDash(SNAP.dash),src:'snapshot',at:SNAP.at}}
+
+/* ═══════════════ FORMAT ═══════════════ */
+const NF=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0});
+const NF1=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:1});
+const NF2=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
+function fmt(v,f){if(v==null||!isFinite(v))return '—';
+  if(f==='usd')return '$'+(Math.abs(v)<100?NF2:NF).format(v);
+  if(f==='pct')return NF2.format(v)+'%';
+  if(f==='pct0')return NF.format(v)+'%';
+  if(Math.abs(v)>=1e6)return NF1.format(v/1e6)+' млн';
+  return NF.format(v)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function short(s,n){s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s}
+function ruDate(iso){if(!iso)return '—';const d=new Date(iso);if(isNaN(d))return iso;return d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'})+(iso.length>10?', '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'')}
+function deltaPct(cur,prev){if(prev==null||!prev||cur==null)return null;return (cur-prev)/Math.abs(prev)*100}
+function deltaHTML(cur,prev,better,label){
+  const d=deltaPct(cur,prev);if(d==null)return '<span class="delta d-flat">нет базы</span>';
+  if(Math.abs(d)<1)return `<span class="delta d-flat">≈ ${label||'к Q3'}</span>`;
+  const up=d>0;let good=better==='down'?!up:up;if(better==='plan')return `<span class="delta d-flat">${up?'▲':'▼'} ${up?'+':''}${NF.format(d)}% ${label||'к Q3'}</span>`;
+  return `<span class="delta ${good?'d-ok':'d-bad'}">${up?'▲':'▼'} ${up?'+':''}${NF.format(d)}% ${label||'к Q3'}</span>`}
+function pctOfPlan(fact,plan,better){if(fact==null||!plan)return null;if(better==='down')return fact?plan/fact*100:null;return fact/plan*100}
+function track(p,hl){const w=Math.max(0,Math.min(100,p||0));return `<div class="track${hl?' hl':''}"><span style="width:${w}%"></span></div>`}
+/* подозрительные значения дашборда */
+function suspicious(k,v,ch){if(v==null)return '';
+  if(k==='cpl'&&v>0&&v<2)return 'CPL меньше $2 — в дашборде, вероятно, конверсии посчитаны с микроцелями';
+  if((k==='ctr'||k==='gctr')&&v>40)return 'CTR выше 40% — показы в дашборде за этот период неполные';
+  if(k==='conversions'&&ch&&ch.clicks&&v>ch.clicks*0.3)return 'Конверсий больше 30% от кликов — вероятно, учтены микроцели';
+  if(k==='conv'&&ch&&ch.visits&&v>ch.visits*0.2)return 'Ключевые события GA4 включают микроцели (скачивания, клики) — с планом «конверсии на сайте» напрямую не сравнимо';
+  return ''}
+
+/* ═══════════════ TOOLTIP ═══════════════ */
+const TT=document.getElementById('tt');
+document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-tt]');if(!t){TT.classList.remove('on');return}
+  TT.innerHTML=t.getAttribute('data-tt');TT.classList.add('on');
+  const x=Math.min(e.clientX+14,innerWidth-TT.offsetWidth-8),y=Math.min(e.clientY+14,innerHeight-TT.offsetHeight-8);TT.style.left=x+'px';TT.style.top=y+'px'});
+
+/* ═══════════════ LEADS (MQL/SQL · B2C/B2B · Soft/Hard) ═══════════════ */
+const SEGS=[['b2c','soft'],['b2c','hard'],['b2b','soft'],['b2b','hard']];
+const LEAD_PLAN_Q4={mql:{b2c:{v:200,t:'200'},b2b:{v:50,t:'50'},all:{v:250,t:'250'}},sql:{b2c:{v:130,t:'120–140'},b2b:{v:20,t:'10–30'},all:{v:150,t:'150'}}};
+function seg(q,m,a,t){return man(q,`${m}_${a}_${t}`)}
+function sumN(arr){const v=arr.filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0):null}
+function audTotal(q,m,a){return sumN([seg(q,m,a,'soft'),seg(q,m,a,'hard')])}
+function typeTotal(q,m,t){return sumN([seg(q,m,'b2c',t),seg(q,m,'b2b',t)])}
+function leadTotal(q,m){const s=sumN(SEGS.map(([a,t])=>seg(q,m,a,t)));return s!=null?s:man(q,m)}
+function sumQ(fn){return sumN(QS.map(Q=>fn(Q.q)))}
+function leadsBlock(mode){
+  const isQ=mode==='q4';const P=isQ?LEAD_PLAN_Q4:null;
+  const val=(m,a,t)=>isQ?(t?seg('Q4',m,a,t):(a==='all'?leadTotal('Q4',m):audTotal('Q4',m,a))):sumQ(q=>t?seg(q,m,a,t):(a==='all'?leadTotal(q,m):audTotal(q,m,a)));
+  const cell=(v,plan,strong,cls)=>`<td class="${cls||''}"><div class="lv num${v==null?' kpi-empty':''}">${v==null?'—':fmt(v)}</div>${plan?`<div class="lp">план ${plan.t}</div>${v!=null?track(v/plan.v*100,true):''}`:(strong?'':'')}</td>`;
+  const row=(m,l)=>`<tr><td><b style="font-weight:600">${l}</b></td>
+    ${cell(val(m,'b2c','soft'))}${cell(val(m,'b2c','hard'))}${cell(val(m,'b2c'),P&&P[m].b2c,1,'tot')}
+    ${cell(val(m,'b2b','soft'),null,0,'')}${cell(val(m,'b2b','hard'))}${cell(val(m,'b2b'),P&&P[m].b2b,1,'tot')}
+    ${cell(val(m,'all'),P&&P[m].all,1,'tot')}</tr>`;
+  const mq=val('mql','all'),sq=val('sql','all');
+  const ty=m=>({soft:isQ?typeTotal('Q4',m,'soft'):sumQ(q=>typeTotal(q,m,'soft')),hard:isQ?typeTotal('Q4',m,'hard'):sumQ(q=>typeTotal(q,m,'hard'))});
+  const ms=ty('mql'),ss=ty('sql');
+  let perQ='';
+  if(!isQ)perQ=`<div class="tw" style="margin-top:16px"><table class="qt"><thead><tr><th>Квартал</th><th>MQL B2C</th><th>MQL B2B</th><th>MQL всего</th><th>SQL B2C</th><th>SQL B2B</th><th>SQL всего</th><th>MQL → SQL</th></tr></thead><tbody>${QS.map(Q=>{const a=leadTotal(Q.q,'mql'),b=leadTotal(Q.q,'sql');return `<tr><td>${Q.q}</td><td class="num">${fmt(audTotal(Q.q,'mql','b2c'))}</td><td class="num">${fmt(audTotal(Q.q,'mql','b2b'))}</td><td class="num"><b>${fmt(a)}</b></td><td class="num">${fmt(audTotal(Q.q,'sql','b2c'))}</td><td class="num">${fmt(audTotal(Q.q,'sql','b2b'))}</td><td class="num"><b>${fmt(b)}</b></td><td class="num">${a&&b!=null?NF.format(b/a*100)+'%':'—'}</td></tr>`}).join('')}</tbody></table></div>`;
+  return `<div class="sec"><div class="card leads">
+    <div class="ch-top"><div class="ch-h" style="flex:1"><h3 class="onest">Лиды: MQL и SQL</h3><span class="tag">· вручную из CRM</span></div><button class="btn btn-pri" data-edit="Q4">Ввести лиды</button></div>
+    <div class="ch-sub">${isQ?'План Q4 из шаблона: MQL 250 (B2C 200, B2B 50), SQL 150 (B2C 120–140, B2B 10–30). Разбивка Soft / Hard — по факту.':'Сумма по кварталам Q1–Q4. В колонках Soft / Hard и B2C / B2B учтены только кварталы, где введена разбивка; «Всего» включает и кварталы без неё.'}</div>
+    <div class="tw"><table class="lt"><thead>
+      <tr><th></th><th class="grp" colspan="3">B2C</th><th class="grp" colspan="3">B2B</th><th></th></tr>
+      <tr><th></th><th>Soft</th><th>Hard</th><th>Итого</th><th>Soft</th><th>Hard</th><th>Итого</th><th>Всего</th></tr></thead>
+      <tbody>${row('mql','MQL')}${row('sql','SQL')}</tbody></table></div>
+    <div class="legend" style="margin-top:12px">
+      <span>Soft: MQL <b class="num" style="color:var(--text)">${fmt(ms.soft)}</b> · SQL <b class="num" style="color:var(--text)">${fmt(ss.soft)}</b></span>
+      <span>Hard: MQL <b class="num" style="color:var(--text)">${fmt(ms.hard)}</b> · SQL <b class="num" style="color:var(--text)">${fmt(ss.hard)}</b></span>
+      <span>Конверсия MQL → SQL: <b class="num" style="color:var(--text)">${mq&&sq!=null?NF.format(sq/mq*100)+'%':'—'}</b></span>
+    </div>${perQ}
+  </div></div>`}
+
+/* ═══════════════ RENDER: COMMON ═══════════════ */
+function statusCounts(list){const c={};ST_GROUPS.forEach(g=>c[g.id]=0);c.none=0;list.forEach(t=>{c[stGroup(t.st).id]++});return c}
+function stackHTML(list,fid){const c=statusCounts(list),n=list.length||1;const act=fid?FILTERS[fid]:null;
+  return `<div class="stack" role="img" aria-label="Статусы задач">${ST_GROUPS.map(g=>c[g.id]?`<span style="width:${c[g.id]/n*100}%;background:${g.c}" data-tt="<b>${g.l}</b>: ${c[g.id]} из ${list.length}"></span>`:'').join('')}</div>
+  <div class="legend">${ST_GROUPS.filter(g=>c[g.id]).map(g=>{const inner=`<i class="dot" style="background:${g.c}"></i>${g.l} <b class="num" style="color:var(--text)">${c[g.id]}</b>`;
+    return fid?`<button data-filter="${fid}|${g.id}" class="${act===g.id?'on':(act?'off':'')}" title="Показать только «${g.l}»">${inner}</button>`:`<span>${inner}</span>`}).join('')}</div>`}
+function kpiTile(o){
+  const has=o.value!=null;
+  if(o.plan!=null&&String(o.planText).length>6){o.sub=`План: ${o.planText}`+(o.sub?'<br>'+o.sub:'');o.planInline=false}else o.planInline=true;
+  return `<div class="card kpi">
+    <div class="kpi-l"><span>${o.label}</span><span class="src">${o.src}</span></div>
+    <div class="kpi-v num ${has?'':'kpi-empty'}">${has?o.valueText:'—'}${o.plan!=null&&o.planInline?` <small>/ ${o.planText}</small>`:''}</div>
+    ${o.plan!=null?track(has?o.pct:0,o.hl):''}
+    <div class="kpi-s">${o.sub||''}</div>
+    ${o.login?`<button class="edit-link" data-login="1">Войти</button>`:''}${o.edit?`<button class="edit-link" data-edit="${o.edit}">${has?'Изменить':'Ввести факт'}</button>`:''}
+  </div>`}
+
+/* ═══════════════ RENDER: Q4 ═══════════════ */
+function renderQ4(){
+  const D=DATA.dash,Q4=D.Q4,Q3=D.Q3,tasks=DATA.plan.Q4;
+  const c=statusCounts(tasks),done=c.done,total=tasks.length;
+  const ths=thsQ('Q4'),thsBase=thsQ('Q3')!=null?thsQ('Q3'):KPI_Q4.ths_base,thsAuto=hrAvg('Q4')!=null,mql=leadTotal('Q4','mql'),sql=leadTotal('Q4','sql');
+  const budPlan=Object.values(BUDGET_Q4).reduce((a,b)=>a+b,0);
+  const kpis=[
+    {label:'MQL',src:'ВРУЧНУЮ',value:mql,valueText:fmt(mql),plan:KPI_Q4.mql,planText:fmt(KPI_Q4.mql),pct:pctOfPlan(mql,KPI_Q4.mql),hl:true,sub:mql!=null?NF.format(pctOfPlan(mql,KPI_Q4.mql))+'% плана':'Нет в дашборде — из CRM',edit:'Q4'},
+    {label:'SQL',src:'ВРУЧНУЮ',value:sql,valueText:fmt(sql),plan:KPI_Q4.sql,planText:fmt(KPI_Q4.sql),pct:pctOfPlan(sql,KPI_Q4.sql),hl:true,sub:sql!=null?NF.format(pctOfPlan(sql,KPI_Q4.sql))+'% плана':'Нет в дашборде — из CRM',edit:'Q4'},
+    {label:'TH/s по сайту',src:thsAuto?'ДАШБОРД':'ВРУЧНУЮ',value:ths,valueText:fmt(ths),plan:KPI_Q4.ths,planText:fmt(KPI_Q4.ths),pct:ths!=null?Math.max(0,(ths-thsBase)/KPI_Q4.ths_gain*100):0,hl:true,
+      sub:ths!=null?`Средний за квартал · к Q3 ${ths-thsBase>=0?'+':''}${NF.format(ths-thsBase)} из плановых +${NF.format(KPI_Q4.ths_gain)}${asicQ('Q4')!=null?`<br>ASIC: ${asicQ('Q4')>=0?'+':''}${NF.format(asicQ('Q4'))} за квартал`:''}`:(HR.loading?'Загружаю хешрейт…':(HR.err?esc(HR.err):`Войдите, чтобы подтянуть хешрейт из дашборда`)),
+      edit:thsAuto?null:(planAuth()?'Q4':null),login:!thsAuto&&!dashAuthSync()&&!HR.loading},
+    {label:'Лиды Planfix · реклама',src:'ДАШБОРД',value:Q4.ads.planfix_leads,valueText:fmt(Q4.ads.planfix_leads),sub:deltaHTML(Q4.ads.planfix_leads,Q3.ads.planfix_leads,'up')+` <span class="kpi-s">· Q3: ${fmt(Q3.ads.planfix_leads)}</span>`},
+    {label:'Бюджет рекламы',src:'ДАШБОРД',value:Q4.ads.budget,valueText:fmt(Q4.ads.budget,'usd'),plan:budPlan,planText:fmt(budPlan,'usd'),pct:Q4.ads.budget/budPlan*100,
+      sub:`Цена лида Planfix: ${fmt(Q4.ads.cpl_pf,'usd')} ${deltaHTML(Q4.ads.cpl_pf,Q3.ads.cpl_pf,'down')}`},
+    {label:'Задачи выполнены',src:'ПЛАН',value:done,valueText:fmt(done),plan:total,planText:fmt(total),pct:total?done/total*100:0,sub:`${total?NF.format(done/total*100):0}% · в работе ${c.prog} · перенесено ${c.moved}`}
+  ];
+  let h=`<div class="grid g6">${kpis.map(kpiTile).join('')}</div>`;
+  h+=leadsBlock('q4');
+  h+=aiBlock('q4');
+  /* каналы */
+  h+=`<div class="sec"><div class="sec-h"><h2>Каналы: план и факт Q4</h2><p>План — из «План 2026 · Ожидаемый результат Q4». Сравнение — с Q3 по данным дашборда.</p></div><div class="grid g2 ch-grid">`;
+  ['google','yandex','linkedin','aads','seo','ai','site'].forEach(id=>{h+=channelCard(id)});
+  h+=channelCard('email');
+  h+=`</div></div>`;
+  /* направления */
+  h+=`<div class="sec"><div class="sec-h"><h2>Направления и задачи</h2><p>Статусы задач Q4 из план-отчёта, сгруппированные по разделам шаблона.</p></div><div class="grid g2 dir-grid">`;
+  const groups=groupDirs(tasks);
+  DIRS.concat([{id:'other',name:'Прочее',q4:'',year:''}]).forEach(d=>{if(groups[d.id]&&groups[d.id].length)h+=dirCard(d,groups[d.id],'q4')});
+  h+=`</div></div>`;
+  return h}
+function groupDirs(list){const g={};list.forEach(t=>{const k=dirOf(t);(g[k]=g[k]||[]).push(t)});return g}
+function channelCard(id){
+  const T=TARGETS_Q4[id],D=DATA.dash,cur=D.Q4[id]||{},prev=D.Q3[id]||{};
+  const auto=!!D.Q4[id];
+  const rows=T.rows.map(r=>{
+    let fact,prv=null,isMan=!!r.manual;
+    if(r.manual){fact=man('Q4',r.m);const mm=/^(mql|sql)_(google|yandex|linkedin|aads)$/.exec(r.m);if(fact==null&&mm)fact=campSum(mm[2],mm[1])}
+    else{fact=cur[r.k];prv=prev[r.k];if(fact==null&&r.m){fact=man('Q4',r.m);isMan=true;prv=null}}
+    const better=r.better||'up';
+    const p=r.plan!=null&&fact!=null?(better==='plan'?fact/r.plan*100:pctOfPlan(fact,r.plan,better)):null;
+    const susp=!r.manual?suspicious(r.k,fact,cur):'';const suspP=!r.manual&&prv!=null?suspicious(r.k,prv,prev):'';
+    const over=better==='plan'&&p!=null&&p>110;
+    let factTxt=fact==null?(isMan||r.m?`<span class="manual-cell">ввести</span>`:'—'):fmt(fact,r.fmt);
+    if(susp)factTxt=`<span class="warnflag" data-tt="${esc(susp)}">${factTxt}</span>`;
+    else if(over)factTxt=`<span class="over warnflag" data-tt="Перерасход: ${NF.format(p)}% от плана квартала">${factTxt}</span>`;
+    const okCls=p==null||better==='plan'?'':(p>=100?'st-ok':'');
+    let dyn;
+    if(isMan)dyn='<span class="src">вручную</span>';
+    else if(susp||suspP)dyn=`<span class="delta d-flat warnflag" data-tt="${esc((susp?'Q4: '+susp:'Q3: '+suspP))}">${susp?'данные неточны':'база Q3 неточна'}</span>`;
+    else if(id==='seo'&&/^g(clicks|impr|ctr|conv)$|^yclicks$/.test(r.k)){const d=deltaPct(fact,prv);dyn=d==null?'<span class="delta d-flat">нет базы</span>':`<span class="delta d-flat warnflag" data-tt="Источник данных органики в дашборде менялся между кварталами — сравнение ориентировочное">${d>0?'▲ +':'▼ '}${NF.format(d)}% к Q3</span>`}
+    else dyn=deltaHTML(fact,prv,better);
+    return `<tr>
+      <td>${r.l}</td>
+      <td class="r num">${r.plan!=null?(better==='down'?'≤ ':'')+fmt(r.plan,r.fmt):'—'}</td>
+      <td class="r num ${okCls}">${factTxt}</td>
+      <td class="pc">${p!=null?`<div class="pcw">${track(p,better!=='plan')}<span class="v num">${NF.format(p)}%</span></div>`:''}</td>
+      <td class="r">${dyn}</td></tr>`}).join('');
+  const hasManual=T.rows.some(r=>r.manual||(r.m&&cur[r.k]==null));
+  const bud=id in BUDGET_Q4&&cur.campaigns?`<div class="ch-sub">${cur.campaigns.length} кампаний · обновлено ${cur.updated?ruDate(cur.updated):'—'}</div>`:((id==='site'||id==='ai')&&cur.synced?`<div class="ch-sub">GA4 · ${ruDate(cur.range?cur.range.from:'')} – ${ruDate(cur.range?cur.range.to:(DATA.dash.Q4.site.range||{}).to)} · синхронизация ${ruDate(cur.synced)}</div>`:'');
+  const camp=cur.campaigns&&cur.campaigns.length?`<button class="btn btn-pri" data-camp="${id}">Кампании (${cur.campaigns.length})</button>`:(id==='seo'?`<button class="btn btn-pri" data-top="ru">Топ страниц</button>`:'');
+  return `<div class="card ch">
+    <div class="ch-top"><div class="ch-h" style="flex:1"><h3>${T.title}</h3>${auto&&(cur.active!==undefined||id==='seo')&&Object.keys(cur).length?'<span class="tag">· дашборд</span>':'<span class="tag">· вручную</span>'}</div>${camp}</div>
+    <div class="ch-sub">${T.note}</div>${bud}
+    <div class="tw"><table class="mt"><thead><tr><th>Метрика</th><th class="r">План Q4</th><th class="r">Факт</th><th>% плана</th><th class="r">Динамика</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${hasManual?`<button class="edit-link" data-edit="Q4" style="margin-top:10px">Ввести ручные показатели</button>`:''}
+    ${notesHTML('Q4',id)}
+  </div>`}
+function notesHTML(q,id){const v=((NOTES[q]||{})[id])||'';
+  return `<div class="notes"><label for="n_${q}_${id}">Комментарий и результаты<span class="saved" id="ns_${q}_${id}">сохранено</span></label><textarea id="n_${q}_${id}" data-note="${q}|${id}" placeholder="Свободный текст: что сделано, выводы, договорённости…">${esc(v)}</textarea></div>`}
+
+function dirCard(d,list,mode){
+  const c=statusCounts(list),pct=list.length?c.done/list.length*100:0;
+  const aiv=(AI_CACHE[mode]&&AI_CACHE[mode].res&&(AI_CACHE[mode].res.directions||[]).find(x=>x.name===d.name));
+  const order=['done','prog','wait','moved','no','none'];
+  const sorted=list.slice().sort((a,b)=>order.indexOf(stGroup(a.st).id)-order.indexOf(stGroup(b.st).id));
+  const lid='tl_'+mode+'_'+d.id;
+  const shown=FILTERS[lid]?sorted.filter(t=>stGroup(t.st).id===FILTERS[lid]):sorted;
+  return `<div class="card dir">
+    <div class="dir-h"><h3>${d.name}</h3><div class="dir-pct num">${NF.format(pct)}% <small>выполнено · ${c.done} из ${list.length}</small></div></div>
+    ${stackHTML(list,lid)}
+    ${aiv?`<div class="ai-v"><b>${aiv.trend==='progress'?'Прогресс':aiv.trend==='regress'?'Регресс':'Без изменений'}.</b> ${esc(aiv.text)}</div>`:''}
+    ${d[mode==='q4'?'q4':'year']?`<div><div class="tag" style="margin-bottom:4px">${mode==='q4'?'План Q4':'Цель на год'}</div><div class="dir-plan">${esc(d[mode==='q4'?'q4':'year'])}</div></div>`:''}
+    <button class="toggle" data-toggle="${lid}">${OPEN[lid]?'Скрыть':'Показать'} задачи (${shown.length}${FILTERS[lid]?' из '+list.length:''})</button>
+    <ul class="tl${OPEN[lid]?'':' hide'}" id="${lid}">${shown.map(t=>{const g=stGroup(t.st);const sub=t.fact||t.comments;
+      const opts=ST_LIST.concat(ST_LIST.includes(t.st)?[]:[t.st||'']).map(o=>`<option${o===t.st?' selected':''} value="${esc(o)}">${esc(o||'Без статуса')}</option>`).join('');
+      const pg=(d.id==='site'&&/серверн/i.test(t.name)&&/страниц/i.test(t.name))?`<div class="pg-list">${SERVER_PAGE_LIST.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`:'';
+      return `<li><select class="st-sel ${g.cls}" data-task="${esc(t.id)}" data-q="${mode==='q4'?'Q4':''}" aria-label="Статус задачи" title="Изменить статус — сохранится в план-отчёте">${opts}</select><div class="t-n"><b>${esc(short(t.name,140)||'Без названия')}</b>${pg}${sub?`<em>${esc(short(sub,220))}</em>`:''}</div></li>`}).join('')}</ul>
+  </div>`}
+
+/* ═══════════════ RENDER: YEAR ═══════════════ */
+function renderYear(){
+  const D=DATA.dash,P=DATA.plan;
+  const all=QS.flatMap(Q=>P[Q.q]);const c=statusCounts(all);
+  const spend=QS.reduce((a,Q)=>a+D[Q.q].ads.budget,0),pf=QS.reduce((a,Q)=>a+D[Q.q].ads.planfix_leads,0);
+  const gconv=QS.reduce((a,Q)=>a+D[Q.q].seo.gconv,0);
+  const sumMan=k=>{let s=0,n=0;QS.forEach(Q=>{const v=man(Q.q,k);if(v!=null){s+=v;n++}});return n?s:null};
+  const ths=thsQ('Q4');const thsGain=thsQ('Q4')!=null&&thsQ('Q1')!=null&&hrAvg('Q1')!=null?thsQ('Q4')-thsQ('Q1'):sumMan('ths_gain'),asic=sumN(QS.map(Q=>asicQ(Q.q))),mql=sumQ(q=>leadTotal(q,'mql')),sql=sumQ(q=>leadTotal(q,'sql'));
+  const kpis=[
+    {label:'Задачи за год',src:'ПЛАН',value:c.done,valueText:fmt(c.done),plan:all.length,planText:fmt(all.length),pct:all.length?c.done/all.length*100:0,sub:`${NF.format(all.length?c.done/all.length*100:0)}% выполнено · перенесено ${c.moved}`},
+    {label:'Рекламный бюджет',src:'ДАШБОРД',value:spend,valueText:fmt(spend,'usd'),plan:77000,planText:'$77–143,5 тыс.',pct:spend/77000*100,sub:'Годовой план контекст + LinkedIn: $77 000–143 500'},
+    {label:'Лиды Planfix · реклама',src:'ДАШБОРД',value:pf,valueText:fmt(pf),sub:`Средняя цена лида ${fmt(pf?spend/pf:null,'usd')}`},
+    {label:'Лиды из органики Google',src:'ДАШБОРД',value:gconv,valueText:fmt(gconv),plan:1800,planText:fmt(1800),pct:gconv/1800*100,sub:'Цель SEO на 2026: 1 800 лидов Google',warn:true},
+    {label:'Прирост TH/s за год',src:hrAvg('Q4')!=null?'ДАШБОРД':'ВРУЧНУЮ',value:thsGain,valueText:(thsGain>=0?'+':'')+fmt(thsGain),sub:ths!=null?`На конец Q4: ${fmt(ths)} TH/s`:'Сумма приростов по кварталам',edit:'Q4'},
+    {label:'MQL / SQL за год',src:'ВРУЧНУЮ',value:mql,valueText:mql!=null?fmt(mql)+' / '+fmt(sql):null,sub:asic!=null?`ASIC в AMS: ${asic>=0?'+':''}${fmt(asic)}`:'Сумма по кварталам из CRM',edit:'Q4'}
+  ];
+  let h=`<div class="grid g6">${kpis.map(kpiTile).join('')}</div>`;
+  h+=leadsBlock('year');
+  h+=aiBlock('year');
+  /* мини-графики */
+  const mk=(title,vals,f,better,note)=>{
+    const max=Math.max(...vals.map(v=>v||0),1);const last=vals[3],prev=vals[2];
+    return `<div class="card mini"><h4>${title}</h4><div class="big num">${fmt(last,f)} <span style="font-size:12px;font-family:Inter">${deltaHTML(last,prev,better,'к Q3')}</span></div>
+      <div class="cols">${vals.map((v,i)=>`<div class="col${i===3?' cur':''}" data-tt="<b>${QS[i].q} 2026</b><br>${title}: ${fmt(v,f)}"><div class="bv num">${v?fmt(v,f):'—'}</div><div class="bar" style="height:${(v||0)/max*100}%"></div></div>`).join('')}</div>
+      <div class="xl">${QS.map(Q=>`<span>${Q.q}</span>`).join('')}</div>${note?`<div class="kpi-s" style="margin-top:8px">${note}</div>`:''}</div>`};
+  const doneRate=QS.map(Q=>{const l=P[Q.q];return l.length?statusCounts(l).done/l.length*100:0});
+  h+=`<div class="sec"><div class="sec-h"><h2>Динамика по кварталам</h2><p>Текущий квартал выделен цветом; Q4 — данные по ${ruDate(D._at).slice(0,10)}.</p></div><div class="grid g3">
+    ${mk('Задачи выполнено, %',doneRate,'pct0','up')}
+    ${mk('Рекламный бюджет',QS.map(Q=>D[Q.q].ads.budget),'usd','plan','Q1: реклама не запускалась (блокировки)')}
+    ${mk('Хешрейт по сайту, ср. TH/s',QS.map(Q=>thsQ(Q.q)),null,'up',HR.byQ?'Источник Site из таблицы Mining dashboard':'Войдите, чтобы подтянуть хешрейт')}
+    ${mk('Лиды Planfix · реклама',QS.map(Q=>D[Q.q].ads.planfix_leads),null,'up')}
+    ${mk('Цена лида Planfix',QS.map(Q=>D[Q.q].ads.cpl_pf||null),'usd','down')}
+    ${mk('Визиты сайта (GA4)',QS.map(Q=>D[Q.q].site.visits),null,'up')}
+    ${mk('Пользователи из ИИ',QS.map(Q=>D[Q.q].ai.users),null,'up')}
+    ${mk('Клики из Google (органика)',QS.map(Q=>D[Q.q].seo.gclicks),null,'up','Методика сбора в дашборде менялась между кварталами')}
+    ${mk('Лиды из органики Google',QS.map(Q=>D[Q.q].seo.gconv),null,'up','Q1–Q3 в дашборде, вероятно, учитывали микроцели GA4 — сравнение ориентировочное')}
+  </div></div>`;
+  /* каналы по кварталам */
+  const chRows=[['google','Google Ads'],['yandex','Яндекс Директ'],['linkedin','LinkedIn Ads'],['aads','A-ADS']];
+  const mets=[['budget','Бюджет','usd','plan'],['clicks','Клики',null,'up'],['conversions','Конверсии',null,'up'],['planfix_leads','Лиды Planfix',null,'up'],['cpl','CPL','usd','down']];
+  let t=`<div class="sec"><div class="sec-h"><h2>Рекламные каналы по кварталам</h2><p>Данные дашборда; ▲▼ — изменение Q4 к Q3.</p></div><div class="card tw"><table class="qt"><thead><tr><th>Канал / метрика</th>${QS.map(Q=>`<th>${Q.q}</th>`).join('')}<th>Итого 2026</th><th>Q4 к Q3</th></tr></thead><tbody>`;
+  chRows.forEach(([id,name])=>{t+=`<tr class="grp"><td colspan="7">${name}</td></tr>`;
+    mets.forEach(([k,l,f,b])=>{const vals=QS.map(Q=>D[Q.q][id][k]);
+      const bad=QS.map((Q,i)=>!!suspicious(k,vals[i],D[Q.q][id])||(k==='cpl'&&!!suspicious('conversions',D[Q.q][id].conversions,D[Q.q][id])));
+      let tot;
+      if(k==='cpl'){let bb=0,cc=0;QS.forEach((Q,i)=>{if(!bad[i]&&D[Q.q][id].conversions){bb+=D[Q.q][id].budget;cc+=D[Q.q][id].conversions}});tot=cc?bb/cc:null}
+      else tot=vals.reduce((a,v,i)=>a+(bad[i]?0:(v||0)),0);
+      const anyBad=bad.some(Boolean);
+      t+=`<tr><td>${l}</td>${vals.map((v,i)=>{const s=suspicious(k,v,D[QS[i].q][id])||(bad[i]?'Рассчитано из некорректных конверсий':'');return `<td class="num${i===3?' cur':''}">${v?(s?`<span class="warnflag" data-tt="${esc(s)}">${fmt(v,f)}</span>`:fmt(v,f)):'—'}</td>`}).join('')}<td class="num">${tot?(anyBad?`<span class="warnflag" data-tt="Без кварталов с некорректными данными">${fmt(tot,f)}*</span>`:fmt(tot,f)):'—'}</td><td>${bad[2]||bad[3]?'<span class="delta d-flat warnflag" data-tt="Данные одного из кварталов некорректны">база неточна</span>':deltaHTML(vals[3],vals[2],b,'')}</td></tr>`})});
+  t+=`</tbody></table></div></div>`;h+=t;
+  /* направления по кварталам */
+  let dt=`<div class="sec"><div class="sec-h"><h2>Направления по кварталам</h2><p>Выполнено задач / всего задач в квартале.</p></div><div class="card tw"><table class="qt"><thead><tr><th>Направление</th>${QS.map(Q=>`<th>${Q.q}</th>`).join('')}<th>Год</th><th>Q4 к Q3</th></tr></thead><tbody>`;
+  DIRS.concat([{id:'other',name:'Прочее'}]).forEach(d=>{
+    const per=QS.map(Q=>P[Q.q].filter(t=>dirOf(t)===d.id));if(!per.some(l=>l.length))return;
+    const rate=l=>l.length?statusCounts(l).done/l.length*100:null;
+    const yl=per.flat();
+    dt+=`<tr><td>${d.name}</td>${per.map((l,i)=>`<td class="num${i===3?' cur':''}" data-tt="${l.length?ST_GROUPS.map(g=>g.l+': '+statusCounts(l)[g.id]).join('<br>'):'Нет задач'}">${l.length?`${statusCounts(l).done} / ${l.length} <span class="kpi-s">(${NF.format(rate(l))}%)</span>`:'—'}</td>`).join('')}
+      <td class="num">${statusCounts(yl).done} / ${yl.length}</td><td>${rate(per[3])!=null&&rate(per[2])!=null?ppDelta(rate(per[3]),rate(per[2])):'<span class="delta d-flat">—</span>'}</td></tr>`});
+  dt+=`</tbody></table></div></div>`;h+=dt;
+  /* годовые цели */
+  h+=`<div class="sec"><div class="sec-h"><h2>Годовые цели по направлениям</h2><p>Из колонки «Ожидаемый результат» (год) шаблона.</p></div><div class="grid g2 dir-grid">`;
+  const groups={};QS.forEach(Q=>P[Q.q].forEach(t=>{const k=dirOf(t);(groups[k]=groups[k]||[]).push(t)}));
+  DIRS.forEach(d=>{if(groups[d.id])h+=yearDirCard(d,groups[d.id],P)});
+  h+=`</div></div>`;
+  return h}
+function ppDelta(a,b){const d=a-b;if(Math.abs(d)<1)return '<span class="delta d-flat">≈</span>';return `<span class="delta ${d>0?'d-ok':'d-bad'}">${d>0?'▲ +':'▼ '}${NF.format(d)} п.п.</span>`}
+function yearDirCard(d,list,P){
+  const c=statusCounts(list),pct=list.length?c.done/list.length*100:0;
+  const aiv=(AI_CACHE.year&&AI_CACHE.year.res&&(AI_CACHE.year.res.directions||[]).find(x=>x.name===d.name));
+  const q=QS.map(Q=>{const l=P[Q.q].filter(t=>dirOf(t)===d.id);return l.length?Math.round(statusCounts(l).done/l.length*100)+'%':'—'});
+  return `<div class="card goal">
+    <div class="dir-h"><h4 style="flex:1">${d.name}</h4><div class="dir-pct num">${NF.format(pct)}% <small>за год · ${c.done} из ${list.length}</small></div></div>
+    ${stackHTML(list)}
+    <div class="qrow">${QS.map((Q,i)=>`<div>${Q.q}<b class="num">${q[i]}</b></div>`).join('')}</div>
+    <p><span class="tag">Цель на год</span><br>${esc(d.year)}</p>
+    ${aiv?`<div class="ai-v"><b>${aiv.trend==='progress'?'Прогресс':aiv.trend==='regress'?'Регресс':'Без изменений'}.</b> ${esc(aiv.text)}</div>`:''}
+  </div>`}
+
+/* ═══════════════ AI ═══════════════ */
+let AI_CACHE={q4:LS.get('bx_report_ai_q4',null),year:LS.get('bx_report_ai_year',null)};
+let AI_BUSY=false,AI_ERR='';
+function aiBlock(mode){
+  const C=AI_CACHE[mode];const r=C&&C.res;
+  let body;
+  if(AI_BUSY)body=`<p class="ai-empty"><span class="spin"></span>&nbsp; Анализирую план, факт и динамику…</p>`;
+  else if(!r)body=`<p class="ai-empty">Нажмите «ИИ-анализ»: модель сравнит план и факт по каналам и направлениям, отметит прогресс и регресс к прошлому кварталу и предложит следующие шаги.</p>`;
+  else body=`<p class="ai-sum">${esc(r.summary)}</p>
+    <div class="ai-cols">
+      ${aiList('Прогресс','var(--ok)',r.progress)}
+      ${aiList('Регресс и риски','var(--err)',r.regress)}
+      ${aiList('Что сделать дальше','var(--primary)',r.next)}
+    </div>`;
+  return `<div class="sec"><div class="card ai"><div class="ai-top"><h3 class="onest">ИИ-выводы ${mode==='q4'?'за Q4':'за 2026 год'}</h3>${C?`<span class="src">сформировано ${ruDate(C.at)} · ${esc(C.model||'')}</span>`:''}</div>${body}${AI_ERR?`<div class="ai-err">${esc(AI_ERR)}</div>`:''}</div></div>`}
+function aiList(t,c,items){return `<div class="ai-col"><h4><i class="dot" style="background:${c}"></i>${t}</h4><ul>${(items||[]).map(x=>`<li>${typeof x==='string'?esc(x):`<b>${esc(x.title||'')}</b>${x.title?' — ':''}${esc(x.text||'')}`}</li>`).join('')||'<li class="kpi-s">—</li>'}</ul></div>`}
+function aiPayload(mode){
+  const D=DATA.dash,P=DATA.plan;
+  const ch=q=>({google:pick(D[q].google),yandex:pick(D[q].yandex),linkedin:pick(D[q].linkedin),aads:pick(D[q].aads),seo:D[q].seo,ads_total:D[q].ads,site_ga4:Object.assign({},D[q].site,{range:undefined}),ai_search:Object.assign({},D[q].ai,{sources:undefined}),hashrate_site_avg_ths:hrAvg(q),asic_change:asicQ(q)});
+  const pick=o=>({budget:Math.round(o.budget),impressions:o.impressions,clicks:o.clicks,ctr:o.ctr==null?null:+o.ctr.toFixed(2),conversions:o.conversions,cpl:o.cpl==null?null:+o.cpl.toFixed(2),suspicious:['cpl','ctr','conversions'].map(k=>suspicious(k,o[k],o)).filter(Boolean),planfix_leads:o.planfix_leads});
+  const dirs=qq=>DIRS.concat([{id:'other',name:'Прочее'}]).map(d=>{const l=P[qq].filter(t=>dirOf(t)===d.id);if(!l.length)return null;const c=statusCounts(l);
+    return {name:d.name,total:l.length,done:c.done,in_progress:c.prog,waiting:c.wait,moved:c.moved,failed:c.no,
+      done_tasks:l.filter(t=>stGroup(t.st).id==='done').map(t=>short(t.name,90)).slice(0,8),
+      blocked:l.filter(t=>['moved','no'].includes(stGroup(t.st).id)).map(t=>short(t.name,80)+(t.fact||t.comments?' — '+short(t.fact||t.comments,140):'')).slice(0,6)}}).filter(Boolean);
+  const manual={};QS.forEach(Q=>manual[Q.q]=MANUAL[Q.q]||{});
+  if(mode==='q4')return {period:'Q4 2026 (данные на '+ruDate(D._at)+', квартал ещё не закрыт)',kpi_plan:KPI_Q4,budget_plan:BUDGET_Q4,
+    channel_targets:Object.fromEntries(Object.entries(TARGETS_Q4).map(([k,v])=>[k,v.rows.map(r=>({metric:r.l,plan:r.plan}))])),
+    fact_Q4:ch('Q4'),fact_Q3:ch('Q3'),manual_fact:manual.Q4,leads_Q4:{mql:leadTotal('Q4','mql'),sql:leadTotal('Q4','sql'),plan:LEAD_PLAN_Q4},team_comments:NOTES.Q4||{},directions_Q4:dirs('Q4'),directions_Q3:DIRS.map(d=>({name:d.name,done:statusCounts(P.Q3.filter(t=>dirOf(t)===d.id)).done,total:P.Q3.filter(t=>dirOf(t)===d.id).length}))};
+  return {period:'2026 год (Q1–Q4, Q4 не закрыт)',annual_goals:DIRS.map(d=>({name:d.name,goal:d.year})),
+    by_quarter:QS.map(Q=>({q:Q.q,ads:ch(Q.q),tasks:statusCounts(P[Q.q]),total_tasks:P[Q.q].length,manual:manual[Q.q]})),
+    directions_year:DIRS.map(d=>({name:d.name,by_q:QS.map(Q=>{const l=P[Q.q].filter(t=>dirOf(t)===d.id);return {q:Q.q,done:statusCounts(l).done,total:l.length}})}))}}
+async function runAI(){
+  let key=LS.raw('bixbit_openai_key');
+  if(!key){openKeyModal();return}
+  const mode=VIEW;AI_BUSY=true;AI_ERR='';render();
+  const sys='Ты — аналитик digital-маркетинга компании BiXBiT (прошивки и ПО для ASIC-майнинга, AMS, оборудование HARD). Пишешь для руководителя: коротко, конкретно, с цифрами, на русском. Не выдумывай данных: используй только переданные. Если данные дашборда выглядят некорректными (например, CPL меньше $2, CTR больше 40%, конверсий больше 30% от кликов), прямо скажи об этом и не делай выводов на их основе. Ручные поля без значения считай отсутствующими.';
+  const names=DIRS.map(d=>d.name).concat(['Прочее']);
+  const usr=`Данные (JSON):\n${JSON.stringify(aiPayload(mode))}\n\nСделай отчёт ${mode==='q4'?'за Q4 2026: план против факта и динамика к Q3':'за 2026 год: динамика по кварталам и движение к годовым целям'}.\nВерни строго JSON:\n{"summary":"3–4 предложения: главный итог, выполнение KPI, ключевой риск",\n"progress":[{"title":"кратко","text":"что выросло и насколько, с цифрами"}],\n"regress":[{"title":"кратко","text":"что упало или отстаёт от плана, причина если видна из задач"}],\n"next":[{"title":"кратко","text":"конкретное действие"}],\n"directions":[{"name":"одно из: ${names.join(' | ')}","trend":"progress|regress|flat","text":"1–2 предложения"}]}\nВ progress, regress и next — по 3–5 пунктов. В directions — все направления, по которым есть задачи.`;
+  try{
+    const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body:JSON.stringify({model:'gpt-4o-mini',temperature:0.3,response_format:{type:'json_object'},messages:[{role:'system',content:sys},{role:'user',content:usr}]})});
+    const j=await r.json();
+    if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));
+    const res=JSON.parse(j.choices[0].message.content);
+    AI_CACHE[mode]={res,at:new Date().toISOString(),model:j.model||'gpt-4o-mini'};LS.set('bx_report_ai_'+mode,AI_CACHE[mode]);
+  }catch(e){AI_ERR='Не удалось получить анализ: '+(e.message||e)+(String(e.message).match(/key|401|auth/i)?' Проверьте ключ OpenAI.':'')}
+  AI_BUSY=false;render()}
+function openKeyModal(){document.getElementById('keyModal').classList.add('on');setTimeout(()=>document.getElementById('keyInp').focus(),50)}
+
+/* ═══════════════ MANUAL FACT ═══════════════ */
+const MAN_FIELDS={
+  common:[['__MQL по сегментам'],['mql_b2c_soft','MQL · B2C · Soft'],['mql_b2c_hard','MQL · B2C · Hard'],['mql_b2b_soft','MQL · B2B · Soft'],['mql_b2b_hard','MQL · B2B · Hard'],
+    ['__SQL по сегментам'],['sql_b2c_soft','SQL · B2C · Soft'],['sql_b2c_hard','SQL · B2C · Hard'],['sql_b2b_soft','SQL · B2B · Soft'],['sql_b2b_hard','SQL · B2B · Hard'],
+    ['__Итого и хешрейт'],['mql','MQL всего (если без разбивки)'],['sql','SQL всего (если без разбивки)'],['ths','TH/s по сайту на конец квартала'],['ths_gain','Прирост TH/s за квартал'],['asic_gain','Прирост ASIC в AMS']],
+  Q4:[['__Каналы: MQL / SQL'],['mql_google','Google Ads · MQL'],['sql_google','Google Ads · SQL'],['mql_yandex','Яндекс · MQL'],['sql_yandex','Яндекс · SQL'],['mql_linkedin','LinkedIn · MQL'],['sql_linkedin','LinkedIn · SQL'],['mql_aads','A-ADS · MQL'],['sql_aads','A-ADS · SQL'],['mql_seo','SEO · MQL'],['sql_seo','SEO · SQL'],
+    ['__SEO и сайт (GA4)'],['seo_g_visits','Визиты из Google (органика)'],['seo_y_visits','Визиты из Яндекса (органика)'],['seo_y_leads','Лиды из Яндекса (органика)'],['site_visits','Визиты сайта, всего'],['site_conv','Конверсии на сайте'],['site_bounce','Отказы, %'],['ams_visits','Визиты AMS'],['blog_visits','Визиты блога'],
+    ['__Email и outbound'],['mql_email','Mailchimp · MQL'],['sql_email','Mailchimp · SQL'],['email_open','Mailchimp · открытия, %'],['mql_outbound','Outbound · MQL'],['sql_outbound','Outbound · SQL'],['retarget_leads','Ретаргетинг · лиды']]
+};
+function openFact(q){const sel=document.getElementById('fq');sel.innerHTML=QS.map(Q=>`<option${Q.q===q?' selected':''}>${Q.q}</option>`).join('');fillFact(q);document.getElementById('factModal').classList.add('on')}
+function fillFact(q){const f=MAN_FIELDS.common.concat(q==='Q4'?MAN_FIELDS.Q4:[]);const v=MANUAL[q]||{};
+  document.getElementById('fgrid').innerHTML=f.map(([k,l])=>l==null?`<div class="fsec">${k.slice(2)}</div>`:`<div class="fld"><label for="f_${k}">${l}</label><input id="f_${k}" data-k="${k}" inputmode="decimal" value="${v[k]!=null?esc(v[k]):''}"></div>`).join('')}
+document.getElementById('fq').addEventListener('change',e=>fillFact(e.target.value));
+document.getElementById('fCancel').onclick=()=>document.getElementById('factModal').classList.remove('on');
+document.getElementById('fSave').onclick=()=>{const q=document.getElementById('fq').value;const o={};
+  document.querySelectorAll('#fgrid input').forEach(i=>{const v=i.value.replace(/\s/g,'').replace(',','.');if(v!==''&&isFinite(+v))o[i.dataset.k]=+v});
+  saveStore('manual',m=>{m[q]=o}).then(ok=>{if(ok){document.getElementById('factModal').classList.remove('on');toast('Факт сохранён для всей команды');render()}})};
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{document.getElementById(b.dataset.close).classList.remove('on');PENDING_ACT=null}));
+document.getElementById('lgOk').onclick=doLogin;
+document.getElementById('lgPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+document.getElementById('kCancel').onclick=()=>document.getElementById('keyModal').classList.remove('on');
+document.getElementById('kSave').onclick=()=>{const k=document.getElementById('keyInp').value.trim();if(!k)return;LS.setRaw('bixbit_openai_key',k);document.getElementById('keyModal').classList.remove('on');runAI()};
+document.querySelectorAll('.mbg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mbg.on').forEach(m=>m.classList.remove('on'))});
+
+/* ═══════════════ AUTH (план + дашборд, один логин) ═══════════════ */
+function authGet(name){try{const o=JSON.parse(localStorage.getItem('bx_report_auth_'+name)||'null');return o}catch(e){return null}}
+function authSet(name,o){try{o?localStorage.setItem('bx_report_auth_'+name,JSON.stringify(o)):localStorage.removeItem('bx_report_auth_'+name)}catch(e){}}
+function authFrom(j,em){return {token:j.access_token,refresh:j.refresh_token,email:(j.user&&j.user.email)||em,exp:Date.now()+(j.expires_in||3600)*1000}}
+async function authFresh(name){const cfg=CFG[name];const o=authGet(name);if(!o)return null;if(o.exp>Date.now()+60000)return o;if(!o.refresh)return null;
+  try{const r=await fetch(cfg.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:o.refresh})});
+    const j=await r.json();if(!r.ok||!j.access_token)throw 0;const n=authFrom(j,o.email);authSet(name,n);return n}catch(e){authSet(name,null);return null}}
+function planAuth(){const t=planToken();return t}
+function dashAuthSync(){const o=authGet('dash');return o&&(o.exp>Date.now()||o.refresh)?o:null}
+async function login(em,pw){
+  const res={};
+  for(const name of ['plan','dash']){const cfg=CFG[name];
+    try{const r=await fetch(cfg.url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw})});
+      const j=await r.json();if(r.ok&&j.access_token){authSet(name,authFrom(j,em));res[name]=true}else res[name]=j.error_description||j.msg||'ошибка входа'}catch(e){res[name]='нет связи'}}
+  return res}
+function logout(){authSet('plan',null);authSet('dash',null);try{sessionStorage.removeItem('bx_report_plan_auth')}catch(e){}HR={byQ:null,all:null,err:'',loading:false,at:null};updateUser();render()}
+function updateUser(){const b=document.getElementById('userBtn');if(!b)return;const a=planToken()||dashAuthSync();b.textContent=a?'Выйти':'Войти';b.title=a?('Вы вошли как '+(a.email||'')+'. Нажмите, чтобы выйти'):'Войти, чтобы сохранять факт и подтянуть хешрейт'}
+
+/* ═══════════════ HASHRATE (таблица Mining dashboard через дашборд) ═══════════════ */
+function hrAvg(q){return HR.byQ&&HR.byQ[q]?HR.byQ[q].avg:null}
+function thsQ(q){const a=hrAvg(q);return a!=null?a:man(q,'ths')}
+function asicQ(q){const h=HR.byQ&&HR.byQ[q];return h&&h.devEnd!=null?h.devEnd-h.devStart:man(q,'asic_gain')}
+function hrQuarters(daily){if(!daily||!daily.rows||!daily.models)return null;const n=daily.models.length;const out={};
+  const rng={Q1:['2026-01-01','2026-03-31'],Q2:['2026-04-01','2026-06-30'],Q3:['2026-07-01','2026-09-30'],Q4:['2026-10-01','2026-12-31']};
+  Object.entries(rng).forEach(([q,[a,b]])=>{const rows=daily.rows.filter(r=>r[0]>=a&&r[0]<=b);if(!rows.length)return;
+    const hs=rows.reduce((s,r)=>s+(+r[n+1]||0),0)/rows.length;out[q]={avg:hs,days:rows.length,devStart:+rows[0][2*n+2]||0,devEnd:+rows[rows.length-1][2*n+2]||0,last:rows[rows.length-1][0]}});
+  return out}
+async function loadHashrate(){
+  const url=DATA&&DATA.dash&&DATA.dash._hrUrl;if(!url)return;
+  const a=await authFresh('dash');if(!a){updateUser();return}
+  HR.loading=true;HR.err='';render();
+  const get=async src=>{const r=await fetch(url+'?source='+encodeURIComponent(src)+'&token='+encodeURIComponent(a.token)+'&_='+Date.now());return r.json()};
+  try{const d=await get('Site');if(d.error)throw new Error(d.error==='auth'?'Сессия дашборда истекла — войдите снова':(d.message||d.error));
+    HR.byQ=hrQuarters(d.daily);HR.at=new Date().toISOString();
+    get('All').then(x=>{if(!x.error){HR.all=hrQuarters(x.daily);render()}}).catch(()=>{});
+  }catch(e){HR.err='Хешрейт: '+(e.message||e);if(/истекла/.test(HR.err))authSet('dash',null)}
+  HR.loading=false;render()}
+
+/* ═══════════════ ОБЩЕЕ ХРАНИЛИЩЕ (план-отчёт, task_history) ═══════════════ */
+const STORE_PID='__report__';
+async function loadStore(){
+  try{const r=await fetch(CFG.plan.url+'/rest/v1/task_history?period_id=eq.'+STORE_PID+'&select=field,new_value,changed_at,changed_by&order=changed_at.desc&limit=60',{headers:{apikey:CFG.plan.key,Authorization:'Bearer '+CFG.plan.key}});
+    if(!r.ok)return;const rows=await r.json();const seen={};
+    rows.forEach(x=>{if(seen[x.field])return;seen[x.field]=1;let v;try{v=JSON.parse(x.new_value||'{}')}catch(e){return}
+      if(x.field==='__report_manual__'){MANUAL=v;LS.set('bx_report_manual_v1',v)}
+      if(x.field==='__report_notes__'){NOTES=v;LS.set('bx_report_notes_v1',v)}
+      if(x.field==='__report_camp__'){CAMP_MAN=v;LS.set('bx_report_camp_v1',v)}});
+    STORE_OK=true}catch(e){}}
+let STORE_OK=false,PENDING_ACT=null;
+async function saveStore(key,mutate){
+  const a=planToken();if(!a){PENDING_ACT=()=>saveStore(key,mutate);openLogin('Чтобы сохранить данные для всей команды, войдите под аккаунтом план-отчёта.');return false}
+  const field='__report_'+key+'__';const h={apikey:CFG.plan.key,Authorization:'Bearer '+a.token,'Content-Type':'application/json'};
+  try{let cur={};const r=await fetch(CFG.plan.url+'/rest/v1/task_history?period_id=eq.'+STORE_PID+'&field=eq.'+field+'&select=new_value&order=changed_at.desc&limit=1',{headers:h});
+    if(r.ok){const j=await r.json();if(j[0])try{cur=JSON.parse(j[0].new_value||'{}')}catch(e){}}
+    mutate(cur);
+    const w=await fetch(CFG.plan.url+'/rest/v1/task_history',{method:'POST',headers:Object.assign({},h,{Prefer:'return=minimal'}),body:JSON.stringify({task_id:0,period_id:STORE_PID,field,old_value:'',new_value:JSON.stringify(cur),changed_by:a.email||'отчёт digital'})});
+    if(w.status===401){authSet('plan',null);PENDING_ACT=()=>saveStore(key,mutate);openLogin('Сессия истекла — войдите снова.');return false}
+    if(!w.ok)throw new Error('HTTP '+w.status);
+    if(key==='manual'){MANUAL=cur;LS.set('bx_report_manual_v1',cur)}if(key==='notes'){NOTES=cur;LS.set('bx_report_notes_v1',cur)}if(key==='camp'){CAMP_MAN=cur;LS.set('bx_report_camp_v1',cur)}
+    return true}catch(e){toast('Не удалось сохранить: '+e.message,true);return false}}
+
+/* ═══════════════ NOTES ═══════════════ */
+let NOTE_T={};
+document.addEventListener('input',e=>{const ta=e.target.closest('[data-note]');if(!ta)return;const [q,id]=ta.dataset.note.split('|');
+  NOTES[q]=NOTES[q]||{};NOTES[q][id]=ta.value;LS.set('bx_report_notes_v1',NOTES);const val=ta.value;clearTimeout(NOTE_T[id]);
+  NOTE_T[id]=setTimeout(async()=>{const ok=await saveStore('notes',o=>{o[q]=o[q]||{};o[q][id]=val});const s=document.getElementById('ns_'+q+'_'+id);if(ok&&s){s.classList.add('on');setTimeout(()=>s.classList.remove('on'),1200)}},1500)});
+
+/* ═══════════════ STATUS → PLAN ═══════════════ */
+function planToken(){
+  try{const raw=localStorage.getItem('sb-'+CFG.plan.url.split('//')[1].split('.')[0]+'-auth-token');if(raw){const o=JSON.parse(raw);const tok=o.access_token||(o.currentSession&&o.currentSession.access_token);const exp=o.expires_at||(o.currentSession&&o.currentSession.expires_at);
+    if(tok&&(!exp||exp*1000>Date.now()+30000))return {token:tok,email:(o.user&&o.user.email)||''}}}catch(e){}
+  const o=authGet('plan');if(o&&o.exp>Date.now()+30000)return o;
+  return null}
+document.addEventListener('change',async e=>{const sel=e.target.closest('.st-sel');if(!sel)return;
+  const id=sel.dataset.task;const task=findTask(id);if(!task)return;
+  const old=task.st,nv=sel.value;if(old===nv)return;
+  const auth=planToken();
+  if(!auth){sel.value=old;PENDING_ACT=()=>{const t=findTask(id);const a=planToken();if(t&&a)return saveStatus(t,nv,a)};openLogin('Чтобы менять статусы задач, войдите под аккаунтом план-отчёта.');return}
+  await saveStatus(task,nv,auth,sel)});
+function findTask(id){for(const Q of QS){const t=(DATA.plan[Q.q]||[]).find(x=>String(x.id)===String(id));if(t)return Object.assign(t,{_q:Q})}return null}
+async function saveStatus(task,nv,auth,sel){
+  if(sel)sel.disabled=true;
+  const h={apikey:CFG.plan.key,Authorization:'Bearer '+auth.token,'Content-Type':'application/json',Prefer:'return=representation'};
+  try{
+    const r=await fetch(CFG.plan.url+'/rest/v1/tasks?id=eq.'+encodeURIComponent(task.id),{method:'PATCH',headers:h,body:JSON.stringify({st:nv,updated_at:new Date().toISOString()})});
+    const j=await r.json().catch(()=>null);
+    if(r.status===401){authSet('plan',null);PENDING_ACT=()=>{const a=planToken();if(a)return saveStatus(task,nv,a)};openLogin('Сессия истекла — войдите снова.');throw new Error('auth')}
+    if(!r.ok||!Array.isArray(j)||!j.length)throw new Error(r.ok?'нет прав на изменение (проверьте вход)':'HTTP '+r.status);
+    fetch(CFG.plan.url+'/rest/v1/task_history',{method:'POST',headers:Object.assign({},h,{Prefer:'return=minimal'}),body:JSON.stringify({task_id:task.id,period_id:task._q.plan,field:'Статус',old_value:(task.st||'').slice(0,500),new_value:nv.slice(0,500),changed_by:auth.email||'отчёт digital'})}).catch(()=>{});
+    task.st=nv;toast('Статус сохранён в план-отчёте');
+  }catch(e){if(e.message!=='auth')toast('Не удалось сохранить статус: '+e.message,true)}
+  render()}
+function openLogin(msg){document.getElementById('loginErr').textContent='';document.getElementById('loginHint').textContent=msg||'Тот же логин, что в план-отчёте и дашборде. Вход нужен, чтобы вводить факт, менять статусы и подтянуть хешрейт; смотреть отчёт можно без входа.';document.getElementById('loginModal').classList.add('on');setTimeout(()=>document.getElementById('lgEmail').focus(),50)}
+async function doLogin(){
+  const em=document.getElementById('lgEmail').value.trim(),pw=document.getElementById('lgPass').value;const err=document.getElementById('loginErr');
+  if(!em||!pw){err.textContent='Введите email и пароль';return}
+  const b=document.getElementById('lgOk');b.disabled=true;err.textContent='';
+  const res=await login(em,pw);b.disabled=false;
+  if(res.plan!==true&&res.dash!==true){err.textContent='Не удалось войти: '+res.plan;return}
+  document.getElementById('lgPass').value='';document.getElementById('loginModal').classList.remove('on');
+  toast(res.plan===true&&res.dash===true?'Вход выполнен: план-отчёт и дашборд':res.plan===true?'Вход в план-отчёт выполнен; дашборд: '+res.dash:'Вход в дашборд выполнен; план-отчёт: '+res.plan,!(res.plan===true&&res.dash===true));
+  updateUser();if(res.dash===true)loadHashrate();
+  if(PENDING_ACT&&res.plan===true){const f=PENDING_ACT;PENDING_ACT=null;await f()}
+  render()}
+function toast(msg,bad){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;background:#060606;color:#fff;border:1px solid #262525;border-radius:4px;padding:10px 16px;font-size:14px;max-width:90vw';document.body.appendChild(el)}
+  el.textContent=msg;el.style.borderColor=bad?'#c9513b':'#262525';el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3500)}
+
+/* ═══════════════ TOP PAGES ═══════════════ */
+let TOP_LANG='ru',TOP_SORT={k:'clicks',dir:-1};
+function openTop(l){TOP_LANG=l||'ru';TOP_SORT={k:'clicks',dir:-1};renderTop();document.getElementById('topModal').classList.add('on')}
+function renderTop(){
+  const cur=(DATA.dash.Q4.top||{})[TOP_LANG]||[],prev=(DATA.dash.Q3.top||{})[TOP_LANG]||[];const pm={};prev.forEach(x=>pm[x.url]=x);
+  const rows=cur.map(x=>Object.assign({},x,{ctr:x.impressions?x.clicks/x.impressions*100:null,prev:pm[x.url]||null}));
+  const k=TOP_SORT.k,dir=TOP_SORT.dir;rows.sort((a,b)=>k==='url'?dir*a.url.localeCompare(b.url):dir*((a[k]==null?-Infinity:a[k])-(b[k]==null?-Infinity:b[k])));
+  const cols=[['url','Страница'],['clicks','Клики'],['dyn','К Q3'],['impressions','Показы'],['ctr','CTR'],['position','Позиция'],['sessions','Сессии'],['time','Время'],['conversions','Конверсии']];
+  const L={ru:'RU',en:'EN',es:'ES'};
+  document.getElementById('topBody').innerHTML=`<div class="lpills" role="tablist">${['ru','en','es'].map(l=>`<button class="lpill${l===TOP_LANG?' on':''}" data-top="${l}">${L[l]} · ${((DATA.dash.Q4.top||{})[l]||[]).length}</button>`).join('')}</div>
+   ${rows.length?`<div class="tw"><table class="cmp-t"><thead><tr>${cols.map(([kk,l])=>`<th data-tsort="${kk==='dyn'?'clicks':kk}" class="${TOP_SORT.k===kk?'sorted':''}">${l}${TOP_SORT.k===kk?(dir<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>
+   ${rows.map((x,i)=>`<tr><td><span class="src" style="margin-right:6px">${i+1}</span><a href="https://bixbit.io${esc(x.url)}" target="_blank" rel="noopener" style="color:var(--text)">${esc(short(x.url,70))}</a></td>
+     <td class="num"><b>${fmt(x.clicks)}</b></td><td>${x.prev?deltaHTML(x.clicks,x.prev.clicks,'up',''):'<span class="delta d-flat">новая</span>'}</td>
+     <td class="num">${fmt(x.impressions)}</td><td class="num">${fmt(x.ctr,'pct')}</td><td class="num">${x.position!=null?NF1.format(x.position):'—'}</td>
+     <td class="num">${fmt(x.sessions)}</td><td class="num">${esc(x.time||'—')}</td><td class="num">${fmt(x.conversions)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="ai-empty">Нет данных по страницам для этой версии сайта.</p>'}`;
+  document.getElementById('topSub').textContent='Google Search Console + GA4 из дашборда, Q4 (по '+(DATA.dash.Q4.seo.synced?ruDate(DATA.dash.Q4.seo.synced):'—')+'). Топ-50 по кликам, сравнение с Q3 — по адресу страницы.'}
+
+/* ═══════════════ CAMPAIGNS ═══════════════ */
+let CAMP_ID=null,CAMP_SORT={k:'budget',dir:-1};
+function openCamp(id){CAMP_ID=id;CAMP_SORT={k:'budget',dir:-1};renderCamp();document.getElementById('campModal').classList.add('on')}
+function campVal(id,name,k){const v=(((CAMP_MAN.Q4||{})[id]||{})[name]||{})[k];return v===''||v==null?null:+v}
+function campSum(id,k){const cs=(DATA.dash.Q4[id]||{}).campaigns||[];return sumN(cs.map(c=>campVal(id,c.name,k)))}
+function renderCamp(){
+  const id=CAMP_ID;const cur=DATA.dash.Q4[id],prev=DATA.dash.Q3[id];
+  const pmap={};(prev.campaigns||[]).forEach(c=>pmap[c.name]=c);
+  const rows=(cur.campaigns||[]).map(c=>{const o=Object.assign({},c);o.ctr=c.impressions?c.clicks/c.impressions*100:null;o.cpc=c.clicks?c.budget/c.clicks:null;o.cpl=c.conversions?c.budget/c.conversions:null;
+    o.mql=campVal(id,c.name,'mql');o.sql=campVal(id,c.name,'sql');o.cmql=o.mql?c.budget/o.mql:null;o.prev=pmap[c.name]||null;return o});
+  const k=CAMP_SORT.k,dir=CAMP_SORT.dir;
+  rows.sort((a,b)=>k==='name'?dir*String(a.name).localeCompare(String(b.name)):dir*((a[k]==null?-Infinity:a[k])-(b[k]==null?-Infinity:b[k])));
+  const cols=[['name','Кампания'],['budget','Бюджет'],['impressions','Показы'],['clicks','Клики'],['ctr','CTR'],['cpc','CPC'],['conversions','Конверсии'],['cpl','CPL'],['dyn','Конв. к Q3'],['mql','MQL'],['sql','SQL'],['cmql','$ / MQL']];
+  const tot=rows.reduce((a,c)=>{['budget','impressions','clicks','conversions'].forEach(x=>a[x]+=c[x]||0);return a},{budget:0,impressions:0,clicks:0,conversions:0});
+  const tm=sumN(rows.map(r=>r.mql)),tsq=sumN(rows.map(r=>r.sql));
+  const stc=s=>/enabled|active|включ|работ/i.test(s||'')?'var(--ok)':/paused|stop|пауз|останов/i.test(s||'')?'var(--neu)':'var(--warn)';
+  const inp=(c,f)=>`<input class="cin" inputmode="numeric" data-cin="${esc(id)}|${esc(c.name)}|${f}" value="${c[f]!=null?c[f]:''}" placeholder="—" aria-label="${f.toUpperCase()} · ${esc(c.name)}">`;
+  const body=rows.map(c=>`<tr><td><span class="st-dot" style="background:${stc(c.status)}" title="${esc(c.status||'')}"></span>${esc(c.name||'—')}${c.status?` <span class="src">${esc(c.status)}</span>`:''}</td>
+    <td class="num">${fmt(c.budget,'usd')}</td><td class="num">${fmt(c.impressions)}</td><td class="num">${fmt(c.clicks)}</td><td class="num">${fmt(c.ctr,'pct')}</td><td class="num">${fmt(c.cpc,'usd')}</td>
+    <td class="num">${suspicious('conversions',c.conversions,c)?`<span class="warnflag" data-tt="${esc(suspicious('conversions',c.conversions,c))}">${fmt(c.conversions)}</span>`:fmt(c.conversions)}</td><td class="num">${fmt(c.cpl,'usd')}</td>
+    <td>${c.prev?(suspicious('conversions',c.prev.conversions,c.prev)?'<span class="delta d-flat">база неточна</span>':deltaHTML(c.conversions,c.prev.conversions,'up',' ')):'<span class="delta d-flat">новая</span>'}</td>
+    <td>${inp(c,'mql')}</td><td>${inp(c,'sql')}</td><td class="num">${fmt(c.cmql,'usd')}</td></tr>`).join('');
+  document.getElementById('campBody').innerHTML=`<div class="tw"><table class="cmp-t"><thead><tr>${cols.map(([kk,l])=>`<th data-sort="${kk==='dyn'?'conversions':kk}" class="${CAMP_SORT.k===kk?'sorted':''}">${l}${CAMP_SORT.k===kk?(dir<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${body}
+    <tr class="tot"><td>Итого · ${rows.length} кампаний</td><td class="num">${fmt(tot.budget,'usd')}</td><td class="num">${fmt(tot.impressions)}</td><td class="num">${fmt(tot.clicks)}</td><td class="num">${fmt(tot.impressions?tot.clicks/tot.impressions*100:null,'pct')}</td><td class="num">${fmt(tot.clicks?tot.budget/tot.clicks:null,'usd')}</td><td class="num">${fmt(tot.conversions)}</td><td class="num">${fmt(tot.conversions?tot.budget/tot.conversions:null,'usd')}</td><td></td>
+    <td class="num">${fmt(tm)}</td><td class="num">${fmt(tsq)}</td><td class="num">${fmt(tm?tot.budget/tm:null,'usd')}</td></tr></tbody></table></div>`;
+  document.getElementById('campTitle').textContent=TARGETS_Q4[id].title+' · кампании Q4';
+  document.getElementById('campSub').textContent='Данные дашборда · обновлено '+(cur.updated?ruDate(cur.updated):'—')+'. MQL и SQL по кампаниям вводятся вручную из CRM прямо в таблице; их сумма попадает в карточку канала. Нажмите на заголовок столбца, чтобы отсортировать.'}
+document.addEventListener('change',e=>{const el=e.target.closest('[data-cin]');if(!el)return;const [id,name,f]=el.dataset.cin.split('|');
+  const v=el.value.replace(/\s/g,'').replace(',','.');CAMP_MAN.Q4=CAMP_MAN.Q4||{};CAMP_MAN.Q4[id]=CAMP_MAN.Q4[id]||{};CAMP_MAN.Q4[id][name]=CAMP_MAN.Q4[id][name]||{};
+  const val=v!==''&&isFinite(+v)?+v:null;CAMP_MAN.Q4[id][name][f]=val;LS.set('bx_report_camp_v1',CAMP_MAN);renderCamp();render();
+  saveStore('camp',o=>{o.Q4=o.Q4||{};o.Q4[id]=o.Q4[id]||{};o.Q4[id][name]=o.Q4[id][name]||{};o.Q4[id][name][f]=val}).then(ok=>{if(ok){renderCamp();render()}})});
+
+/* ═══════════════ SHELL ═══════════════ */
+function render(){
+  if(!DATA)return;
+  document.getElementById('view').innerHTML=VIEW==='q4'?renderQ4():renderYear();
+  const live=DATA.src==='live';
+  document.getElementById('srcbar').innerHTML=
+    `<span class="chip"><i style="background:${live?'var(--ok)':'var(--warn)'}"></i>${live?'Живые данные':'Снимок данных'} · ${ruDate(DATA.at)}</span>
+     <span class="chip">План-отчёт · ${DATA.plan.Q4.length} задач Q4</span>
+     <span class="chip">Дашборд · сохранён ${ruDate(DATA.dash._at)}</span>
+     ${DATA.dash.Q4.site&&DATA.dash.Q4.site.synced?`<span class="chip">GA4 · ${ruDate(DATA.dash.Q4.site.synced)}</span>`:''}
+     <span class="chip"><i style="background:${HR.byQ?'var(--ok)':'var(--neu)'}"></i>Хешрейт · ${HR.byQ?'по '+ruDate((HR.byQ.Q4||{}).last||''):HR.loading?'загрузка…':'нужен вход'}</span>`;
+  document.getElementById('hdrSub').textContent=VIEW==='q4'?'Q4 2026 · октябрь – декабрь':'2026 год · Q1–Q4';
+  document.getElementById('foot').innerHTML=`Источники: задачи — <b>dmitry311991.github.io/bixbit-marketing</b>; метрики рекламы и органики — <b>dzislandad-del.github.io/bixbit-dashboard</b>; план и цели — таблица «Планирование_маркетинг», лист «План 2026», раздел Digital. Реклама, органика (GSC + GA4), весь сайт и ИИ-трафик (GA4) обновляются автоматически каждый день; хешрейт подтягивается из таблицы Mining dashboard после входа. MQL/SQL и остальное, чего нет в источниках, вводится вручную кнопкой «Ввести факт» и сохраняется в план-отчёте для всей команды. Значения с пунктирным подчёркиванием выглядят некорректными в дашборде — наведите, чтобы увидеть почему.`;
+  document.getElementById('aiBtn').disabled=AI_BUSY;
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-toggle]');if(t){const id=t.dataset.toggle,el=document.getElementById(id);el.classList.toggle('hide');OPEN[id]=!el.classList.contains('hide');t.textContent=(OPEN[id]?'Скрыть':'Показать')+t.textContent.replace(/^(Показать|Скрыть)/,'');return}
+  const fl=e.target.closest('[data-filter]');if(fl){const [id,g]=fl.dataset.filter.split('|');FILTERS[id]=FILTERS[id]===g?null:g;OPEN[id]=true;render();return}
+  const cp=e.target.closest('[data-camp]');if(cp){openCamp(cp.dataset.camp);return}
+  const tp=e.target.closest('[data-top]');if(tp){if(document.getElementById('topModal').classList.contains('on')){TOP_LANG=tp.dataset.top;renderTop()}else openTop(tp.dataset.top);return}
+  const ts=e.target.closest('[data-tsort]');if(ts){const k=ts.dataset.tsort;TOP_SORT=TOP_SORT.k===k?{k,dir:-TOP_SORT.dir}:{k,dir:k==='position'||k==='url'?1:-1};renderTop();return}
+  const so=e.target.closest('[data-sort]');if(so){const k=so.dataset.sort;CAMP_SORT=CAMP_SORT.k===k?{k,dir:-CAMP_SORT.dir}:{k,dir:-1};renderCamp();return}
+  const lg=e.target.closest('[data-login]');if(lg){openLogin();return}
+  const ed=e.target.closest('[data-edit]');if(ed){if(!planToken()){PENDING_ACT=()=>openFact(ed.dataset.edit);openLogin('Чтобы вводить факт для всей команды, войдите под аккаунтом план-отчёта.');return}openFact(ed.dataset.edit);return}
+  const p=e.target.closest('.pill');if(p){VIEW=p.dataset.view;document.querySelectorAll('.pill').forEach(x=>x.classList.toggle('on',x===p));AI_ERR='';render();scrollTo({top:0})}
+});
+document.getElementById('aiBtn').onclick=runAI;
+document.getElementById('factBtn').onclick=()=>{if(!planToken()){PENDING_ACT=()=>openFact('Q4');openLogin('Чтобы вводить факт для всей команды, войдите под аккаунтом план-отчёта.');return}openFact('Q4')};
+document.getElementById('userBtn').onclick=()=>{if(planToken()||dashAuthSync()){if(confirm('Выйти из аккаунта в отчёте?'))logout()}else openLogin()};
+document.getElementById('printBtn').onclick=()=>{document.querySelectorAll('.tl').forEach(x=>x.classList.remove('hide'));print()};
+document.getElementById('themeBtn').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';LS.setRaw('bx_report_theme',r.dataset.theme)};
+(function(){const t=LS.raw('bx_report_theme');if(t)document.documentElement.dataset.theme=t})();
+async function boot(force){
+  const b=document.getElementById('reloadBtn');b.disabled=true;b.textContent='Загрузка…';
+  try{const [d]=await Promise.all([loadLive(),loadStore()]);DATA=d}catch(e){console.warn('live load failed',e);if(SNAP&&(!DATA||force))DATA=loadSnap();if(!DATA)showLoadError(e)}
+  b.disabled=false;b.textContent='Обновить данные';updateUser();render();if(DATA&&DATA.src==='live')loadHashrate()}
+function showLoadError(e){document.getElementById('view').innerHTML=`<div class="card ai"><h3 class="onest" style="font-size:18px;margin-bottom:8px">Не удалось загрузить данные</h3><p class="ai-empty">План-отчёт или дашборд не ответили (${esc(e&&e.message||e)}). Проверьте подключение и нажмите «Обновить данные».</p></div>`}
+document.getElementById('reloadBtn').onclick=()=>boot(true);
+if(SNAP){DATA=loadSnap();render()}else document.getElementById('view').innerHTML='<p class="ai-empty"><span class="spin"></span>&nbsp; Загружаю план-отчёт и дашборд…</p>';
+updateUser();boot(false);
+</script>
+</body>
+</html>
