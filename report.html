@@ -1069,7 +1069,7 @@ document.addEventListener('click',e=>{
   const so=e.target.closest('[data-sort]');if(so){const k=so.dataset.sort;CAMP_SORT=CAMP_SORT.k===k?{k,dir:-CAMP_SORT.dir}:{k,dir:-1};renderCamp();return}
   const lg=e.target.closest('[data-login]');if(lg){openLogin();return}
   const ed=e.target.closest('[data-edit]');if(ed){if(!planToken()){PENDING_ACT=()=>openFact(ed.dataset.edit);openLogin('Чтобы вводить факт для всей команды, войдите под аккаунтом план-отчёта.');return}openFact(ed.dataset.edit);return}
-  const p=e.target.closest('.pill');if(p){VIEW=p.dataset.view;document.querySelectorAll('.pill').forEach(x=>x.classList.toggle('on',x===p));AI_ERR='';render();scrollTo({top:0})}
+  const p=e.target.closest('.pill');if(p){setView(p.dataset.view);try{history.replaceState(null,'','#'+VIEW)}catch(e){}scrollTo({top:0})}
 });
 document.getElementById('aiBtn').onclick=runAI;
 document.getElementById('factBtn').onclick=()=>{if(!planToken()){PENDING_ACT=()=>openFact('Q4');openLogin('Чтобы вводить факт для всей команды, войдите под аккаунтом план-отчёта.');return}openFact('Q4')};
@@ -1077,6 +1077,9 @@ document.getElementById('userBtn').onclick=()=>{if(planToken()||dashAuthSync()){
 document.getElementById('printBtn').onclick=()=>{document.querySelectorAll('.tl').forEach(x=>x.classList.remove('hide'));print()};
 document.getElementById('themeBtn').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';LS.setRaw('bx_report_theme',r.dataset.theme)};
 (function(){const t=LS.raw('bx_report_theme');if(t)document.documentElement.dataset.theme=t})();
+function setView(v){VIEW=v==='year'?'year':'q4';document.querySelectorAll('.pill').forEach(x=>x.classList.toggle('on',x.dataset.view===VIEW));AI_ERR='';render()}
+(function(){const h=(location.hash||'').slice(1);if(h==='year'||h==='q4')setView(h)})();
+addEventListener('hashchange',()=>{const h=(location.hash||'').slice(1);if(h==='year'||h==='q4'){setView(h);scrollTo({top:0})}});
 async function boot(force){
   const b=document.getElementById('reloadBtn');b.disabled=true;b.textContent='Загрузка…';
   try{const [d]=await Promise.all([loadLive(),loadStore()]);DATA=d}catch(e){console.warn('live load failed',e);if(SNAP&&(!DATA||force))DATA=loadSnap();if(!DATA)showLoadError(e)}

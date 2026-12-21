@@ -522,7 +522,8 @@ body.dark .ai-gen-btn:hover{color:#34d399;border-color:#34d399;background:#052e1
         <div class="per" id="hdrPeriod" style="font-family:'Fira Code',monospace;font-size:11px;color:rgba(255,255,255,.5);letter-spacing:.04em">Q1_2026 · JAN–MAR</div>
         <div class="dtitle">Digital Marketing · Plan & Report</div>
       </div>
-      <a class="theme-btn" id="reportBtn" href="report.html" target="_blank" rel="noopener" title="Наглядный отчёт: план, факт и динамика за Q4 и 2026 год">Отчёт</a>
+      <a class="theme-btn report-btn" id="reportBtn" href="report.html#q4" target="_blank" rel="noopener" title="Отчёт за квартал: план, факт и динамика">Квартальный отчёт</a>
+      <a class="theme-btn report-btn" id="reportYearBtn" href="report.html#year" target="_blank" rel="noopener" title="Отчёт за 2026 год: динамика по кварталам и годовые цели">Годовой отчёт 2026</a>
       <button class="theme-btn" id="themeBtn">Тёмная</button>
       <button class="theme-btn" id="backupBtn" title="Скачать резервную копию всех данных">Бэкап</button>
       <button class="theme-btn" id="logoutBtn" title="Выйти из аккаунта">Выйти</button>
@@ -3071,6 +3072,10 @@ body.dark{
 :root body .theme-btn:hover{background:rgba(255,255,255,.15);border-color:transparent;color:#fff}
 :root body .theme-btn:active{background:rgba(255,255,255,.20)}
 :root body a.theme-btn{text-decoration:none;display:inline-flex;align-items:center}
+:root body a.report-btn{background:#7b0138;color:#fff}
+:root body a.report-btn:hover{background:#a31455;color:#fff}
+:root body a.report-btn:active{background:#5f012c}
+:root body a.report-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 :root body .bx-cmt-badge{border-radius:999px;background:#c8417e;box-shadow:0 0 0 2px #060606;font-size:11px;font-weight:600}
 /* KPI */
 :root body .kpi-row{gap:8px;padding:0 28px 20px}
