@@ -199,6 +199,11 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .goal{padding:16px 18px;display:flex;flex-direction:column;gap:8px}
 .goal h4{font-size:15px;font-weight:600;font-family:'Onest',sans-serif}
 .goal p{font-size:13px;color:var(--muted);line-height:1.5;white-space:pre-line}
+.tl.ty li{grid-template-columns:1fr}
+.qchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.qchip{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:2px;padding:1px 6px}
+.qchip .dot{width:7px;height:7px}
+.ymark{font-size:10px;text-transform:uppercase;letter-spacing:.03em;color:#fff;background:var(--ds-brand,#7b0138);border-radius:2px;padding:2px 6px}
 .qrow{display:flex;gap:6px}
 .qrow div{flex:1;text-align:center;font-size:11px;color:var(--muted)}
 .qrow div b{display:block;font-size:13px;color:var(--text);font-weight:600}
@@ -532,9 +537,9 @@ function nz(x){x=+x;return isFinite(x)?x:0}
 function normDash(payload){
   const P=(payload&&payload.periods)||{};const out={};
   QS.forEach(Q=>{
-    const p=P[Q.dash]||{};const ch={};
+    const p=P[Q.dash]||{};const alt=P[Q.dash+'|nodate']||{};const ch={};
     ['google','yandex','aads','linkedin'].forEach(n=>{
-      const c=p[n]||{};
+      const c=(p[n]&&nz(p[n].budget)>0)?p[n]:(alt[n]&&nz(alt[n].budget)>0?alt[n]:(p[n]||{}));
       const o={budget:nz(c.budget),impressions:nz(c.impressions),clicks:nz(c.clicks),conversions:nz(c.conversions),planfix_leads:nz(c.planfix_leads),updated:c.updated||null,
         campaigns:(c.campaigns||[]).map(x=>({name:x.name,status:x.status,budget:nz(x.budget),clicks:nz(x.clicks),impressions:nz(x.impressions),conversions:nz(x.conversions),planfix_leads:nz(x.planfix_leads)}))};
       o.ctr=o.impressions?o.clicks/o.impressions*100:null;
@@ -553,7 +558,7 @@ function normDash(payload){
     ch.site=g4?{visits:+g4.total.sessions,views:+g4.total.views,conv:+g4.total.key_events,bounce:+g4.total.bounce,users:+g4.total.users,
       home_views:gv4(sec.home,'views'),home_visits:gv4(sec.home,'sessions'),ams_views:gv4(sec.ams,'views'),ams_visits:gv4(sec.ams,'sessions'),
       fw_views:gv4(sec.firmwares_hub,'views'),fw_visits:gv4(sec.firmwares_hub,'sessions'),blog_views:gv4(sec.blog,'views'),blog_visits:gv4(sec.blog,'sessions'),
-      active:true,range:g4.range,synced:g4.synced}:{};
+      active:true,range:g4.range,synced:g4.synced,sec:sec,countries:g4.countries||{},total:g4.total}:{};
     ch.ai=g4?{users:gv4(at4,'users'),sessions:gv4(at4,'sessions'),key_events:gv4(at4,'key_events'),views:gv4(at4,'views'),active:true,synced:g4.synced,sources:ai4}:{};
     if(g4)['chatgpt','gemini','claude','perplexity','copilot','deepseek'].forEach(n=>{ch.ai[n+'_views']=gv4(ai4[n]||{},'views');ch.ai[n+'_users']=gv4(ai4[n]||{},'users')});
     ch.top={};['ru','en','es'].forEach(g=>{const m=new Map();((org[g]||{}).pages_all||[]).forEach(x=>{if(!x||!x.url)return;const u=x.url.replace(/^https?:\/\/[^/]+/,'').replace(/#.*$/,'')||'/';
@@ -840,6 +845,78 @@ function renderYear(){
   DIRS.forEach(d=>{if(groups[d.id])h+=yearDirCard(d,groups[d.id],P)});
   h+=`</div></div>`;
   return h}
+/* ═══════════════ ГОД: ЗАДАЧИ И ФАКТ ЗА ГОД ═══════════════ */
+const normName=s=>(s||'').toLowerCase().replace(/https?:\/\/\S+/g,'').replace(/[^a-zа-яё0-9]+/gi,' ').trim();
+function uniqTasks(list){const m=new Map();list.forEach(t=>{const q=QS.find(Q=>(DATA.plan[Q.q]||[]).includes(t));const k=normName(t.name)||('id'+t.id);
+  if(!m.has(k))m.set(k,{name:t.name,byQ:{}});const e=m.get(k);const qq=q?q.q:'?';if(!e.byQ[qq]||stGroup(t.st).id==='done')e.byQ[qq]=t});
+  return [...m.values()]}
+function campY(chs,rx){const D=DATA.dash;return QS.map(Q=>{const a={b:0,i:0,c:0,v:0,l:0,L:0,n:0};
+  chs.forEach(ch=>((D[Q.q][ch]||{}).campaigns||[]).forEach(x=>{if(rx&&!rx.test(x.name))return;if(!(x.budget>0))return;
+    const convOk=ch!=='yandex'&&ch!=='aads'&&!(x.conversions>30&&(x.conversions>x.clicks*0.3||(x.clicks>5000&&x.conversions>Math.max(10,x.planfix_leads*10))));
+    a.b+=x.budget;a.i+=x.impressions;a.c+=x.clicks;a.v+=x.conversions;a.l+=x.planfix_leads;a.L+=convOk?Math.max(x.conversions,x.planfix_leads):x.planfix_leads;a.n++}));
+  if(!rx&&chs.length&&a.n===0)chs.forEach(ch=>{const o=D[Q.q][ch]||{};a.b+=o.budget||0;a.i+=o.impressions||0;a.c+=o.clicks||0;a.l+=o.planfix_leads||0;a.L+=o.planfix_leads||0});
+  return a})}
+function adsYearText(per,note){const T=per.reduce((s,a)=>({b:s.b+a.b,i:s.i+a.i,c:s.c+a.c,L:s.L+a.L,l:s.l+a.l}),{b:0,i:0,c:0,L:0,l:0});
+  if(!T.b&&!T.c)return null;
+  return `За 2026: бюджет ${fmt(T.b,'usd')}, показы ${fmt(T.i)}, клики ${fmt(T.c)}, заявки ${fmt(T.L)}${T.L?` (цена ${fmt(T.b/T.L,'usd')})`:''}; в Planfix с привязкой к РК — ${fmt(T.l)}.\nПо кварталам: `+QS.map((Q,i)=>`${Q.q} ${per[i].b?fmt(per[i].b,'usd')+' → '+fmt(per[i].L)+' заяв.':'—'}`).join(' · ')+(note?'\n'+note:'')}
+function secYearText(k,label){const D=DATA.dash;const v=QS.map(Q=>((D[Q.q].site||{}).sec||{})[k]||null);if(!v.some(Boolean))return null;
+  const S=f=>v.reduce((a,x)=>a+(x?+x[f]||0:0),0);
+  return `За 2026 (GA4${label?', '+label:''}): просмотры ${fmt(S('views'))}, входы на страницу ${fmt(S('sessions'))}, ключевые события ${fmt(S('key_events'))}.\nПросмотры по кварталам: `+QS.map((Q,i)=>`${Q.q} ${v[i]?fmt(v[i].views):'—'}`).join(' · ')+`; Q4 — по ${ruDate(((DATA.dash.Q4.site||{}).range||{}).to||'').slice(0,10)}.`}
+function siteYearText(){const D=DATA.dash;const t=QS.map(Q=>(D[Q.q].site||{}).total||null);if(!t.some(Boolean))return null;
+  const S=f=>t.reduce((a,x)=>a+(x?+x[f]||0:0),0);
+  return `За 2026 (GA4): визиты ${fmt(S('sessions'))}, просмотры ${fmt(S('views'))}, ключевые события ${fmt(S('key_events'))}.\nВизиты по кварталам: `+QS.map((Q,i)=>`${Q.q} ${t[i]?fmt(t[i].sessions):'—'}`).join(' · ')+'\nОтказы по кварталам: '+QS.map((Q,i)=>`${Q.q} ${t[i]?NF1.format(t[i].bounce)+'%':'—'}`).join(' · ')}
+function ruYearText(){const D=DATA.dash;const r=QS.map(Q=>(((D[Q.q].site||{}).countries)||{}).russia||null);if(!r.some(Boolean))return null;
+  const S=f=>r.reduce((a,x)=>a+(x?+x[f]||0:0),0);
+  return `За 2026 (GA4, Россия): визиты ${fmt(S('sessions'))}, пользователи ${fmt(S('users'))}, ключевые события ${fmt(S('key_events'))}.\nВизиты из РФ по кварталам: `+QS.map((Q,i)=>`${Q.q} ${r[i]?fmt(r[i].sessions):'—'}`).join(' · ')}
+function seoYearText(){const D=DATA.dash;const o=QS.map(Q=>D[Q.q].seo||{});
+  const g=o.map(x=>x.gvisits),y=o.map(x=>x.yvisits),c=o.map(x=>x.gclicks);
+  const sum=a=>a.reduce((s,x)=>s+(x||0),0);
+  return `За 2026 (GA4, органика): визиты из Google ${fmt(sum(g))}, из Яндекса ${fmt(sum(y))}.\nGoogle по кварталам: `+QS.map((Q,i)=>`${Q.q} ${g[i]!=null?fmt(g[i]):'—'}`).join(' · ')+'\nЯндекс по кварталам: '+QS.map((Q,i)=>`${Q.q} ${y[i]!=null?fmt(y[i]):'—'}`).join(' · ')+'\nКлики в Google Search Console: '+QS.map((Q,i)=>`${Q.q} ${c[i]?fmt(c[i]):'—'}`).join(' · ')+' (источник органики в дашборде менялся — сравнение ориентировочное).'}
+const MAILCHIMP_Q3={sent:2921,opens:355,clicks:36,leads:2};
+function mailYearText(){const e=EMAIL_DATA.Q4;if(!e||!e.mailchimp)return null;const m=e.mailchimp.reduce((t,x)=>({sent:t.sent+x.sent,opened:t.opened+x.opened,clicked:t.clicked+x.clicked}),{sent:0,opened:0,clicked:0});
+  const s=m.sent+MAILCHIMP_Q3.sent,o=m.opened+MAILCHIMP_Q3.opens,c=m.clicked+MAILCHIMP_Q3.clicks;
+  return `За 2026 (Mailchimp, Q3–Q4): отправлено ${fmt(s)}, открытий ${fmt(o)} (${NF1.format(o/s*100)}%), кликов ${fmt(c)} (${NF1.format(c/s*100)}%).\nQ3: ${fmt(MAILCHIMP_Q3.sent)} отправлено, ${fmt(MAILCHIMP_Q3.opens)} открытий, ${MAILCHIMP_Q3.clicks} кликов, ${MAILCHIMP_Q3.leads} лида · Q4: ${fmt(m.sent)} отправлено, ${fmt(m.opened)} открытий, ${fmt(m.clicked)} кликов.`}
+const RX={ant:/antminer/i,wm:/whatsminer/i,ams:/\bams\b/i,es:/venesuela|venezuela|чили|chile|перу|peru|latam|colomb|колумб|argentin|mexic|\| es \|/i,
+  hard:/cooling|hydro|immersion|контейнер|container|rack|охлажд|hard/i,geo:/индонез|indones|юар|south africa|thailand|таиланд|turkey|турц|georgia|грузи|nigeri|\| ng \||kenia|kenya|\| ke \||efiopia|ethiop|\| et \||бразил|brazil|ангол|angola/i};
+function yearFact(name){const n=(name||'').toLowerCase().trim();
+  if(/^google$|google ads campaign|google ads на разные гео/.test(n))return adsYearText(campY(['google']),'Заявки: большее из конверсий Google Ads и заявок Planfix по каждой кампании (формы + Telegram/WhatsApp).');
+  if(/^яндекс$|ведение рк компаний россия/.test(n))return adsYearText(campY(['yandex']),'Заявки по Planfix: конверсии Яндекса — в основном скачивания прошивки.');
+  if(/a-?ads/.test(n))return adsYearText(campY(['aads']),'Охватный канал: заявок мало, задача — узнаваемость и ремаркетинг.');
+  if(/^linkedin ads/.test(n))return adsYearText(campY(['linkedin']),'Заявки — лиды из LinkedIn Lead Gen Forms.');
+  if(/^рк antminer/.test(n))return adsYearText(campY(['google','yandex'],RX.ant));
+  if(/^рк whatsminer/.test(n))return adsYearText(campY(['google','yandex'],RX.wm));
+  if(/^рк ams/.test(n))return adsYearText(campY(['google','yandex'],RX.ams));
+  if(/испаноговорящ/.test(n))return adsYearText(campY(['google'],RX.es));
+  if(/хард направлени|серверное направление hard/.test(n))return adsYearText(campY(['google','yandex'],RX.hard));
+  if(/новые регионы|новых гео/.test(n))return adsYearText(campY(['google'],RX.geo));
+  if(/общие метрики по контекстной/.test(n))return adsYearText(campY(['google','yandex','aads']),'Google — все заявки (формы + мессенджеры), Яндекс и A-ADS — по Planfix.');
+  if(/^ведение рк компаний$|^оптимизация рк$|оптимизация и окупаемость рк|улучшение целевого трафика/.test(n))return adsYearText(campY(['google','yandex']));
+  if(/обновление блога/.test(n))return secYearText('blog','/blog');
+  if(/о нас|\/about/.test(n))return secYearText('about','/about');
+  if(/страницы контактов|\/contacts|выпадающий список/.test(n))return secYearText('contacts','/contacts');
+  if(/документаци/.test(n))return secYearText('documentation','/documentation');
+  if(/апдейт страницы серверное/.test(n))return secYearText('server','/products/server');
+  if(/единого калькулятора|calculators - доработка/.test(n))return secYearText('calc','/calc');
+  if(/главной страницы/.test(n)){const a=secYearText('home_en','/en'),b=secYearText('home_ru','/ru');return a&&b?a+'\n'+b:(a||b)}
+  if(/live demo ams|стр bixbit ams/.test(n))return secYearText('ams','/ams');
+  if(/стр прошивок/.test(n))return secYearText('firmwares_hub','каталог /firmwares');
+  if(/перевод сайта на другие языки/.test(n)){const t=secYearText('es','испанская версия /es');return t?t+'\nВерсий ZH и PT-BR в 2026 не запускали.':null}
+  if(/белый список рф/.test(n))return ruYearText();
+  if(/общие плановые метрики по сайту|удержани|мелких правок/.test(n))return siteYearText();
+  if(/общие плановые показатели по метрикам/.test(n))return seoYearText();
+  if(/активная рассылка в mailchimp/.test(n))return mailYearText();
+  return null}
+function yearTaskList(d,list){const u=uniqTasks(list);if(!u.length)return '';const lid='ty_'+d.id;
+  const order=['done','prog','wait','moved','no','none'];
+  const last=e=>{for(let i=QS.length-1;i>=0;i--)if(e.byQ[QS[i].q])return e.byQ[QS[i].q];return null};
+  u.sort((a,b)=>order.indexOf(stGroup(last(a).st).id)-order.indexOf(stGroup(last(b).st).id));
+  const withM=u.filter(e=>yearFact(e.name)).length;
+  return `<button class="toggle" data-toggle="${lid}">${OPEN[lid]?'Скрыть':'Показать'} задачи за год (${u.length}${withM?', с метриками — '+withM:''})</button>
+  <ul class="tl ty${OPEN[lid]?'':' hide'}" id="${lid}">${u.map(e=>{const yf=yearFact(e.name);
+    const chips=QS.map(Q=>{const t=e.byQ[Q.q];if(!t)return '';const g=stGroup(t.st);return `<span class="qchip" title="${esc(Q.q+': '+(t.st||'без статуса'))}"><i class="dot" style="background:${g.c}"></i>${Q.q}</span>`}).join('');
+    let sub=yf;
+    if(!sub){const f=QS.map(Q=>{const t=e.byQ[Q.q];return t&&t.fact&&t.fact.trim()?`${Q.q}: ${t.fact.trim()}`:''}).filter(Boolean);sub=f.length?f.slice(-2).join('\n\n'):''}
+    return `<li><div class="t-n"><b>${shortUrls(e.name||'Без названия')}</b><div class="qchips">${chips}${yf?'<span class="ymark">метрики за год</span>':''}</div>${sub?`<em class="clamp">${esc(sub)}</em><button class="more" data-more hidden>Полностью</button>`:''}</div></li>`}).join('')}</ul>`}
 function ppDelta(a,b){const d=a-b;if(Math.abs(d)<1)return '<span class="delta d-flat">≈</span>';return `<span class="delta ${d>0?'d-ok':'d-bad'}">${d>0?'▲ +':'▼ '}${NF.format(d)} п.п.</span>`}
 function yearDirCard(d,list,P){
   const c=statusCounts(list),pct=list.length?c.done/list.length*100:0;
@@ -850,6 +927,7 @@ function yearDirCard(d,list,P){
     ${stackHTML(list)}
     <div class="qrow">${QS.map((Q,i)=>`<div>${Q.q}<b class="num">${q[i]}</b></div>`).join('')}</div>
     <p><span class="tag">Цель на год</span><br>${esc(d.year)}</p>
+    ${yearTaskList(d,list)}
     ${aiv?`<div class="ai-v"><b>${aiv.trend==='progress'?'Прогресс':aiv.trend==='regress'?'Регресс':'Без изменений'}.</b> ${esc(aiv.text)}</div>`:''}
   </div>`}
 
