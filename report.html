@@ -435,12 +435,36 @@ const TARGETS_Q4={
     {k:'fw_visits',l:'Хаб /firmwares · визиты',plan:9000,better:'up'},
     {k:'blog_views',l:'Блог · просмотры',plan:9000,better:'up'},
     {k:'blog_visits',m:'blog_visits',l:'Блог · визиты',plan:8700,better:'up'}]},
-  email:{title:'Email, outbound, ретаргетинг',note:'Mailchimp, LinkedIn outbound, Apollo, ретаргетинг',rows:[
+  email:{title:'Email, outbound, ретаргетинг',note:'Mailchimp, Apollo, LinkedIn outbound, ретаргетинг',rows:[
+    {k:'mc_sent',l:'Mailchimp · отправлено писем',plan:null,better:'up'},
+    {k:'email_open',m:'email_open',l:'Mailchimp · открытия, %',plan:25,fmt:'pct',better:'up'},
+    {k:'email_click',l:'Mailchimp · клики, %',plan:3,fmt:'pct',better:'up'},
     {m:'mql_email',l:'MQL Mailchimp',plan:25,manual:true},{m:'sql_email',l:'SQL Mailchimp',plan:15,manual:true},
-    {m:'email_open',l:'Открытия, %',plan:25,manual:true,fmt:'pct'},
+    {k:'ap_sent',l:'Apollo · отправлено писем',plan:null,better:'up'},
+    {k:'ap_open',l:'Apollo · открытия, % (с ботами)',plan:null,fmt:'pct',better:'up'},
+    {k:'ap_replied',l:'Apollo · ответы',plan:null,better:'up'},
     {m:'mql_outbound',l:'MQL outbound',plan:15,manual:true},{m:'sql_outbound',l:'SQL outbound',plan:10,manual:true},
     {m:'retarget_leads',l:'Лиды ретаргетинга',plan:50,manual:true}]}
 };
+/* Email: выгрузка из Mailchimp и Apollo (вручную через интерфейс сервисов, коннекторов нет) */
+const EMAIL_DATA={Q4:{at:'2026-12-22',
+  mailchimp:[
+    {name:'Теплая рассылка RU: ДР',date:'2026-11-06',aud:'Ru audience hot All',sent:576,delivered:538,opened:51,clicked:11,bounced:38,unsub:4},
+    {name:'Теплая рассылка EN: ДР',date:'2026-11-06',aud:'Antminer audience hot base en',sent:814,delivered:742,opened:190,clicked:19,bounced:72,unsub:2},
+    {name:'Холодная рассылка EN: ДР',date:'2026-11-06',aud:'Apollo cold base en',sent:822,delivered:735,opened:183,clicked:19,bounced:87,unsub:3},
+    {name:'Resend: Холодная рассылка EN: ДР',date:'2026-11-09',aud:'Apollo cold base en',sent:34,delivered:34,opened:11,clicked:0,bounced:0,unsub:0},
+    {name:'Firmware EN Dec 2026 - warm',date:'2026-12-09',aud:'Antminer audience hot base en',sent:808,delivered:783,opened:109,clicked:18,bounced:25,unsub:1},
+    {name:'Firmware EN Dec 2026 - Antminer Hot Eng',date:'2026-12-10',aud:'Antminer Hot Eng',sent:269,delivered:260,opened:23,clicked:4,bounced:9,unsub:2},
+    {name:'Firmware RU Dec 2026 - Antminer RU hot',date:'2026-12-11',aud:'Antminer RU hot',sent:77,delivered:74,opened:14,clicked:1,bounced:3,unsub:1},
+    {name:'Firmware RU Dec 2026 - Ru audience hot All',date:'2026-12-14',aud:'Ru audience hot All',sent:566,delivered:531,opened:47,clicked:8,bounced:35,unsub:5}],
+  apollo:[
+    {name:'BiXBiT Cold EN - Products',sent:270,delivered_pct:98.5,opened:138,open_pct:51.9,replied:1,interested:0},
+    {name:'BiXBiT Cold RU - Products',sent:137,delivered_pct:99.3,opened:49,open_pct:36,replied:0,interested:0},
+    {name:'BiXBiT Cold ES - Products',sent:69,delivered_pct:98.6,opened:43,open_pct:63.2,replied:0,interested:0}]}};
+function emailStats(q){const e=EMAIL_DATA[q];if(!e)return {};const m=e.mailchimp,a=e.apollo;const sum=(arr,k)=>arr.reduce((x,y)=>x+(y[k]||0),0);
+  const del=sum(m,'delivered'),op=sum(m,'opened'),cl=sum(m,'clicked'),as=sum(a,'sent'),ao=sum(a,'opened');
+  return {active:true,mc_sent:sum(m,'sent'),mc_delivered:del,mc_opened:op,mc_clicked:cl,email_open:del?op/del*100:null,email_click:del?cl/del*100:null,mc_unsub:sum(m,'unsub'),
+    ap_sent:as,ap_opened:ao,ap_open:as?ao/as*100:null,ap_replied:sum(a,'replied'),ap_interested:sum(a,'interested'),at:e.at,count:m.length+a.length}}
 /* Страницы, добавленные в серверном направлении (для задачи «Апдейт страницы серверное направление») */
 const SERVER_PAGE_LIST=['Главная серверного направления','Страница Product','Страница Modular','Страница CDU','Страница Rack','Страница Immersion tank','Поп-ап калькулятора'];
 const ST_LIST=['Выполнено','В работе','В ожидании','Перенесено','Макет в дизайне','В тех отделе','У интегратора','В работе у интегратора','Согласование','Не выполнено'];
@@ -531,6 +555,7 @@ function normDash(payload){
     const ads=['google','yandex','aads','linkedin'].map(n=>ch[n]);
     ch.ads={budget:ads.reduce((a,b)=>a+b.budget,0),clicks:ads.reduce((a,b)=>a+b.clicks,0),conversions:ads.reduce((a,b)=>a+b.conversions,0),planfix_leads:ads.reduce((a,b)=>a+b.planfix_leads,0)};
     ch.ads.cpl_pf=ch.ads.planfix_leads?ch.ads.budget/ch.ads.planfix_leads:null;
+    ch.email=emailStats(Q.q);
     out[Q.q]=ch});
   out._at=(payload&&payload.__lastSavedAt)||null;
   out._hrUrl=(payload&&payload.settings&&payload.settings.hashrate_url)||null;
@@ -706,10 +731,10 @@ function channelCard(id){
       <td class="pc">${p!=null?`<div class="pcw">${track(p,better!=='plan')}<span class="v num">${NF.format(p)}%</span></div>`:''}</td>
       <td class="r">${dyn}</td></tr>`}).join('');
   const hasManual=T.rows.some(r=>r.manual||(r.m&&cur[r.k]==null));
-  const bud=id in BUDGET_Q4&&cur.campaigns?`<div class="ch-sub">${cur.campaigns.length} кампаний · обновлено ${cur.updated?ruDate(cur.updated):'—'}</div>`:((id==='site'||id==='ai')&&cur.synced?`<div class="ch-sub">GA4 · ${ruDate(cur.range?cur.range.from:'')} – ${ruDate(cur.range?cur.range.to:(DATA.dash.Q4.site.range||{}).to)} · синхронизация ${ruDate(cur.synced)}</div>`:'');
-  const camp=cur.campaigns&&cur.campaigns.length?`<button class="btn btn-pri" data-camp="${id}">Кампании (${cur.campaigns.length})</button>`:(id==='seo'?`<button class="btn btn-pri" data-top="ru">Топ страниц</button>`:'');
+  const bud=id in BUDGET_Q4&&cur.campaigns?`<div class="ch-sub">${cur.campaigns.length} кампаний · обновлено ${cur.updated?ruDate(cur.updated):'—'}</div>`:(id==='email'&&cur.at?`<div class="ch-sub">Mailchimp и Apollo · выгрузка ${ruDate(cur.at)} (без коннектора, обновляется вручную)</div>`:'')+((id==='site'||id==='ai')&&cur.synced?`<div class="ch-sub">GA4 · ${ruDate(cur.range?cur.range.from:'')} – ${ruDate(cur.range?cur.range.to:(DATA.dash.Q4.site.range||{}).to)} · синхронизация ${ruDate(cur.synced)}</div>`:'');
+  const camp=cur.campaigns&&cur.campaigns.length?`<button class="btn btn-pri" data-camp="${id}">Кампании (${cur.campaigns.length})</button>`:(id==='seo'?`<button class="btn btn-pri" data-top="ru">Топ страниц</button>`:(id==='email'&&cur.count?`<button class="btn btn-pri" data-mail="Q4">Рассылки (${cur.count})</button>`:''));
   return `<div class="card ch">
-    <div class="ch-top"><div class="ch-h" style="flex:1"><h3>${T.title}</h3>${auto&&(cur.active!==undefined||id==='seo')&&Object.keys(cur).length?'<span class="tag">· дашборд</span>':'<span class="tag">· вручную</span>'}</div>${camp}</div>
+    <div class="ch-top"><div class="ch-h" style="flex:1"><h3>${T.title}</h3>${id==='email'&&cur.count?'<span class="tag">· Mailchimp / Apollo</span>':(auto&&(cur.active!==undefined||id==='seo')&&Object.keys(cur).length?'<span class="tag">· дашборд</span>':'<span class="tag">· вручную</span>')}</div>${camp}</div>
     <div class="ch-sub">${T.note}</div>${bud}
     <div class="tw"><table class="mt"><thead><tr><th>Метрика</th><th class="r">План Q4</th><th class="r">Факт</th><th>% плана</th><th class="r">Динамика</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${hasManual?`<button class="edit-link" data-edit="Q4" style="margin-top:10px">Ввести ручные показатели</button>`:''}
@@ -833,7 +858,7 @@ function aiBlock(mode){
 function aiList(t,c,items){return `<div class="ai-col"><h4><i class="dot" style="background:${c}"></i>${t}</h4><ul>${(items||[]).map(x=>`<li>${typeof x==='string'?esc(x):`<b>${esc(x.title||'')}</b>${x.title?' — ':''}${esc(x.text||'')}`}</li>`).join('')||'<li class="kpi-s">—</li>'}</ul></div>`}
 function aiPayload(mode){
   const D=DATA.dash,P=DATA.plan;
-  const ch=q=>({google:pick(D[q].google),yandex:pick(D[q].yandex),linkedin:pick(D[q].linkedin),aads:pick(D[q].aads),seo:D[q].seo,ads_total:D[q].ads,site_ga4:Object.assign({},D[q].site,{range:undefined}),ai_search:Object.assign({},D[q].ai,{sources:undefined}),hashrate_site_avg_ths:hrAvg(q),asic_change:asicQ(q)});
+  const ch=q=>({google:pick(D[q].google),yandex:pick(D[q].yandex),linkedin:pick(D[q].linkedin),aads:pick(D[q].aads),seo:D[q].seo,ads_total:D[q].ads,site_ga4:Object.assign({},D[q].site,{range:undefined}),ai_search:Object.assign({},D[q].ai,{sources:undefined}),hashrate_site_avg_ths:hrAvg(q),asic_change:asicQ(q),email:emailStats(q)});
   const pick=o=>({budget:Math.round(o.budget),impressions:o.impressions,clicks:o.clicks,ctr:o.ctr==null?null:+o.ctr.toFixed(2),conversions:o.conversions,cpl:o.cpl==null?null:+o.cpl.toFixed(2),suspicious:['cpl','ctr','conversions'].map(k=>suspicious(k,o[k],o)).filter(Boolean),planfix_leads:o.planfix_leads});
   const dirs=qq=>DIRS.concat([{id:'other',name:'Прочее'}]).map(d=>{const l=P[qq].filter(t=>dirOf(t)===d.id);if(!l.length)return null;const c=statusCounts(l);
     return {name:d.name,total:l.length,done:c.done,in_progress:c.prog,waiting:c.wait,moved:c.moved,failed:c.no,
@@ -1013,6 +1038,19 @@ function renderTop(){
      <td class="num">${fmt(x.sessions)}</td><td class="num">${esc(x.time||'—')}</td><td class="num">${fmt(x.conversions)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="ai-empty">Нет данных по страницам для этой версии сайта.</p>'}`;
   document.getElementById('topSub').textContent='Google Search Console + GA4 из дашборда, Q4 (по '+(DATA.dash.Q4.seo.synced?ruDate(DATA.dash.Q4.seo.synced):'—')+'). Топ-50 по кликам, сравнение с Q3 — по адресу страницы.'}
 
+/* ═══════════════ EMAIL CAMPAIGNS ═══════════════ */
+function openMail(q){const e=EMAIL_DATA[q];if(!e)return;const pc=(a,b)=>b?NF1.format(a/b*100)+'%':'—';
+  const m=e.mailchimp.slice().sort((a,b)=>a.date.localeCompare(b.date));const st=emailStats(q);
+  document.getElementById('campTitle').textContent='Email-рассылки · '+q+' 2026';
+  document.getElementById('campSub').textContent='Выгрузка из Mailchimp и Apollo от '+ruDate(e.at)+'. Открытия Mailchimp — уникальные, от доставленных; Apollo считает открытия с учётом ботов.';
+  document.getElementById('campBody').innerHTML=`<h4 class="tag" style="margin:4px 0 8px">Mailchimp · ${m.length} рассылок</h4><div class="tw"><table class="cmp-t"><thead><tr><th>Рассылка</th><th>Дата</th><th>Аудитория</th><th>Отправлено</th><th>Доставлено</th><th>Открыли</th><th>% откр.</th><th>Кликнули</th><th>% кликов</th><th>Недоставлено</th><th>Отписки</th></tr></thead><tbody>
+   ${m.map(x=>`<tr><td>${esc(x.name)}</td><td class="num">${ruDate(x.date)}</td><td style="text-align:left">${esc(x.aud)}</td><td class="num">${fmt(x.sent)}</td><td class="num">${fmt(x.delivered)}</td><td class="num">${fmt(x.opened)}</td><td class="num">${pc(x.opened,x.delivered)}</td><td class="num">${fmt(x.clicked)}</td><td class="num">${pc(x.clicked,x.delivered)}</td><td class="num">${fmt(x.bounced)}</td><td class="num">${fmt(x.unsub)}</td></tr>`).join('')}
+   <tr class="tot"><td>Итого</td><td></td><td></td><td class="num">${fmt(st.mc_sent)}</td><td class="num">${fmt(st.mc_delivered)}</td><td class="num">${fmt(st.mc_opened)}</td><td class="num">${pc(st.mc_opened,st.mc_delivered)}</td><td class="num">${fmt(st.mc_clicked)}</td><td class="num">${pc(st.mc_clicked,st.mc_delivered)}</td><td class="num">${fmt(e.mailchimp.reduce((a,b)=>a+b.bounced,0))}</td><td class="num">${fmt(st.mc_unsub)}</td></tr></tbody></table></div>
+   <h4 class="tag" style="margin:20px 0 8px">Apollo · секвенции, текущий квартал</h4><div class="tw"><table class="cmp-t"><thead><tr><th>Секвенция</th><th>Отправлено</th><th>Доставлено</th><th>Открыли (с ботами)</th><th>% откр.</th><th>Ответы</th><th>Заинтересованы</th></tr></thead><tbody>
+   ${e.apollo.map(x=>`<tr><td>${esc(x.name)}</td><td class="num">${fmt(x.sent)}</td><td class="num">${NF1.format(x.delivered_pct)}%</td><td class="num">${fmt(x.opened)}</td><td class="num">${NF1.format(x.open_pct)}%</td><td class="num">${fmt(x.replied)}</td><td class="num">${fmt(x.interested)}</td></tr>`).join('')}
+   <tr class="tot"><td>Итого</td><td class="num">${fmt(st.ap_sent)}</td><td></td><td class="num">${fmt(st.ap_opened)}</td><td class="num">${pc(st.ap_opened,st.ap_sent)}</td><td class="num">${fmt(st.ap_replied)}</td><td class="num">${fmt(st.ap_interested)}</td></tr></tbody></table></div>`;
+  document.getElementById('campModal').classList.add('on')}
+
 /* ═══════════════ CAMPAIGNS ═══════════════ */
 let CAMP_ID=null,CAMP_SORT={k:'budget',dir:-1};
 function openCamp(id){CAMP_ID=id;CAMP_SORT={k:'budget',dir:-1};renderCamp();document.getElementById('campModal').classList.add('on')}
@@ -1064,6 +1102,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-toggle]');if(t){const id=t.dataset.toggle,el=document.getElementById(id);el.classList.toggle('hide');OPEN[id]=!el.classList.contains('hide');t.textContent=(OPEN[id]?'Скрыть':'Показать')+t.textContent.replace(/^(Показать|Скрыть)/,'');return}
   const fl=e.target.closest('[data-filter]');if(fl){const [id,g]=fl.dataset.filter.split('|');FILTERS[id]=FILTERS[id]===g?null:g;OPEN[id]=true;render();return}
   const cp=e.target.closest('[data-camp]');if(cp){openCamp(cp.dataset.camp);return}
+  const ml=e.target.closest('[data-mail]');if(ml){openMail(ml.dataset.mail);return}
   const tp=e.target.closest('[data-top]');if(tp){if(document.getElementById('topModal').classList.contains('on')){TOP_LANG=tp.dataset.top;renderTop()}else openTop(tp.dataset.top);return}
   const ts=e.target.closest('[data-tsort]');if(ts){const k=ts.dataset.tsort;TOP_SORT=TOP_SORT.k===k?{k,dir:-TOP_SORT.dir}:{k,dir:k==='position'||k==='url'?1:-1};renderTop();return}
   const so=e.target.closest('[data-sort]');if(so){const k=so.dataset.sort;CAMP_SORT=CAMP_SORT.k===k?{k,dir:-CAMP_SORT.dir}:{k,dir:-1};renderCamp();return}
