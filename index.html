@@ -1740,7 +1740,7 @@ function exportCSV(isRep){
     ?['Направление','Задача','Плановый результат','Фактический результат','Статус','Файлы','Комментарии','Согласование']
     :['Направление','Задача','Описание','Плановый результат','Статус','Согласование','Бюджет','Файлы','Комментарии'];
   const rows=tasks.map(function(t){return isRep
-    ?[t.dir,t.name,t.res_plan,t.res_actual,t.st,t.files,t.comments,t.agree]
+    ?[t.dir,t.name,t.res_plan,(yearView&&yearFactFor(t))||t.res_actual,t.st,t.files,t.comments,t.agree]
     :[t.dir,t.name,t.desc,t.res_plan,t.st,t.agree,t.budget,t.files,t.comments];});
   const csv=[head].concat(rows).map(function(r){return r.map(function(v){return '"'+(v||'').replace(/"/g,'""')+'"';}).join(',');}).join('\n');
   const a=document.createElement('a');
@@ -2052,7 +2052,7 @@ document.getElementById('exportPdfBtn').addEventListener('click',function(){
     html+='<div class="pr-sec">'+esc(dir.toUpperCase())+' · '+grp[dir].length+' задач</div>';
     html+='<table><thead><tr><th>Задача</th><th>Плановый результат</th><th>Фактический результат</th><th>Статус</th></tr></thead><tbody>';
     grp[dir].forEach(function(t){
-      html+='<tr><td>'+esc(t.name||'')+'</td><td>'+esc(t.res_plan||'')+'</td><td>'+esc(t.res_actual||'')+'</td><td>'+esc(t.st||'')+'</td></tr>';
+      html+='<tr><td>'+esc(t.name||'')+'</td><td>'+esc(t.res_plan||'')+'</td><td>'+esc((yearView&&yearFactFor(t))||t.res_actual||'')+'</td><td>'+esc(t.st||'')+'</td></tr>';
     });
     html+='</tbody></table>';
   });
@@ -2124,7 +2124,20 @@ function applyRepMode(){
     ?'Годовой отчёт собран из всех кварталов года. Если задача повторяется в нескольких кварталах, показано её состояние в последнем из них. Редактирование — в отчётах кварталов.'
     :'Статус синхронизируется с планом. Плановый результат — редактируется здесь и в плане одновременно. Фактический результат, файлы и комментарии — только в отчёте.';
 }
+// Факт за весь год (суммы метрик Q1–Q4) — хранится отдельно от кварталов: task_history, task_id 0, period_id '__year__'
+let YEAR_FACTS={}, _yfLoading=false;
+async function loadYearFacts(){
+  if(_yfLoading) return; _yfLoading=true;
+  try{
+    const r=await supa.from('task_history').select('field,new_value').eq('task_id',0).eq('period_id','__year__').like('field','__year_facts_%').order('changed_at',{ascending:false}).limit(20);
+    const seen={};(r.data||[]).forEach(function(x){const y=x.field.replace('__year_facts_','').replace(/_+$/,'');if(seen[y])return;seen[y]=1;try{YEAR_FACTS[+y]=JSON.parse(x.new_value)||{};}catch(e){}});
+    if(yearView) renderAll();
+  }catch(e){ console.error('loadYearFacts',e); }
+}
+function yearFactFor(t){const m=YEAR_FACTS[yearView];return m?m[taskKey(t)]:null;}
 function repRowHTMLYear(t){
+  if(!_yfLoading) loadYearFacts();
+  const yf=yearFactFor(t);
   const sc=sCls(t.st);
   const lines=String(t.files||'').split(/\n+/).map(function(x){return x.trim();}).filter(Boolean);
   const files=lines.map(function(l){
@@ -2135,7 +2148,7 @@ function repRowHTMLYear(t){
   return '<tr class="dr" data-id="'+t.id+'">'
     +'<td data-label="Задача" style="font-weight:600;font-size:14px">'+esc(t.name)+'<br><span style="font-size:12px;color:var(--ds-muted);font-weight:400">'+esc(t.dir)+'</span> <span class="yr-q">'+(t._yq?'Q'+t._yq:'—')+'</span></td>'
     +'<td data-label="Плановый результат"><textarea class="ce" readonly rows="1">'+esc(t.res_plan)+'</textarea></td>'
-    +'<td data-label="Фактический результат"><textarea class="ce" readonly rows="1">'+esc(t.res_actual)+'</textarea></td>'
+    +'<td data-label="Фактический результат"><textarea class="ce" readonly rows="1"'+(yf?' title="Факт за весь год: суммы метрик Q1–Q4"':'')+'>'+esc(yf||t.res_actual)+'</textarea></td>'
     +'<td data-label="Комментарии"><textarea class="ce" readonly rows="1">'+esc(t.comments)+'</textarea></td>'
     +'<td data-label="Статус"><select class="sst '+sc+'" disabled><option>'+esc(t.st)+'</option></select></td>'
     +'<td data-label="Файлы"><div class="fl fl-wrap">'+files+'</div></td>'
