@@ -2076,8 +2076,11 @@ function yearPeriods(y){
     .sort(function(a,b){return ((periodQ(a.p)||9)-(periodQ(b.p)||9))||(a.i-b.i);})
     .map(function(x){return x.p;});
 }
+// Разделы, переименованные в течение года: в годовом отчёте объединяются под текущим названием
+const DIR_ALIAS={'работа с сайтом':'Сайт'};
+function normDir(d){const k=(d||'').trim().toLowerCase();return DIR_ALIAS[k]||(d||'').trim();}
 function taskKey(t){
-  return (t.dir||'').trim().toLowerCase()+'||'+(t.name||'').trim().toLowerCase().replace(/\s+/g,' ');
+  return normDir(t.dir).toLowerCase()+'||'+(t.name||'').trim().toLowerCase().replace(/\s+/g,' ');
 }
 // Latest version of every task within a year (later quarter wins)
 function yearLatest(y){
@@ -2100,7 +2103,7 @@ function extractUrls(str){return (String(str||'').match(/https?:\/\/[^\s]+/g)||[
 let yearView=null;           // null = quarter view, number = year
 function yearAllTasks(){     // latest version of every task in the year
   return yearLatest(yearView).map(function(x){
-    const c=Object.assign({},x.t,{_yq:x.q});
+    const c=Object.assign({},x.t,{_yq:x.q,dir:normDir(x.t.dir)});
     // static fields (plan, files, approval) fall back to the nearest earlier quarter if the latest copy lost them
     ['res_plan','files','agree'].forEach(function(f){
       if(!(c[f]||'').trim()){ const e=x.prev.find(function(t){return (t[f]||'').trim();}); if(e) c[f]=e[f]; }
