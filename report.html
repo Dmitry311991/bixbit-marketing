@@ -249,6 +249,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .pg-url{display:block;font-size:11px;color:var(--subtle);margin-top:2px}
 .cin{width:64px;font-size:13px;padding:5px 8px;border:1px solid transparent;border-radius:2px;background:var(--fill);color:var(--text);text-align:right;font-variant-numeric:tabular-nums;outline:none}
 .cin:focus{border-color:var(--text)}
+.t-n{min-width:0}.t-n b,.t-n em{overflow-wrap:anywhere}.t-link{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .tl em.clamp{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .tl em.clamp.open{display:block;-webkit-line-clamp:unset;overflow:visible}
 .tl .more{background:none;border:none;padding:0;margin-top:4px;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.02em;text-decoration:underline;text-underline-offset:2px;color:var(--text);cursor:pointer}
@@ -599,6 +600,7 @@ function fmt(v,f){if(v==null||!isFinite(v))return '—';
   if(f==='pct0')return NF.format(v)+'%';
   if(Math.abs(v)>=1e6)return NF1.format(v/1e6)+' млн';
   return NF.format(v)}
+function shortUrls(s){return String(s).split(/(https?:\/\/[^\s]+)/).map((x,i)=>{if(i%2==0)return esc(x);let h=x;try{const u=new URL(x);h=u.hostname.replace(/^www\./,'')+(u.pathname.length>1?u.pathname.replace(/\/$/,''):'');if(h.length>40)h=h.slice(0,40)+'…'}catch(e){h=x.slice(0,40)+'…'}return `<a href="${esc(x)}" target="_blank" rel="noopener" class="t-link">${esc(h)}</a>`}).join('')}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function short(s,n){s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s}
 function ruDate(iso){if(!iso)return '—';const d=new Date(iso);if(isNaN(d))return iso;return d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'})+(iso.length>10?', '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'')}
@@ -764,7 +766,7 @@ function dirCard(d,list,mode){
     <ul class="tl${OPEN[lid]?'':' hide'}" id="${lid}">${shown.map(t=>{const g=stGroup(t.st);const sub=t.fact||t.comments;
       const opts=ST_LIST.concat(ST_LIST.includes(t.st)?[]:[t.st||'']).map(o=>`<option${o===t.st?' selected':''} value="${esc(o)}">${esc(o||'Без статуса')}</option>`).join('');
       const pg=(d.id==='site'&&/серверн/i.test(t.name)&&/страниц/i.test(t.name))?`<div class="pg-list">${SERVER_PAGE_LIST.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`:'';
-      return `<li><select class="st-sel ${g.cls}" data-task="${esc(t.id)}" data-q="${mode==='q4'?'Q4':''}" aria-label="Статус задачи" title="Изменить статус — сохранится в план-отчёте">${opts}</select><div class="t-n"><b>${esc(t.name||'Без названия')}</b>${pg}${sub?`<em class="clamp">${esc(sub)}</em><button class="more" data-more hidden>Полностью</button>`:''}</div></li>`}).join('')}</ul>
+      return `<li><select class="st-sel ${g.cls}" data-task="${esc(t.id)}" data-q="${mode==='q4'?'Q4':''}" aria-label="Статус задачи" title="Изменить статус — сохранится в план-отчёте">${opts}</select><div class="t-n"><b>${shortUrls(t.name||'Без названия')}</b>${pg}${sub?`<em class="clamp">${esc(sub)}</em><button class="more" data-more hidden>Полностью</button>`:''}</div></li>`}).join('')}</ul>
   </div>`}
 
 /* ═══════════════ RENDER: YEAR ═══════════════ */
