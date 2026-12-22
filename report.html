@@ -93,6 +93,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .over{color:var(--warn-fg)}
 .grid{display:grid;gap:12px}
 .g6{grid-template-columns:repeat(6,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
 .g3{grid-template-columns:repeat(3,1fr)}
 .g2{grid-template-columns:repeat(2,1fr)}
 
@@ -217,7 +218,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .mbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
 .foot{margin-top:40px;font-size:12px;color:var(--muted);line-height:1.6;border-top:1px solid var(--border);padding-top:16px}
 .hide{display:none!important}
-.ch-top{display:flex;align-items:flex-start;gap:10px}
+.ch-top{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.ch-top .ch-h{min-width:0}
 .ch-top .btn{margin-left:auto;padding:8px 12px;flex:none}
 .span2{grid-column:1/-1}
 .notes{margin-top:12px}
@@ -275,7 +277,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @media (max-width:1100px){.g6{grid-template-columns:repeat(3,1fr)}.ai-cols{grid-template-columns:1fr}}
 @media (max-width:760px){
   .hdr-in,.wrap{padding-left:16px;padding-right:16px}
-  .g6,.g3,.g2{grid-template-columns:1fr 1fr}
+  .g6,.g4,.g3,.g2{grid-template-columns:1fr 1fr}
   .g2.ch-grid,.g3.dir-grid{grid-template-columns:1fr}
   .pills{margin-left:0}
   .hdr-act{margin-left:0;width:100%}
@@ -285,7 +287,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   .pcw .track{display:none}
   .pcw span.v{width:34px}
 }
-@media (max-width:480px){.g6,.g3,.g2{grid-template-columns:1fr}}
+@media (max-width:480px){.g6,.g4,.g3,.g2{grid-template-columns:1fr}}
 @media print{
   .notes textarea{border:1px solid #e5e5e5;background:#fff}
   .st-sel{appearance:none;-webkit-appearance:none}
@@ -691,12 +693,14 @@ function renderQ4(){
     {label:'TH/s по сайту',src:thsAuto?'ДАШБОРД':'ВРУЧНУЮ',value:ths,valueText:fmt(ths),plan:KPI_Q4.ths,planText:fmt(KPI_Q4.ths),pct:ths!=null?Math.max(0,(ths-thsBase)/KPI_Q4.ths_gain*100):0,hl:true,
       sub:ths!=null?`Средний за квартал · к Q3 ${ths-thsBase>=0?'+':''}${NF.format(ths-thsBase)} из плановых +${NF.format(KPI_Q4.ths_gain)}${asicQ('Q4')!=null?`<br>ASIC: ${asicQ('Q4')>=0?'+':''}${NF.format(asicQ('Q4'))} за квартал`:''}`:(HR.loading?'Загружаю хешрейт…':(HR.err?esc(HR.err):`Войдите, чтобы подтянуть хешрейт из дашборда`)),
       edit:thsAuto?null:(planAuth()?'Q4':null),login:!thsAuto&&!dashAuthSync()&&!HR.loading},
+    {label:'Лиды всего',src:'ВРУЧНУЮ',value:man('Q4','leads_total'),valueText:fmt(man('Q4','leads_total')),sub:man('Q4','leads_total')!=null?(man('Q3','leads_total')!=null?deltaHTML(man('Q4','leads_total'),man('Q3','leads_total'),'up')+` <span class="kpi-s">· Q3: ${fmt(man('Q3','leads_total'))}</span>`:'Все каналы: реклама, SEO, email, мессенджеры'):'Все каналы — из CRM',edit:'Q4'},
+    {label:'Прирост устройств в AMS',src:'ВРУЧНУЮ',value:man('Q4','ams_dev_gain'),valueText:man('Q4','ams_dev_gain')!=null?(man('Q4','ams_dev_gain')>=0?'+':'')+fmt(man('Q4','ams_dev_gain')):null,sub:man('Q4','ams_dev_gain')!=null?(man('Q3','ams_dev_gain')!=null?`Q3: ${(man('Q3','ams_dev_gain')>=0?'+':'')+fmt(man('Q3','ams_dev_gain'))}`:'Новые устройства в AMS за квартал'):'Из AMS — новые устройства за квартал',edit:'Q4'},
     {label:'Лиды Planfix · реклама',src:'ДАШБОРД',value:Q4.ads.planfix_leads,valueText:fmt(Q4.ads.planfix_leads),sub:deltaHTML(Q4.ads.planfix_leads,Q3.ads.planfix_leads,'up')+` <span class="kpi-s">· Q3: ${fmt(Q3.ads.planfix_leads)}</span>`},
     {label:'Бюджет рекламы',src:'ДАШБОРД',value:Q4.ads.budget,valueText:fmt(Q4.ads.budget,'usd'),plan:budPlan,planText:fmt(budPlan,'usd'),pct:Q4.ads.budget/budPlan*100,
       sub:`Цена лида Planfix: ${fmt(Q4.ads.cpl_pf,'usd')} ${deltaHTML(Q4.ads.cpl_pf,Q3.ads.cpl_pf,'down')}`},
     {label:'Задачи выполнены',src:'ПЛАН',value:done,valueText:fmt(done),plan:total,planText:fmt(total),pct:total?done/total*100:0,sub:`${total?NF.format(done/total*100):0}% · в работе ${c.prog} · перенесено ${c.moved}`}
   ];
-  let h=`<div class="grid g6">${kpis.map(kpiTile).join('')}</div>`;
+  let h=`<div class="grid g4">${kpis.map(kpiTile).join('')}</div>`;
   h+=leadsBlock('q4');
   h+=aiBlock('q4');
   /* каналы */
@@ -783,9 +787,11 @@ function renderYear(){
     {label:'Лиды Planfix · реклама',src:'ДАШБОРД',value:pf,valueText:fmt(pf),sub:`Средняя цена лида ${fmt(pf?spend/pf:null,'usd')}`},
     {label:'Лиды из органики Google',src:'ДАШБОРД',value:gconv,valueText:fmt(gconv),plan:1800,planText:fmt(1800),pct:gconv/1800*100,sub:'Цель SEO на 2026: 1 800 лидов Google',warn:true},
     {label:'Прирост TH/s за год',src:hrAvg('Q4')!=null?'ДАШБОРД':'ВРУЧНУЮ',value:thsGain,valueText:(thsGain>=0?'+':'')+fmt(thsGain),sub:ths!=null?`На конец Q4: ${fmt(ths)} TH/s`:'Сумма приростов по кварталам',edit:'Q4'},
+    {label:'Лиды всего за год',src:'ВРУЧНУЮ',value:sumMan('leads_total'),valueText:fmt(sumMan('leads_total')),sub:sumMan('leads_total')!=null?'Сумма по кварталам, все каналы':'Все каналы — из CRM по кварталам',edit:'Q4'},
+    {label:'Прирост устройств в AMS за год',src:'ВРУЧНУЮ',value:sumMan('ams_dev_gain'),valueText:sumMan('ams_dev_gain')!=null?(sumMan('ams_dev_gain')>=0?'+':'')+fmt(sumMan('ams_dev_gain')):null,sub:'Сумма приростов по кварталам',edit:'Q4'},
     {label:'MQL / SQL за год',src:'ВРУЧНУЮ',value:mql,valueText:mql!=null?fmt(mql)+' / '+fmt(sql):null,sub:asic!=null?`ASIC в AMS: ${asic>=0?'+':''}${fmt(asic)}`:'Сумма по кварталам из CRM',edit:'Q4'}
   ];
-  let h=`<div class="grid g6">${kpis.map(kpiTile).join('')}</div>`;
+  let h=`<div class="grid g4">${kpis.map(kpiTile).join('')}</div>`;
   h+=leadsBlock('year');
   h+=aiBlock('year');
   /* мини-графики */
@@ -900,7 +906,7 @@ function openKeyModal(){document.getElementById('keyModal').classList.add('on');
 const MAN_FIELDS={
   common:[['__MQL по сегментам'],['mql_b2c_soft','MQL · B2C · Soft'],['mql_b2c_hard','MQL · B2C · Hard'],['mql_b2b_soft','MQL · B2B · Soft'],['mql_b2b_hard','MQL · B2B · Hard'],
     ['__SQL по сегментам'],['sql_b2c_soft','SQL · B2C · Soft'],['sql_b2c_hard','SQL · B2C · Hard'],['sql_b2b_soft','SQL · B2B · Soft'],['sql_b2b_hard','SQL · B2B · Hard'],
-    ['__Итого и хешрейт'],['mql','MQL всего (если без разбивки)'],['sql','SQL всего (если без разбивки)'],['ths','TH/s по сайту на конец квартала'],['ths_gain','Прирост TH/s за квартал'],['asic_gain','Прирост ASIC в AMS']],
+    ['__Итого и хешрейт'],['mql','MQL всего (если без разбивки)'],['sql','SQL всего (если без разбивки)'],['ths','TH/s по сайту на конец квартала'],['ths_gain','Прирост TH/s за квартал'],['asic_gain','Прирост ASIC по сайту'],['__Лиды и AMS'],['leads_total','Лиды всего (все каналы)'],['ams_dev_gain','Прирост устройств в AMS']],
   Q4:[['__Каналы: MQL / SQL'],['mql_google','Google Ads · MQL'],['sql_google','Google Ads · SQL'],['mql_yandex','Яндекс · MQL'],['sql_yandex','Яндекс · SQL'],['mql_linkedin','LinkedIn · MQL'],['sql_linkedin','LinkedIn · SQL'],['mql_aads','A-ADS · MQL'],['sql_aads','A-ADS · SQL'],['mql_seo','SEO · MQL'],['sql_seo','SEO · SQL'],
     ['__SEO и сайт (GA4)'],['seo_g_visits','Визиты из Google (органика)'],['seo_y_visits','Визиты из Яндекса (органика)'],['seo_y_leads','Лиды из Яндекса (органика)'],['site_visits','Визиты сайта, всего'],['site_conv','Конверсии на сайте'],['site_bounce','Отказы, %'],['ams_visits','Визиты AMS'],['blog_visits','Визиты блога'],
     ['__Email и outbound'],['mql_email','Mailchimp · MQL'],['sql_email','Mailchimp · SQL'],['email_open','Mailchimp · открытия, %'],['mql_outbound','Outbound · MQL'],['sql_outbound','Outbound · SQL'],['retarget_leads','Ретаргетинг · лиды']]
