@@ -249,6 +249,11 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .pg-url{display:block;font-size:11px;color:var(--subtle);margin-top:2px}
 .cin{width:64px;font-size:13px;padding:5px 8px;border:1px solid transparent;border-radius:2px;background:var(--fill);color:var(--text);text-align:right;font-variant-numeric:tabular-nums;outline:none}
 .cin:focus{border-color:var(--text)}
+.tfull summary{list-style:none;cursor:pointer}
+.tfull summary::-webkit-details-marker{display:none}
+.tfull .more{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.02em;text-decoration:underline;text-underline-offset:2px;color:var(--text);margin-top:4px;display:inline-block}
+.tfull[open] summary em,.tfull[open] .more{display:none}
+.tfull-t{white-space:pre-line;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
 .pg-list{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}
 .pg-list .chip{font-size:11px;padding:2px 8px}
 .lpills{display:inline-flex;gap:4px;border:1px solid var(--border);border-radius:999px;padding:4px;margin-bottom:12px}
@@ -759,7 +764,7 @@ function dirCard(d,list,mode){
     <ul class="tl${OPEN[lid]?'':' hide'}" id="${lid}">${shown.map(t=>{const g=stGroup(t.st);const sub=t.fact||t.comments;
       const opts=ST_LIST.concat(ST_LIST.includes(t.st)?[]:[t.st||'']).map(o=>`<option${o===t.st?' selected':''} value="${esc(o)}">${esc(o||'Без статуса')}</option>`).join('');
       const pg=(d.id==='site'&&/серверн/i.test(t.name)&&/страниц/i.test(t.name))?`<div class="pg-list">${SERVER_PAGE_LIST.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`:'';
-      return `<li><select class="st-sel ${g.cls}" data-task="${esc(t.id)}" data-q="${mode==='q4'?'Q4':''}" aria-label="Статус задачи" title="Изменить статус — сохранится в план-отчёте">${opts}</select><div class="t-n"><b>${esc(short(t.name,140)||'Без названия')}</b>${pg}${sub?`<em>${esc(short(sub,220))}</em>`:''}</div></li>`}).join('')}</ul>
+      return `<li><select class="st-sel ${g.cls}" data-task="${esc(t.id)}" data-q="${mode==='q4'?'Q4':''}" aria-label="Статус задачи" title="Изменить статус — сохранится в план-отчёте">${opts}</select><div class="t-n"><b>${esc(short(t.name,140)||'Без названия')}</b>${pg}${sub?(sub.length>220?`<details class="tfull"><summary><em>${esc(short(sub,220))}</em><span class="more">Полностью</span></summary><div class="tfull-t">${esc(sub)}</div></details>`:`<em>${esc(sub)}</em>`):''}</div></li>`}).join('')}</ul>
   </div>`}
 
 /* ═══════════════ RENDER: YEAR ═══════════════ */
