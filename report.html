@@ -249,11 +249,11 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .pg-url{display:block;font-size:11px;color:var(--subtle);margin-top:2px}
 .cin{width:64px;font-size:13px;padding:5px 8px;border:1px solid transparent;border-radius:2px;background:var(--fill);color:var(--text);text-align:right;font-variant-numeric:tabular-nums;outline:none}
 .cin:focus{border-color:var(--text)}
-.tfull summary{list-style:none;cursor:pointer}
-.tfull summary::-webkit-details-marker{display:none}
-.tfull .more{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.02em;text-decoration:underline;text-underline-offset:2px;color:var(--text);margin-top:4px;display:inline-block}
-.tfull[open] summary em,.tfull[open] .more{display:none}
-.tfull-t{white-space:pre-line;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
+.tl em.clamp{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tl em.clamp.open{display:block;-webkit-line-clamp:unset;overflow:visible}
+.tl .more{background:none;border:none;padding:0;margin-top:4px;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.02em;text-decoration:underline;text-underline-offset:2px;color:var(--text);cursor:pointer}
+.tl .more[hidden]{display:none}
+@media print{.tl em.clamp{display:block;-webkit-line-clamp:unset;overflow:visible}.tl .more{display:none!important}}
 .pg-list{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}
 .pg-list .chip{font-size:11px;padding:2px 8px}
 .lpills{display:inline-flex;gap:4px;border:1px solid var(--border);border-radius:999px;padding:4px;margin-bottom:12px}
@@ -764,7 +764,7 @@ function dirCard(d,list,mode){
     <ul class="tl${OPEN[lid]?'':' hide'}" id="${lid}">${shown.map(t=>{const g=stGroup(t.st);const sub=t.fact||t.comments;
       const opts=ST_LIST.concat(ST_LIST.includes(t.st)?[]:[t.st||'']).map(o=>`<option${o===t.st?' selected':''} value="${esc(o)}">${esc(o||'Без статуса')}</option>`).join('');
       const pg=(d.id==='site'&&/серверн/i.test(t.name)&&/страниц/i.test(t.name))?`<div class="pg-list">${SERVER_PAGE_LIST.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`:'';
-      return `<li><select class="st-sel ${g.cls}" data-task="${esc(t.id)}" data-q="${mode==='q4'?'Q4':''}" aria-label="Статус задачи" title="Изменить статус — сохранится в план-отчёте">${opts}</select><div class="t-n"><b>${esc(short(t.name,140)||'Без названия')}</b>${pg}${sub?(sub.length>220?`<details class="tfull"><summary><em>${esc(short(sub,220))}</em><span class="more">Полностью</span></summary><div class="tfull-t">${esc(sub)}</div></details>`:`<em>${esc(sub)}</em>`):''}</div></li>`}).join('')}</ul>
+      return `<li><select class="st-sel ${g.cls}" data-task="${esc(t.id)}" data-q="${mode==='q4'?'Q4':''}" aria-label="Статус задачи" title="Изменить статус — сохранится в план-отчёте">${opts}</select><div class="t-n"><b>${esc(t.name||'Без названия')}</b>${pg}${sub?`<em class="clamp">${esc(sub)}</em><button class="more" data-more hidden>Полностью</button>`:''}</div></li>`}).join('')}</ul>
   </div>`}
 
 /* ═══════════════ RENDER: YEAR ═══════════════ */
@@ -1102,15 +1102,19 @@ function render(){
   document.getElementById('hdrSub').textContent=VIEW==='q4'?'Q4 2026 · октябрь – декабрь':'2026 год · Q1–Q4';
   document.getElementById('foot').innerHTML=`Источники: задачи — <b>dmitry311991.github.io/bixbit-marketing</b>; метрики рекламы и органики — <b>dzislandad-del.github.io/bixbit-dashboard</b>; план и цели — таблица «Планирование_маркетинг», лист «План 2026», раздел Digital. Реклама, органика (GSC + GA4), весь сайт и ИИ-трафик (GA4) обновляются автоматически каждый день; хешрейт подтягивается из таблицы Mining dashboard после входа. MQL/SQL и остальное, чего нет в источниках, вводится вручную кнопкой «Ввести факт» и сохраняется в план-отчёте для всей команды. Значения с пунктирным подчёркиванием выглядят некорректными в дашборде — наведите, чтобы увидеть почему.`;
   document.getElementById('aiBtn').disabled=AI_BUSY;
+  markClamps(document);
 }
+function markClamps(root){requestAnimationFrame(()=>root.querySelectorAll('.tl:not(.hide) em.clamp:not(.open)').forEach(em=>{const b=em.nextElementSibling;if(b&&b.hasAttribute('data-more'))b.hidden=em.scrollHeight<=em.clientHeight+2}))}
+addEventListener('resize',()=>markClamps(document));
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-toggle]');if(t){const id=t.dataset.toggle,el=document.getElementById(id);el.classList.toggle('hide');OPEN[id]=!el.classList.contains('hide');t.textContent=(OPEN[id]?'Скрыть':'Показать')+t.textContent.replace(/^(Показать|Скрыть)/,'');return}
+  const t=e.target.closest('[data-toggle]');if(t){const id=t.dataset.toggle,el=document.getElementById(id);el.classList.toggle('hide');OPEN[id]=!el.classList.contains('hide');t.textContent=(OPEN[id]?'Скрыть':'Показать')+t.textContent.replace(/^(Показать|Скрыть)/,'');markClamps(el);return}
   const fl=e.target.closest('[data-filter]');if(fl){const [id,g]=fl.dataset.filter.split('|');FILTERS[id]=FILTERS[id]===g?null:g;OPEN[id]=true;render();return}
   const cp=e.target.closest('[data-camp]');if(cp){openCamp(cp.dataset.camp);return}
   const ml=e.target.closest('[data-mail]');if(ml){openMail(ml.dataset.mail);return}
   const tp=e.target.closest('[data-top]');if(tp){if(document.getElementById('topModal').classList.contains('on')){TOP_LANG=tp.dataset.top;renderTop()}else openTop(tp.dataset.top);return}
   const ts=e.target.closest('[data-tsort]');if(ts){const k=ts.dataset.tsort;TOP_SORT=TOP_SORT.k===k?{k,dir:-TOP_SORT.dir}:{k,dir:k==='position'||k==='url'?1:-1};renderTop();return}
   const so=e.target.closest('[data-sort]');if(so){const k=so.dataset.sort;CAMP_SORT=CAMP_SORT.k===k?{k,dir:-CAMP_SORT.dir}:{k,dir:-1};renderCamp();return}
+  const mo=e.target.closest('[data-more]');if(mo){const em=mo.previousElementSibling;const o=em.classList.toggle('open');mo.textContent=o?'Свернуть':'Полностью';return}
   const lg=e.target.closest('[data-login]');if(lg){openLogin();return}
   const ed=e.target.closest('[data-edit]');if(ed){if(!planToken()){PENDING_ACT=()=>openFact(ed.dataset.edit);openLogin('Чтобы вводить факт для всей команды, войдите под аккаунтом план-отчёта.');return}openFact(ed.dataset.edit);return}
   const p=e.target.closest('.pill');if(p){setView(p.dataset.view);try{history.replaceState(null,'','#'+VIEW)}catch(e){}scrollTo({top:0})}
