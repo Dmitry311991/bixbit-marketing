@@ -177,7 +177,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 
 /* year charts */
 .mini{padding:16px 18px}
-.mini h4{font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.mini h4{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+.mini .yt{font-size:12px;color:var(--muted);margin:-6px 0 10px}.mini .yt b{color:var(--text);font-weight:600}
+.mini .big .ql{font-family:Inter,sans-serif;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.04em;margin-right:6px;vertical-align:middle}
 .mini .big{font-family:'Onest',sans-serif;font-size:22px;font-weight:600;margin-bottom:10px}
 .cols{display:flex;align-items:flex-end;gap:10px;height:120px;border-bottom:1px solid var(--border);padding-top:16px}
 .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;cursor:default}
@@ -907,22 +909,22 @@ function renderYear(){
   h+=workersBlock('year');
   h+=aiBlock('year');
   /* мини-графики */
-  const mk=(title,vals,f,better,note)=>{
-    const max=Math.max(...vals.map(v=>v||0),1);const last=vals[3],prev=vals[2];
-    return `<div class="card mini"><h4>${title}</h4><div class="big num">${fmt(last,f)} <span style="font-size:12px;font-family:Inter">${deltaHTML(last,prev,better,'к Q3')}</span></div>
+  const mk=(title,vals,f,better,note,sum)=>{
+    const max=Math.max(...vals.map(v=>v||0),1);const last=vals[3],prev=vals[2];const tot=vals.some(v=>v!=null)?vals.reduce((a,v)=>a+(v||0),0):null;
+    return `<div class="card mini"><h4>${title}</h4><div class="big num"><span class="ql">Q4</span>${fmt(last,f)} <span style="font-size:12px;font-family:Inter">${deltaHTML(last,prev,better,'к Q3')}</span></div>${sum&&tot!=null?`<div class="yt">За год (Q1–Q4): <b class="num">${fmt(tot,f)}</b></div>`:''}
       <div class="cols">${vals.map((v,i)=>`<div class="col${i===3?' cur':''}" data-tt="<b>${QS[i].q} 2026</b><br>${title}: ${fmt(v,f)}"><div class="bv num">${v?fmt(v,f):'—'}</div><div class="bar" style="height:${(v||0)/max*100}%"></div></div>`).join('')}</div>
       <div class="xl">${QS.map(Q=>`<span>${Q.q}</span>`).join('')}</div>${note?`<div class="kpi-s" style="margin-top:8px">${note}</div>`:''}</div>`};
   const doneRate=QS.map(Q=>{const l=P[Q.q];return l.length?statusCounts(l).done/l.length*100:0});
-  h+=`<div class="sec"><div class="sec-h"><h2>Динамика по кварталам</h2><p>Текущий квартал выделен цветом; Q4 — данные по ${ruDate(D._at).slice(0,10)}.</p></div><div class="grid g3">
+  h+=`<div class="sec"><div class="sec-h"><h2>Динамика по кварталам</h2><p>Крупная цифра — значение Q4, столбики — по кварталам, для суммируемых показателей ниже итог за год. Q4 — данные по ${ruDate(D._at).slice(0,10)}.</p></div><div class="grid g3">
     ${mk('Задачи выполнено, %',doneRate,'pct0','up')}
-    ${mk('Рекламный бюджет',QS.map(Q=>D[Q.q].ads.budget),'usd','plan','Q1: реклама не запускалась (блокировки)')}
+    ${mk('Рекламный бюджет',QS.map(Q=>D[Q.q].ads.budget),'usd','plan','Q1: реклама не запускалась (блокировки)',1)}
     ${mk('Хешрейт по сайту, ср. TH/s',QS.map(Q=>thsQ(Q.q)),null,'up',HR.byQ?'Источник Site из таблицы Mining dashboard':'Войдите, чтобы подтянуть хешрейт')}
-    ${mk('Лиды Planfix · реклама',QS.map(Q=>D[Q.q].ads.planfix_leads),null,'up')}
+    ${mk('Лиды Planfix · реклама',QS.map(Q=>D[Q.q].ads.planfix_leads),null,'up',null,1)}
     ${mk('Цена лида Planfix',QS.map(Q=>D[Q.q].ads.cpl_pf||null),'usd','down')}
-    ${mk('Визиты сайта (GA4)',QS.map(Q=>D[Q.q].site.visits),null,'up')}
+    ${mk('Визиты сайта (GA4)',QS.map(Q=>D[Q.q].site.visits),null,'up',null,1)}
     ${mk('Пользователи из ИИ',QS.map(Q=>D[Q.q].ai.users),null,'up')}
-    ${mk('Клики из Google (органика)',QS.map(Q=>D[Q.q].seo.gclicks),null,'up','Методика сбора в дашборде менялась между кварталами')}
-    ${mk('Лиды из органики Google',QS.map(Q=>D[Q.q].seo.gconv),null,'up','Q1–Q3 в дашборде, вероятно, учитывали микроцели GA4 — сравнение ориентировочное')}
+    ${mk('Клики из Google (органика)',QS.map(Q=>D[Q.q].seo.gclicks),null,'up','Методика сбора в дашборде менялась между кварталами',1)}
+    ${mk('Лиды из органики Google',QS.map(Q=>D[Q.q].seo.gconv),null,'up','Q1–Q3 в дашборде, вероятно, учитывали микроцели GA4 — сравнение ориентировочное',1)}
   </div></div>`;
   /* каналы по кварталам */
   const chRows=[['google','Google Ads'],['yandex','Яндекс Директ'],['linkedin','LinkedIn Ads'],['aads','A-ADS']];
