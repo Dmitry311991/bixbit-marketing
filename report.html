@@ -306,6 +306,55 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   .card{break-inside:avoid}
   body{background:#fff}
 }
+
+/* ═══ КОММЕНТАРИИ ═══ */
+.cm-b{display:inline-flex;align-items:center;gap:4px;background:none;border:1px solid transparent;border-radius:2px;color:var(--muted);cursor:pointer;padding:3px 5px;font-size:12px;line-height:1;font-family:inherit;flex:none;text-transform:none;letter-spacing:0}
+.cm-b svg{width:15px;height:15px;display:block}
+.cm-b:hover{background:var(--hover);color:var(--text)}
+.cm-b.has{color:var(--primary);border-color:var(--hl2);background:var(--hl)}
+.cm-b.res{color:var(--muted)}
+.tl li .cm-b{margin-left:auto;align-self:flex-start}
+@media (hover:hover){.tl li .cm-b:not(.has){opacity:0}.tl li:hover .cm-b,.tl li .cm-b:focus-visible{opacity:1}}
+.cm-flash{outline:2px solid var(--primary);outline-offset:2px;transition:outline-color 1.2s}
+#cmSel{position:absolute;z-index:45;display:none;background:#060606;color:#fff;border:1px solid #262525;border-radius:2px;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.02em;padding:8px 12px;cursor:pointer}
+#cmSel.on{display:block}
+#cmPanel{position:fixed;top:0;right:0;bottom:0;width:400px;max-width:100vw;z-index:55;background:var(--surface);border-left:1px solid var(--border);box-shadow:-8px 0 24px rgba(0,0,0,.08);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .18s ease}
+#cmPanel.on{transform:none}
+.cm-hd{display:flex;align-items:center;gap:8px;padding:16px 16px 12px;border-bottom:1px solid var(--border)}
+.cm-hd h3{font-size:18px;font-weight:600;flex:1;min-width:0}
+.cm-x{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:4px 8px}
+.cm-tabs{display:flex;gap:4px;padding:10px 16px;border-bottom:1px solid var(--border-soft)}
+.cm-tabs button{background:none;border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--muted);cursor:pointer}
+.cm-tabs button.on{background:var(--text);color:var(--surface);border-color:var(--text)}
+.cm-body{flex:1;overflow:auto;padding:12px 16px}
+.cm-ctx{font-size:12px;color:var(--muted);margin-bottom:10px}
+.cm-ctx b{color:var(--text);font-weight:600}
+.cm-back{background:none;border:none;color:var(--muted);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-size:12px;padding:0;margin-bottom:10px}
+.cm-th{border:1px solid var(--border);border-radius:4px;padding:12px;margin-bottom:10px;background:var(--surface)}
+.cm-th.done{opacity:.65}
+.cm-th .cm-where{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;cursor:pointer}
+.cm-th .cm-where:hover{color:var(--primary)}
+.cm-q{border-left:2px solid var(--primary);padding:2px 8px;margin:0 0 8px;font-size:12px;color:var(--muted);font-style:italic;overflow-wrap:anywhere}
+.cm-c{padding:6px 0}
+.cm-c+.cm-c{border-top:1px solid var(--border-soft);margin-top:4px;padding-top:8px}
+.cm-m{display:flex;align-items:baseline;gap:8px;font-size:12px;color:var(--muted);margin-bottom:3px}
+.cm-m b{color:var(--text);font-size:13px;font-weight:600}
+.cm-t{font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.cm-acts{display:flex;gap:12px;margin-top:8px;flex-wrap:wrap}
+.cm-acts button{background:none;border:none;color:var(--muted);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-size:12px;padding:0}
+.cm-acts button:hover{color:var(--text)}
+.cm-st{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ok)}
+.cm-form{border-top:1px solid var(--border);padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.cm-form input,.cm-form textarea{width:100%;font-size:14px;padding:9px 11px;border:1px solid transparent;border-radius:2px;background:var(--fill);color:var(--text);outline:none;font-family:inherit}
+.cm-form textarea{min-height:72px;resize:vertical;line-height:1.5}
+.cm-form input:focus,.cm-form textarea:focus{border-color:var(--border-strong)}
+.cm-row{display:flex;gap:8px;align-items:center}
+.cm-row .hint{flex:1;font-size:12px;color:var(--muted)}
+.cm-me{font-size:12px;color:var(--muted)}.cm-me button{background:none;border:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:12px;padding:0}
+.cm-empty{color:var(--muted);font-size:14px;padding:8px 0}
+#cmBtn .cm-n{display:inline-block;min-width:18px;padding:1px 5px;margin-left:6px;border-radius:999px;background:#7b0138;color:#fff;font-size:11px;line-height:16px;text-align:center}
+@media print{.cm-b,#cmPanel,#cmSel,#cmBtn{display:none!important}}
+@media (max-width:480px){#cmPanel{width:100vw}}
 </style>
 </head>
 <body>
@@ -325,6 +374,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
       <button class="btn btn-acc" id="aiBtn">ИИ-анализ</button>
       <button class="btn btn-dk" id="factBtn">Ввести факт</button>
       <button class="btn btn-dk" id="reloadBtn">Обновить данные</button>
+      <button class="btn btn-dk" id="cmBtn" title="Вопросы и комментарии по отчёту">Комментарии<span class="cm-n" id="cmN" hidden></span></button>
       <button class="btn btn-dk" id="printBtn">PDF</button>
       <button class="btn btn-dk" id="themeBtn">Тема</button>
       <button class="btn btn-dk" id="userBtn">Войти</button>
@@ -372,6 +422,14 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <div id="loginErr" style="color:var(--err-fg);font-size:13px;margin-top:8px;min-height:18px"></div>
   <div class="mbtns"><button class="btn btn-sec" data-close="loginModal">Отмена</button><button class="btn btn-acc" id="lgOk">Войти</button></div>
 </div></div>
+
+<div id="cmPanel" role="dialog" aria-label="Комментарии" aria-hidden="true">
+  <div class="cm-hd"><h3 class="onest" id="cmTitle">Комментарии</h3><button class="cm-x" id="cmClose" aria-label="Закрыть">✕</button></div>
+  <div class="cm-tabs" id="cmTabs"><button data-cmf="open" class="on">Открытые</button><button data-cmf="all">Все</button><button data-cmf="done">Решённые</button></div>
+  <div class="cm-body" id="cmBody"></div>
+  <div class="cm-form" id="cmForm"></div>
+</div>
+<button id="cmSel" type="button">Комментировать</button>
 
 <div class="tt" id="tt"></div>
 
@@ -1110,6 +1168,144 @@ async function saveStore(key,mutate){
     if(key==='manual'){MANUAL=cur;LS.set('bx_report_manual_v1',cur)}if(key==='notes'){NOTES=cur;LS.set('bx_report_notes_v1',cur)}if(key==='camp'){CAMP_MAN=cur;LS.set('bx_report_camp_v1',cur)}
     return true}catch(e){toast('Не удалось сохранить: '+e.message,true);return false}}
 
+/* ═══════════════ КОММЕНТАРИИ (как в Google Docs) ═══════════════ */
+const CM_PID='__comments__';
+let CM={threads:[],byId:{},loaded:false},ANCH={};
+let CM_UI={open:false,anchor:null,label:'',quote:'',reply:null,f:'open',busy:false,draft:''};
+const CM_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';
+const CM_VIEW={q4:'Q4',year:'Год'};
+function cmName(){return (LS.raw('bx_cm_name')||'').trim()}
+function cmMine(){return LS.get('bx_cm_mine',[])}
+function cmUid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+async function cmLoad(){
+  try{const r=await fetch(CFG.plan.url+'/rest/v1/task_history?period_id=eq.'+CM_PID+'&select=field,old_value,new_value,changed_by,changed_at&order=changed_at.asc&limit=5000',{headers:{apikey:CFG.plan.key,Authorization:'Bearer '+CFG.plan.key}});
+    if(!r.ok)return;cmBuild(await r.json());CM.loaded=true;cmDecorate();if(CM_UI.open)cmRender()}catch(e){}}
+function cmBuild(rows){
+  const by={},st={},del={};
+  rows.forEach(x=>{
+    if(x.field==='c'){let v;try{v=JSON.parse(x.new_value)}catch(e){return}if(!v||!v.id||!v.t)return;
+      by[v.id]={id:String(v.id),p:v.p?String(v.p):'',a:String(x.old_value||''),n:String(v.n||x.changed_by||'Без имени').slice(0,60),t:String(v.t).slice(0,3000),q:v.q?String(v.q).slice(0,400):'',l:String(v.l||'').slice(0,200),at:x.changed_at}}
+    else if(x.field==='r')st[x.old_value]={r:x.new_value==='1',by:x.changed_by,at:x.changed_at};
+    else if(x.field==='d')del[x.old_value]=1});
+  const th=[];
+  Object.values(by).forEach(c=>{if(del[c.id]||c.p)return;c.replies=[];c.res=st[c.id]&&st[c.id].r?st[c.id]:null;th.push(c)});
+  Object.values(by).forEach(c=>{if(del[c.id]||!c.p)return;const r=by[c.p];if(r&&r.replies)r.replies.push(c)});
+  const last=t=>t.replies.length?t.replies[t.replies.length-1].at:t.at;
+  th.forEach(t=>t.replies.sort((a,b)=>a.at<b.at?-1:1));th.sort((a,b)=>last(a)<last(b)?1:-1);
+  CM.threads=th;CM.byId=by}
+async function cmPost(field,old,nv,by){
+  const r=await fetch(CFG.plan.url+'/rest/v1/task_history',{method:'POST',headers:{apikey:CFG.plan.key,Authorization:'Bearer '+CFG.plan.key,'Content-Type':'application/json',Prefer:'return=minimal'},
+    body:JSON.stringify({task_id:0,period_id:CM_PID,field,old_value:old,new_value:nv,changed_by:by})});
+  if(!r.ok)throw new Error('HTTP '+r.status)}
+
+/* якоря: блоки (карточки) и задачи */
+function cmAnchors(){const out=[];const V=VIEW;
+  document.querySelectorAll('#view .card').forEach(c=>{let label='',host=null;
+    if(c.classList.contains('tw')){const sh=c.closest('.sec')&&c.closest('.sec').querySelector('.sec-h h2');if(sh){label=sh.textContent.trim();host=sh.parentElement}}
+    else{const h=c.querySelector('h3,h4,.kpi-l>span:first-child');if(h){label=h.textContent.replace(/\s+/g,' ').trim();host=h.parentElement===c?h:h.parentElement}}
+    if(!label||!host)return;out.push({el:c,host,key:V+'|b:'+label.slice(0,90),label})});
+  document.querySelectorAll('#view .tl li').forEach(li=>{const b=li.querySelector('.t-n b');if(!b)return;const sel=li.querySelector('.st-sel[data-task]');const name=b.textContent.replace(/\s+/g,' ').trim();
+    out.push({el:li,host:li,key:V+'|'+(sel?'t:'+sel.dataset.task:'n:'+name.slice(0,120)),label:name.slice(0,160),task:1})});
+  return out}
+function cmCount(key){let o=0,a=0;CM.threads.forEach(t=>{if(t.a===key){a++;if(!t.res)o++}});return {o,a}}
+function cmDecorate(){
+  const n=CM.threads.filter(t=>!t.res).length;const nb=document.getElementById('cmN');if(nb){nb.hidden=!n;nb.textContent=n}
+  if(!DATA)return;ANCH={};
+  cmAnchors().forEach(x=>{ANCH[x.key]=x;let b=x.host.querySelector(':scope > .cm-b');
+    if(!b){b=document.createElement('button');b.type='button';b.className='cm-b';x.host.appendChild(b)}
+    const c=cmCount(x.key);b.dataset.cm=x.key;b.dataset.cml=x.label;
+    b.classList.toggle('has',c.o>0);b.classList.toggle('res',!c.o&&c.a>0);
+    b.title=c.a?`Комментарии: ${c.o} открыт${c.o===1?'ый':'ых'}${c.a>c.o?', '+(c.a-c.o)+' решён.':''}`:'Добавить комментарий или вопрос';
+    b.setAttribute('aria-label',b.title);
+    b.innerHTML=CM_ICON+(c.o?`<span class="num">${c.o}</span>`:'')})}
+
+/* панель */
+function cmOpen(anchor,label,quote){CM_UI.open=true;if(anchor!==undefined){CM_UI.anchor=anchor;CM_UI.label=label||'';CM_UI.quote=quote||'';CM_UI.reply=null}
+  const p=document.getElementById('cmPanel');p.classList.add('on');p.setAttribute('aria-hidden','false');cmRender();cmLoad();
+  setTimeout(()=>{const f=document.querySelector('#cmForm textarea');if(f&&anchor)f.focus()},200)}
+function cmClose(){CM_UI.open=false;const p=document.getElementById('cmPanel');p.classList.remove('on');p.setAttribute('aria-hidden','true')}
+function cmThreadHTML(t,showWhere){const mine=cmMine();
+  const one=(c,root)=>`<div class="cm-c"><div class="cm-m"><b>${esc(c.n)}</b><span>${esc(ruDate(c.at))}</span></div><div class="cm-t">${esc(c.t)}</div>
+    <div class="cm-acts">${root?`<button data-cmreply="${esc(t.id)}">Ответить</button><button data-cmres="${esc(t.id)}|${t.res?'0':'1'}">${t.res?'Открыть снова':'Решить'}</button>`:''}${mine.includes(c.id)?`<button data-cmdel="${esc(c.id)}">Удалить</button>`:''}</div></div>`;
+  const [v]=t.a.split('|');
+  return `<div class="cm-th${t.res?' done':''}">${showWhere?`<div class="cm-where" data-cmgo="${esc(t.a)}" title="Перейти к блоку">${esc(CM_VIEW[v]||'')} · ${esc(t.l||'Весь отчёт')}</div>`:''}
+    ${t.q?`<div class="cm-q">«${esc(t.q)}»</div>`:''}${t.res?`<div class="cm-st">Решено · ${esc(t.res.by||'')}</div>`:''}
+    ${one(t,true)}${t.replies.map(r=>one(r,false)).join('')}</div>`}
+function cmRender(){
+  const body=document.getElementById('cmBody'),form=document.getElementById('cmForm');
+  document.querySelectorAll('#cmTabs button').forEach(b=>b.classList.toggle('on',b.dataset.cmf===CM_UI.f));
+  document.getElementById('cmTabs').style.display=CM_UI.anchor?'none':'';
+  let list,html='';
+  if(CM_UI.anchor){list=CM.threads.filter(t=>t.a===CM_UI.anchor).sort((a,b)=>(!!a.res-!!b.res)||(a.at<b.at?-1:1));
+    html=`<button class="cm-back" data-cmall="1">← Все комментарии</button><div class="cm-ctx">${CM_UI.anchor.endsWith('|general')?'Комментарии ко всему отчёту':`К ${/\|[tn]:/.test(CM_UI.anchor)?'задаче':'блоку'}: <b>${esc(CM_UI.label)}</b>`}</div>`+
+      (list.length?list.map(t=>cmThreadHTML(t,false)).join(''):`<p class="cm-empty">Пока нет комментариев. Задайте вопрос ниже.</p>`)}
+  else{list=CM.threads.filter(t=>CM_UI.f==='all'?1:CM_UI.f==='done'?t.res:!t.res);
+    html=`<div class="cm-ctx">Чтобы задать вопрос к блоку или задаче, нажмите на значок комментария рядом с ним или выделите текст в отчёте.</div>`+
+      (list.length?list.map(t=>cmThreadHTML(t,true)).join(''):`<p class="cm-empty">${!CM.loaded?'<span class="spin"></span>&nbsp; Загрузка…':CM_UI.f==='done'?'Решённых комментариев нет.':'Открытых комментариев нет.'}</p>`)}
+  body.innerHTML=html;
+  const nm=cmName();const rp=CM_UI.reply&&CM.byId[CM_UI.reply];
+  const target=CM_UI.anchor?'':'<div class="cm-me">Комментарий ко всему отчёту</div>';
+  form.innerHTML=`${rp?`<div class="cm-me">Ответ для <b>${esc(rp.n)}</b> · <button data-cmreply="">отменить</button></div>`:target}
+    ${CM_UI.quote&&!rp?`<div class="cm-q">«${esc(short(CM_UI.quote,300))}» <button class="cm-x" style="font-size:12px;padding:0 4px" data-cmq="1" aria-label="Убрать цитату">✕</button></div>`:''}
+    ${nm?`<div class="cm-me">Вы: <b>${esc(nm)}</b> · <button data-cmname="1">изменить имя</button></div>`:`<input id="cmNameInp" maxlength="60" placeholder="Ваше имя (обязательно)" autocomplete="name">`}
+    <textarea id="cmText" maxlength="3000" placeholder="${rp?'Ваш ответ…':'Вопрос или комментарий…'}">${esc(CM_UI.draft)}</textarea>
+    <div class="cm-row"><span class="hint">Видно всем, у кого есть ссылка на отчёт</span><button class="btn btn-acc" id="cmSend"${CM_UI.busy?' disabled':''}>${rp?'Ответить':'Отправить'}</button></div>`}
+async function cmSend(){
+  const ni=document.getElementById('cmNameInp');let name=cmName();
+  if(ni){name=ni.value.trim();if(name.length<2){ni.focus();toast('Введите имя, чтобы было видно, кто оставил комментарий',true);return}LS.setRaw('bx_cm_name',name)}
+  const ta=document.getElementById('cmText');const text=(ta.value||'').trim();if(!text){ta.focus();return}
+  const rp=CM_UI.reply&&CM.byId[CM_UI.reply];
+  const anchor=rp?rp.a:(CM_UI.anchor||VIEW+'|general');const label=rp?rp.l:(CM_UI.anchor?CM_UI.label:'Весь отчёт');
+  const c={id:cmUid(),p:rp?rp.id:'',n:name,t:text.slice(0,3000),q:rp?'':(CM_UI.quote||'').slice(0,400),l:label.slice(0,200)};
+  CM_UI.busy=true;cmRender();
+  try{await cmPost('c',anchor,JSON.stringify(c),name);const m=cmMine();m.push(c.id);LS.set('bx_cm_mine',m.slice(-500));
+    CM_UI.draft='';CM_UI.quote='';CM_UI.reply=null;if(!CM_UI.anchor&&anchor!==VIEW+'|general'){}toast(rp?'Ответ добавлен':'Комментарий добавлен')}
+  catch(e){CM_UI.draft=text;toast('Не удалось отправить: '+e.message,true)}
+  CM_UI.busy=false;await cmLoad();cmRender()}
+function cmGo(key){const [v]=key.split('|');
+  if(key.endsWith('|general')){cmOpen(key,'Весь отчёт');return}
+  if(v&&v!==VIEW){setView(v);try{history.replaceState(null,'','#'+VIEW)}catch(e){}}
+  const a=ANCH[key];if(!a){toast('Блок не найден на странице: возможно, он переименован',true);return}
+  const hid=a.el.closest('.tl.hide');if(hid){const tg=document.querySelector(`[data-toggle="${hid.id}"]`);if(tg)tg.click()}
+  a.el.scrollIntoView({behavior:'smooth',block:'center'});a.el.classList.add('cm-flash');setTimeout(()=>a.el.classList.remove('cm-flash'),1600);
+  if(innerWidth<900)cmClose();else cmOpen(key,a.label)}
+
+document.addEventListener('input',e=>{if(e.target.id==='cmText')CM_UI.draft=e.target.value});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.cm-b');if(b){e.preventDefault();cmOpen(b.dataset.cm,b.dataset.cml);return}
+  if(!e.target.closest('#cmPanel'))return;
+  if(e.target.closest('#cmClose')){cmClose();return}
+  if(e.target.closest('#cmSend')){cmSend();return}
+  const f=e.target.closest('[data-cmf]');if(f){CM_UI.f=f.dataset.cmf;cmRender();return}
+  if(e.target.closest('[data-cmall]')){CM_UI.anchor=null;CM_UI.quote='';CM_UI.reply=null;cmRender();return}
+  if(e.target.closest('[data-cmq]')){CM_UI.quote='';cmRender();return}
+  if(e.target.closest('[data-cmname]')){LS.setRaw('bx_cm_name','');cmRender();setTimeout(()=>{const i=document.getElementById('cmNameInp');if(i)i.focus()},30);return}
+  const g=e.target.closest('[data-cmgo]');if(g){cmGo(g.dataset.cmgo);return}
+  const rp=e.target.closest('[data-cmreply]');if(rp){CM_UI.reply=rp.dataset.cmreply||null;cmRender();if(CM_UI.reply)setTimeout(()=>document.getElementById('cmText').focus(),30);return}
+  const rs=e.target.closest('[data-cmres]');if(rs){const [id,v]=rs.dataset.cmres.split('|');let nm=cmName();
+    if(!nm){toast('Сначала укажите имя в поле ниже',true);const i=document.getElementById('cmNameInp');if(i)i.focus();return}
+    cmPost('r',id,v,nm).then(cmLoad).catch(er=>toast('Не удалось: '+er.message,true));return}
+  const dl=e.target.closest('[data-cmdel]');if(dl){if(!confirm('Удалить комментарий?'))return;cmPost('d',dl.dataset.cmdel,'1',cmName()||'автор').then(cmLoad).catch(er=>toast('Не удалось: '+er.message,true));return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CM_UI.open&&!document.querySelector('.mbg.on'))cmClose();
+  if(e.target.id==='cmText'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();cmSend()}});
+document.getElementById('cmBtn').onclick=()=>{if(CM_UI.open&&!CM_UI.anchor){cmClose();return}CM_UI.anchor=null;CM_UI.reply=null;cmOpen()};
+/* выделенный текст → «Комментировать» */
+const CM_SEL=document.getElementById('cmSel');let CM_PICK=null;
+document.addEventListener('mouseup',e=>{if(e.target.closest&&e.target.closest('#cmSel,#cmPanel,textarea,input,select,button'))return;
+  setTimeout(()=>{const s=getSelection();const txt=s&&!s.isCollapsed?s.toString().replace(/\s+/g,' ').trim():'';
+    if(txt.length<3){CM_SEL.classList.remove('on');CM_PICK=null;return}
+    const n=s.anchorNode&&(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement);if(!n||!n.closest('#view')){CM_SEL.classList.remove('on');return}
+    const el=n.closest('.tl li')||n.closest('.card');let a=null;for(const k in ANCH)if(ANCH[k].el===el){a=ANCH[k];break}
+    if(!a){const c=n.closest('.card');for(const k in ANCH)if(ANCH[k].el===c){a=ANCH[k];break}}
+    CM_PICK={key:a?a.key:VIEW+'|general',label:a?a.label:'Весь отчёт',q:txt.slice(0,400)};
+    const r=s.getRangeAt(0).getBoundingClientRect();CM_SEL.style.left=Math.max(8,Math.min(innerWidth-160,r.left+scrollX+r.width/2-70))+'px';CM_SEL.style.top=(r.bottom+scrollY+8)+'px';CM_SEL.classList.add('on')},10)});
+CM_SEL.addEventListener('mousedown',e=>e.preventDefault());
+CM_SEL.onclick=()=>{if(!CM_PICK)return;CM_SEL.classList.remove('on');cmOpen(CM_PICK.key,CM_PICK.label,CM_PICK.q);getSelection().removeAllRanges()};
+document.addEventListener('mousedown',e=>{if(!(e.target.closest&&e.target.closest('#cmSel')))CM_SEL.classList.remove('on')});
+setInterval(()=>{if(document.visibilityState==='visible')cmLoad()},30000);
+cmLoad();
+
 /* ═══════════════ NOTES ═══════════════ */
 let NOTE_T={};
 document.addEventListener('input',e=>{const ta=e.target.closest('[data-note]');if(!ta)return;const [q,id]=ta.dataset.note.split('|');
@@ -1233,6 +1429,7 @@ function render(){
   document.getElementById('foot').innerHTML=`Источники: задачи — <b>dmitry311991.github.io/bixbit-marketing</b>; метрики рекламы и органики — <b>dzislandad-del.github.io/bixbit-dashboard</b>; план и цели — таблица «Планирование_маркетинг», лист «План 2026», раздел Digital. Реклама, органика (GSC + GA4), весь сайт и ИИ-трафик (GA4) обновляются автоматически каждый день; хешрейт подтягивается из таблицы Mining dashboard после входа. MQL/SQL и остальное, чего нет в источниках, вводится вручную кнопкой «Ввести факт» и сохраняется в план-отчёте для всей команды. Значения с пунктирным подчёркиванием выглядят некорректными в дашборде — наведите, чтобы увидеть почему.`;
   document.getElementById('aiBtn').disabled=AI_BUSY;
   markClamps(document);
+  cmDecorate();
 }
 function markClamps(root){requestAnimationFrame(()=>root.querySelectorAll('.tl:not(.hide) em.clamp:not(.open)').forEach(em=>{const b=em.nextElementSibling;if(b&&b.hasAttribute('data-more'))b.hidden=em.scrollHeight<=em.clientHeight+2}))}
 addEventListener('resize',()=>markClamps(document));
