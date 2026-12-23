@@ -898,7 +898,7 @@ function renderYear(){
     {label:'Задачи за год',src:'ПЛАН',value:c.done,valueText:fmt(c.done),plan:all.length,planText:fmt(all.length),pct:all.length?c.done/all.length*100:0,sub:`${NF.format(all.length?c.done/all.length*100:0)}% выполнено · перенесено ${c.moved}`},
     {label:'Рекламный бюджет',src:'ДАШБОРД',value:spend,valueText:fmt(spend,'usd'),plan:77000,planText:'$77–143,5 тыс.',pct:spend/77000*100,sub:'Годовой план контекст + LinkedIn: $77 000–143 500'},
     {label:'Лиды Planfix · реклама',src:'ДАШБОРД',value:pf,valueText:fmt(pf),sub:`Средняя цена лида ${fmt(pf?spend/pf:null,'usd')}`},
-    {label:'Лиды из органики Google',src:'ДАШБОРД',value:gconv,valueText:fmt(gconv),plan:1800,planText:fmt(1800),pct:gconv/1800*100,sub:'Цель SEO на 2026: 1 800 лидов Google',warn:true},
+    {label:'Лиды из органики Google',src:D.Q4.seo.gconv_src==='metrika'?'МЕТРИКА':'ДАШБОРД',value:gconv,valueText:fmt(gconv),plan:1800,planText:fmt(1800),pct:gconv/1800*100,sub:D.Q4.seo.gconv_src==='metrika'?'Заявки с форм и переходы в мессенджеры из поиска Google. Цель SEO на 2026: 1 800':'Цель SEO на 2026: 1 800 лидов Google',warn:D.Q4.seo.gconv_src!=='metrika'},
     {label:'Прирост TH/s за год',src:hrAvg('Q4')!=null?'ДАШБОРД':'ВРУЧНУЮ',value:thsGain,valueText:(thsGain>=0?'+':'')+fmt(thsGain),sub:ths!=null?`На конец Q4: ${fmt(ths)} TH/s`:'Сумма приростов по кварталам',edit:'Q4'},
     {label:'Лиды всего за год',src:'PLANFIX',value:sumMan('leads_total'),valueText:fmt(sumMan('leads_total')),sub:sumMan('leads_total')!=null?(sumMan('leads_hard')!=null?`Soft ${fmt(sumMan('leads_total')-sumMan('leads_hard'))} · Hard ${fmt(sumMan('leads_hard'))}<br>`:'')+'По кварталам: '+QS.map(Q=>Q.q+' '+fmt(man(Q.q,'leads_total'))).join(' · '):'Все каналы — из CRM по кварталам',edit:'Q4'},
     {label:'Прирост устройств в AMS за год',src:'ВРУЧНУЮ',value:sumMan('ams_dev_gain'),valueText:sumMan('ams_dev_gain')!=null?(sumMan('ams_dev_gain')>=0?'+':'')+fmt(sumMan('ams_dev_gain')):null,sub:'Сумма приростов по кварталам',edit:'Q4'},
@@ -924,7 +924,7 @@ function renderYear(){
     ${mk('Визиты сайта (GA4)',QS.map(Q=>D[Q.q].site.visits),null,'up',null,1)}
     ${mk('Пользователи из ИИ',QS.map(Q=>D[Q.q].ai.users),null,'up')}
     ${mk('Клики из Google (органика)',QS.map(Q=>D[Q.q].seo.gclicks),null,'up','Методика сбора в дашборде менялась между кварталами',1)}
-    ${mk('Лиды из органики Google',QS.map(Q=>D[Q.q].seo.gconv),null,'up','Q1–Q3 в дашборде, вероятно, учитывали микроцели GA4 — сравнение ориентировочное',1)}
+    ${mk('Лиды из органики Google',QS.map(Q=>D[Q.q].seo.gconv),null,'up',D.Q4.seo.gconv_src==='metrika'?'Яндекс Метрика, переходы из поиска Google: отправка форм + переходы в мессенджеры. Одна методика за все кварталы.':'Q1–Q3 в дашборде, вероятно, учитывали микроцели GA4 — сравнение ориентировочное',1)}
   </div></div>`;
   /* каналы по кварталам */
   const chRows=[['google','Google Ads'],['yandex','Яндекс Директ'],['linkedin','LinkedIn Ads'],['aads','A-ADS']];
@@ -1095,7 +1095,7 @@ const MAN_FIELDS={
     ['__SQL по сегментам'],['sql_b2c_soft','SQL · B2C · Soft'],['sql_b2c_hard','SQL · B2C · Hard'],['sql_b2b_soft','SQL · B2B · Soft'],['sql_b2b_hard','SQL · B2B · Hard'],
     ['__Итого и хешрейт'],['mql','MQL всего (если без разбивки)'],['sql','SQL всего (если без разбивки)'],['ths','TH/s по сайту на конец квартала'],['ths_gain','Прирост TH/s за квартал'],['asic_gain','Прирост ASIC по сайту'],['__Лиды и AMS'],['leads_total','Лиды всего (все каналы, Planfix)'],['leads_hard','из них Hard'],['leads_qual','Заявки в квалификации (после чистки)'],['leads_replied','Ответили на первичный контакт'],['ams_dev_gain','Прирост устройств в AMS']],
   Q4:[['__Каналы: MQL / SQL'],['mql_google','Google Ads · MQL'],['sql_google','Google Ads · SQL'],['mql_yandex','Яндекс · MQL'],['sql_yandex','Яндекс · SQL'],['mql_linkedin','LinkedIn · MQL'],['sql_linkedin','LinkedIn · SQL'],['mql_aads','A-ADS · MQL'],['sql_aads','A-ADS · SQL'],['mql_seo','SEO · MQL'],['sql_seo','SEO · SQL'],
-    ['__SEO и сайт (GA4)'],['seo_g_visits','Визиты из Google (органика)'],['seo_y_visits','Визиты из Яндекса (органика)'],['seo_y_leads','Лиды из Яндекса (органика)'],['site_visits','Визиты сайта, всего'],['site_conv','Конверсии на сайте'],['site_bounce','Отказы, %'],['ams_visits','Визиты AMS'],['blog_visits','Визиты блога'],
+    ['__SEO и сайт (GA4)'],['seo_g_visits','Визиты из Google (органика)'],['seo_y_visits','Визиты из Яндекса (органика)'],['seo_g_leads','Лиды из Google (органика, Метрика: формы + мессенджеры)'],['seo_y_leads','Лиды из Яндекса (органика, Метрика: формы + мессенджеры)'],['site_visits','Визиты сайта, всего'],['site_conv','Конверсии на сайте'],['site_bounce','Отказы, %'],['ams_visits','Визиты AMS'],['blog_visits','Визиты блога'],
     ['__Email и outbound'],['mql_email','Mailchimp · MQL'],['sql_email','Mailchimp · SQL'],['email_open','Mailchimp · открытия, %'],['mql_outbound','Outbound · MQL'],['sql_outbound','Outbound · SQL'],['retarget_leads','Ретаргетинг · лиды']]
 };
 function openFact(q){const sel=document.getElementById('fq');sel.innerHTML=QS.map(Q=>`<option${Q.q===q?' selected':''}>${Q.q}</option>`).join('');fillFact(q);document.getElementById('factModal').classList.add('on')}
@@ -1424,8 +1424,10 @@ document.addEventListener('change',e=>{const el=e.target.closest('[data-cin]');i
   saveStore('camp',o=>{o.Q4=o.Q4||{};o.Q4[id]=o.Q4[id]||{};o.Q4[id][name]=o.Q4[id][name]||{};o.Q4[id][name][f]=val}).then(ok=>{if(ok){renderCamp();render()}})});
 
 /* ═══════════════ SHELL ═══════════════ */
+function applyOverrides(){if(!DATA||!DATA.dash)return;QS.forEach(Q=>{const d=DATA.dash[Q.q];if(!d||!d.seo)return;
+  const g=man(Q.q,'seo_g_leads'),y=man(Q.q,'seo_y_leads');if(g!=null){d.seo.gconv=g;d.seo.gconv_src='metrika'}if(y!=null){d.seo.yleads=y;d.seo.yleads_src='metrika'}})}
 function render(){
-  if(!DATA)return;
+  if(!DATA)return;applyOverrides();
   document.getElementById('view').innerHTML=VIEW==='q4'?renderQ4():renderYear();
   const live=DATA.src==='live';
   document.getElementById('srcbar').innerHTML=
