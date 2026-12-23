@@ -308,13 +308,20 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 }
 
 /* ═══ КОММЕНТАРИИ ═══ */
-.cm-b{display:inline-flex;align-items:center;gap:4px;background:none;border:1px solid transparent;border-radius:2px;color:var(--muted);cursor:pointer;padding:3px 5px;font-size:12px;line-height:1;font-family:inherit;flex:none;text-transform:none;letter-spacing:0}
-.cm-b svg{width:15px;height:15px;display:block}
-.cm-b:hover{background:var(--hover);color:var(--text)}
-.cm-b.has{color:var(--primary);border-color:var(--hl2);background:var(--hl)}
+.cm-b{display:inline-flex;align-items:center;gap:5px;background:var(--surface);border:1px solid var(--border-strong);border-radius:999px;color:var(--primary);cursor:pointer;padding:4px 10px 4px 8px;font-size:12px;font-weight:500;line-height:1;font-family:inherit;flex:none;text-transform:none;letter-spacing:0;white-space:nowrap;transition:background .12s,border-color .12s}
+.cm-b svg{width:14px;height:14px;display:block;flex:none}
+.cm-b:hover{background:var(--hl);border-color:var(--primary)}
+.cm-b.has{background:var(--primary);border-color:var(--primary);color:#fff}
+.cm-b.has:hover{background:var(--primary-hover)}
 .cm-b.res{color:var(--muted)}
+.cm-b.ico{padding:4px 6px}
+.ch-h .cm-b,.dir-h .cm-b,.ai-top .cm-b,.sec-h .cm-b{margin-left:8px}
+.kpi-l .cm-b{margin-left:auto}
+.ch-h{flex-wrap:wrap;min-width:0}
+.dir-h{flex-wrap:wrap}
+@media (max-width:640px){.cm-b span:not(.num){display:none}.cm-b{padding:4px 7px}.ch-h .cm-b{margin-left:0}}
 .tl li .cm-b{margin-left:auto;align-self:flex-start}
-@media (hover:hover){.tl li .cm-b:not(.has){opacity:0}.tl li:hover .cm-b,.tl li .cm-b:focus-visible{opacity:1}}
+@media (hover:hover){.tl li .cm-b:not(.has){opacity:.35}.tl li:hover .cm-b,.tl li .cm-b:focus-visible{opacity:1}}
 .cm-flash{outline:2px solid var(--primary);outline-offset:2px;transition:outline-color 1.2s}
 #cmSel{position:absolute;z-index:45;display:none;background:#060606;color:#fff;border:1px solid #262525;border-radius:2px;font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.02em;padding:8px 12px;cursor:pointer}
 #cmSel.on{display:block}
@@ -1216,7 +1223,8 @@ function cmDecorate(){
     b.classList.toggle('has',c.o>0);b.classList.toggle('res',!c.o&&c.a>0);
     b.title=c.a?`Комментарии: ${c.o} открыт${c.o===1?'ый':'ых'}${c.a>c.o?', '+(c.a-c.o)+' решён.':''}`:'Добавить комментарий или вопрос';
     b.setAttribute('aria-label',b.title);
-    b.innerHTML=CM_ICON+(c.o?`<span class="num">${c.o}</span>`:'')})}
+    const small=x.task||x.host.classList.contains('kpi-l');b.classList.toggle('ico',small&&!c.o);
+    b.innerHTML=CM_ICON+(c.o?`<span class="num">${c.o}</span>${small?'':`<span>${c.o===1?'комментарий':c.o<5?'комментария':'комментариев'}</span>`}`:(small?'':'<span>Комментировать</span>'))})}
 
 /* панель */
 function cmOpen(anchor,label,quote){CM_UI.open=true;if(anchor!==undefined){CM_UI.anchor=anchor;CM_UI.label=label||'';CM_UI.quote=quote||'';CM_UI.reply=null}
