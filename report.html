@@ -274,7 +274,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .lt th:first-child,.lt td:first-child{text-align:left}
 .lt th.grp{text-align:center;border-bottom:1px solid var(--border);color:var(--text);font-weight:600}
 .lt td{padding:10px 8px;border-bottom:1px solid var(--border-soft);text-align:right;vertical-align:top;white-space:nowrap}
-.lt td.tot{border-left:1px solid var(--border)}
+.lt .gs{border-left:2px solid var(--border)}
+.lt th.grp{text-align:center;background:var(--fill);padding:10px 8px}
+.lt td.tot,.lt th.tot{background:var(--fill)}
+.lt td.all,.lt th.all{background:rgba(123,1,56,.07)}
+.lt th.grp.all{background:rgba(123,1,56,.12)}
+.lt tbody tr+tr td{border-top:2px solid var(--border)}
+.lt td:first-child b{font-size:15px}
 .lt .lv{font-family:'Onest',sans-serif;font-size:20px;font-weight:600;line-height:1.2}
 .lt .lp{font-size:12px;color:var(--muted)}
 .lt td .track{margin-top:6px;margin-left:auto;width:90px}
@@ -647,9 +653,9 @@ function leadsBlock(mode){
   const val=(m,a,t)=>isQ?(t?seg('Q4',m,a,t):(a==='all'?leadTotal('Q4',m):audTotal('Q4',m,a))):sumQ(q=>t?seg(q,m,a,t):(a==='all'?leadTotal(q,m):audTotal(q,m,a)));
   const cell=(v,plan,strong,cls)=>`<td class="${cls||''}"><div class="lv num${v==null?' kpi-empty':''}">${v==null?'—':fmt(v)}</div>${plan?`<div class="lp">план ${plan.t}</div>${v!=null?track(v/plan.v*100,true):''}`:(strong?'':'')}</td>`;
   const row=(m,l)=>`<tr><td><b style="font-weight:600">${l}</b></td>
-    ${cell(val(m,'b2c','soft'))}${cell(val(m,'b2c','hard'))}${cell(val(m,'b2c'),P&&P[m].b2c,1,'tot')}
-    ${cell(val(m,'b2b','soft'),null,0,'')}${cell(val(m,'b2b','hard'))}${cell(val(m,'b2b'),P&&P[m].b2b,1,'tot')}
-    ${cell(val(m,'all'),P&&P[m].all,1,'tot')}</tr>`;
+    ${cell(val(m,'b2c','soft'),null,0,'gs')}${cell(val(m,'b2c','hard'))}${cell(val(m,'b2c'),P&&P[m].b2c,1,'tot')}
+    ${cell(val(m,'b2b','soft'),null,0,'gs')}${cell(val(m,'b2b','hard'))}${cell(val(m,'b2b'),P&&P[m].b2b,1,'tot')}
+    ${cell(val(m,'all'),P&&P[m].all,1,'gs all')}</tr>`;
   const mq=val('mql','all'),sq=val('sql','all');
   const ty=m=>({soft:isQ?typeTotal('Q4',m,'soft'):sumQ(q=>typeTotal(q,m,'soft')),hard:isQ?typeTotal('Q4',m,'hard'):sumQ(q=>typeTotal(q,m,'hard'))});
   const ms=ty('mql'),ss=ty('sql');
@@ -659,8 +665,8 @@ function leadsBlock(mode){
     <div class="ch-top"><div class="ch-h" style="flex:1"><h3 class="onest">Лиды: MQL и SQL</h3><span class="tag">· вручную из CRM</span></div><button class="btn btn-pri" data-edit="Q4">Ввести лиды</button></div>
     <div class="ch-sub">${isQ?'План Q4 из шаблона: MQL 250 (B2C 200, B2B 50), SQL 150 (B2C 120–140, B2B 10–30). Разбивка Soft / Hard — по факту.':'Сумма по кварталам Q1–Q4. В колонках Soft / Hard и B2C / B2B учтены только кварталы, где введена разбивка; «Всего» включает и кварталы без неё.'}</div>
     <div class="tw"><table class="lt"><thead>
-      <tr><th></th><th class="grp" colspan="3">B2C</th><th class="grp" colspan="3">B2B</th><th></th></tr>
-      <tr><th></th><th>Soft</th><th>Hard</th><th>Итого</th><th>Soft</th><th>Hard</th><th>Итого</th><th>Всего</th></tr></thead>
+      <tr><th></th><th class="grp gs" colspan="3">B2C · частные майнеры</th><th class="grp gs" colspan="3">B2B · компании и фермы</th><th class="grp gs all">Итог</th></tr>
+      <tr><th></th><th class="gs">Soft</th><th>Hard</th><th class="tot">Итого B2C</th><th class="gs">Soft</th><th>Hard</th><th class="tot">Итого B2B</th><th class="gs all">Всего</th></tr></thead>
       <tbody>${row('mql','MQL')}${row('sql','SQL')}</tbody></table></div>
     <div class="legend" style="margin-top:12px">
       <span>Soft: MQL <b class="num" style="color:var(--text)">${fmt(ms.soft)}</b> · SQL <b class="num" style="color:var(--text)">${fmt(ss.soft)}</b></span>
