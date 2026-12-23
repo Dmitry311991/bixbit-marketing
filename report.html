@@ -536,6 +536,7 @@ let NOTES=LS.get('bx_report_notes_v1',{});
 let HR={byQ:null,all:null,err:'',loading:false,at:null};
 const FILTERS={},OPEN={};
 let CAMP_MAN=LS.get('bx_report_camp_v1',{});
+let WORKERS=LS.get('bx_report_workers_v1',null);
 function man(q,k){const v=(MANUAL[q]||{})[k];return v===''||v==null?null:+v}
 
 /* ═══════════════ DATA ═══════════════ */
@@ -675,6 +676,39 @@ function leadsBlock(mode){
     </div>${perQ}${isQ?notesHTML('Q4','leads'):''}
   </div></div>`}
 
+/* ═══════════════ ВОРКЕРЫ (Mining dashboard · Клиенты) ═══════════════ */
+const SERIES_TH={M2x:62,M3x:81.4,M5x:175.2,M6x:280.9,S19:100.9,S21:200,T19:88,T21:190};
+function wTh(m){return Object.entries(m||{}).reduce((a,[k,v])=>a+(SERIES_TH[k]||0)*(+v||0),0)}
+function wFee(m){return Object.entries(m||{}).reduce((a,[k,v])=>a+(SERIES_TH[k]||0)*(+v||0)*(k==='M2x'?0.02:0.028),0)}
+function wModels(m){return Object.entries(m||{}).filter(([,v])=>+v).map(([k,v])=>`${k} ${fmt(+v)}`).join(', ')||'—'}
+function workersBlock(){
+  const W=WORKERS;
+  const head=`<div class="ch-top"><div class="ch-h" style="flex:1"><h3 class="onest">Воркеры: новые и с приростом</h3><span class="tag">· Mining dashboard</span></div></div>`;
+  if(!W||!W.newWorkers)return `<div class="sec"><div class="card leads">${head}<p class="ai-empty">Данные по воркерам ещё не загружены.</p></div></div>`;
+  const nw=W.newWorkers.slice().sort((a,b)=>(b.d2-a.d2)||(b.p97-a.p97));
+  const act=nw.filter(x=>x.d2>0),idle=nw.filter(x=>!(x.d2>0));
+  const dev=act.reduce((a,x)=>a+x.d2,0),th=act.reduce((a,x)=>a+wTh(x.m),0),fee=act.reduce((a,x)=>a+wFee(x.m),0);
+  const trow=(x,i)=>`<tr><td class="num">${i+1}</td><td><b style="font-weight:600">${esc(x.w)}</b></td><td>${esc(x.since)}</td><td class="r num"><b>${fmt(x.d2)}</b></td><td class="r num">${x.d1!=null?(x.d2-x.d1>0?'+':'')+fmt(x.d2-x.d1):'—'}</td><td>${esc(wModels(x.m))}</td><td class="r num">≈ ${fmt(wTh(x.m))}</td><td class="r num">${fmt(x.p97)}</td></tr>`;
+  let g;
+  if(W.growth&&W.growth.length){const gr=W.growth.slice().sort((a,b)=>(b.dd-a.dd));
+    g=`<div class="tw"><table class="mt"><thead><tr><th>#</th><th>Воркер</th><th class="r">Устройств ${esc(W.growthFrom||'01.10')}</th><th class="r">Устройств ${esc(W.at||'')}</th><th class="r">Прирост устройств</th><th class="r">Прирост ≈ TH/s</th><th>Модели сейчас</th></tr></thead><tbody>${gr.map((x,i)=>`<tr><td class="num">${i+1}</td><td><b style="font-weight:600">${esc(x.w)}</b></td><td class="r num">${fmt(x.d0)}</td><td class="r num">${fmt(x.d2)}</td><td class="r num"><b>+${fmt(x.dd)}</b></td><td class="r num">${x.th!=null?'+'+fmt(x.th):'—'}</td><td>${esc(wModels(x.m))}</td></tr>`).join('')}</tbody></table></div>`}
+  else g=`<p class="ai-empty" style="margin:6px 0 0">Прирост за Q4 по воркерам, которые были до 1 октября, появится после загрузки выгрузки на 01.10.2026: в листе «Клиенты» по каждому воркеру есть только 15.12 и 22.12.</p>`;
+  return `<div class="sec"><div class="card leads">${head}
+    <div class="ch-sub">Источник: таблица Mining dashboard, лист «Клиенты», снимок ${esc(W.at||'')}. Устройства — по данным воркера; ≈ TH/s — оценка по средней производительности серии (M3x 81, M5x 175, M6x 281, S19 101, S21 200, T21 190 TH/s), хешрейт BiXBiT — доля dev fee 2,8% (M2x — 2%).</div>
+    <div class="legend" style="margin:10px 0 14px">
+      <span>Новых воркеров с 01.10: <b class="num" style="color:var(--text)">${fmt(nw.length)}</b></span>
+      <span>Активны на ${esc(W.at||'')}: <b class="num" style="color:var(--text)">${fmt(act.length)}</b></span>
+      <span>Устройств у новых: <b class="num" style="color:var(--text)">${fmt(dev)}</b></span>
+      <span>≈ хешрейт их устройств: <b class="num" style="color:var(--text)">${fmt(th)} TH/s</b></span>
+      <span>≈ хешрейт BiXBiT с них (dev fee): <b class="num" style="color:var(--text)">${fmt(fee)} TH/s</b></span></div>
+    <h4 class="onest" style="font-size:14px;margin:4px 0 6px">Новые воркеры с 1 октября по ${esc(W.at||'')}</h4>
+    <div class="tw"><table class="mt"><thead><tr><th>#</th><th>Воркер</th><th>Появился</th><th class="r">Устройств</th><th class="r">За неделю</th><th>Модели</th><th class="r">TH/s</th><th class="r">Пик устр.</th></tr></thead><tbody>${act.map(trow).join('')}</tbody></table></div>
+    ${idle.length?`<details class="tfull" style="margin-top:8px"><summary><span class="more" style="font-size:11px;text-transform:uppercase;text-decoration:underline;cursor:pointer">Без устройств на ${esc(W.at||'')} (${idle.length})</span></summary><div class="kpi-s" style="margin-top:6px;line-height:1.7">${idle.map(x=>`${esc(x.w)} (с ${esc(x.since)}${x.p97?`, пик ${fmt(x.p97)}`:''})`).join(' · ')}</div></details>`:''}
+    <h4 class="onest" style="font-size:14px;margin:18px 0 6px">Воркеры, которые нарастили устройства и хешрейт за Q4</h4>
+    ${g}
+    ${notesHTML('Q4','workers')}
+  </div></div>`}
+
 /* ═══════════════ RENDER: COMMON ═══════════════ */
 function statusCounts(list){const c={};ST_GROUPS.forEach(g=>c[g.id]=0);c.none=0;list.forEach(t=>{c[stGroup(t.st).id]++});return c}
 function stackHTML(list,fid){const c=statusCounts(list),n=list.length||1;const act=fid?FILTERS[fid]:null;
@@ -713,6 +747,7 @@ function renderQ4(){
   ];
   let h=`<div class="grid g4">${kpis.map(kpiTile).join('')}</div>`;
   h+=leadsBlock('q4');
+  h+=workersBlock();
   h+=aiBlock('q4');
   /* каналы */
   h+=`<div class="sec"><div class="sec-h"><h2>Каналы: план и факт Q4</h2><p>План — из «План 2026 · Ожидаемый результат Q4». Сравнение — с Q3 по данным дашборда.</p></div><div class="grid g2 ch-grid">`;
@@ -1057,7 +1092,8 @@ async function loadStore(){
     rows.forEach(x=>{if(seen[x.field])return;seen[x.field]=1;let v;try{v=JSON.parse(x.new_value||'{}')}catch(e){return}
       if(x.field==='__report_manual__'){MANUAL=v;LS.set('bx_report_manual_v1',v)}
       if(x.field==='__report_notes__'){NOTES=v;LS.set('bx_report_notes_v1',v)}
-      if(x.field==='__report_camp__'){CAMP_MAN=v;LS.set('bx_report_camp_v1',v)}});
+      if(x.field==='__report_camp__'){CAMP_MAN=v;LS.set('bx_report_camp_v1',v)}
+      if(x.field==='__report_workers__'){WORKERS=v;LS.set('bx_report_workers_v1',v)}});
     STORE_OK=true}catch(e){}}
 let STORE_OK=false,PENDING_ACT=null;
 async function saveStore(key,mutate){
