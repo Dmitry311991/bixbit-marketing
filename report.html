@@ -231,7 +231,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .span2{grid-column:1/-1}
 .notes{margin-top:12px}
 .notes label{display:block;font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
-.notes textarea{width:100%;min-height:64px;resize:vertical;font-size:14px;line-height:1.5;padding:10px 12px;border:1px solid transparent;border-radius:2px;background:var(--fill);color:var(--text);outline:none}
+.notes textarea{width:100%;min-height:64px;resize:vertical;overflow:hidden;font-size:14px;line-height:1.5;padding:10px 12px;border:1px solid transparent;border-radius:2px;background:var(--fill);color:var(--text);outline:none}
 .notes textarea:focus{border-color:var(--text)}
 .notes .saved{font-size:12px;color:var(--ok);margin-left:8px;opacity:0;transition:opacity .2s}
 .notes .saved.on{opacity:1}
@@ -1441,7 +1441,13 @@ function render(){
   document.getElementById('aiBtn').disabled=AI_BUSY;
   markClamps(document);
   cmDecorate();
+  autoNotes(document);
 }
+function autoNotes(root){requestAnimationFrame(()=>root.querySelectorAll('.notes textarea').forEach(fitTa))}
+function fitTa(ta){if(!ta.offsetParent)return;ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px'}
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.notes textarea'))fitTa(e.target)});
+addEventListener('resize',()=>autoNotes(document));
+document.addEventListener('toggle',()=>autoNotes(document),true);
 function markClamps(root){requestAnimationFrame(()=>root.querySelectorAll('.tl:not(.hide) em.clamp:not(.open)').forEach(em=>{const b=em.nextElementSibling;if(b&&b.hasAttribute('data-more'))b.hidden=em.scrollHeight<=em.clientHeight+2}))}
 addEventListener('resize',()=>markClamps(document));
 document.addEventListener('click',e=>{
