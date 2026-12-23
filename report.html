@@ -661,10 +661,10 @@ function leadsBlock(mode){
   const ty=m=>({soft:isQ?typeTotal('Q4',m,'soft'):sumQ(q=>typeTotal(q,m,'soft')),hard:isQ?typeTotal('Q4',m,'hard'):sumQ(q=>typeTotal(q,m,'hard'))});
   const ms=ty('mql'),ss=ty('sql');
   let perQ='';
-  if(!isQ)perQ=`<div class="tw" style="margin-top:16px"><table class="qt"><thead><tr><th>Квартал</th><th>MQL B2C</th><th>MQL B2B</th><th>MQL всего</th><th>SQL B2C</th><th>SQL B2B</th><th>SQL всего</th><th>MQL → SQL</th></tr></thead><tbody>${QS.map(Q=>{const a=leadTotal(Q.q,'mql'),b=leadTotal(Q.q,'sql');return `<tr><td>${Q.q}</td><td class="num">${fmt(audTotal(Q.q,'mql','b2c'))}</td><td class="num">${fmt(audTotal(Q.q,'mql','b2b'))}</td><td class="num"><b>${fmt(a)}</b></td><td class="num">${fmt(audTotal(Q.q,'sql','b2c'))}</td><td class="num">${fmt(audTotal(Q.q,'sql','b2b'))}</td><td class="num"><b>${fmt(b)}</b></td><td class="num">${a&&b!=null?NF.format(b/a*100)+'%':'—'}</td></tr>`}).join('')}</tbody></table></div>`;
+  if(!isQ)perQ=`<div class="tw" style="margin-top:16px"><table class="qt"><thead><tr><th>Квартал</th><th>MQL B2C</th><th>MQL B2B</th><th>MQL всего</th><th>SQL B2C</th><th>SQL B2B</th><th>SQL всего</th><th>Доля SQL</th></tr></thead><tbody>${QS.map(Q=>{const a=leadTotal(Q.q,'mql'),b=leadTotal(Q.q,'sql');return `<tr><td>${Q.q}</td><td class="num">${fmt(audTotal(Q.q,'mql','b2c'))}</td><td class="num">${fmt(audTotal(Q.q,'mql','b2b'))}</td><td class="num"><b>${fmt(a)}</b></td><td class="num">${fmt(audTotal(Q.q,'sql','b2c'))}</td><td class="num">${fmt(audTotal(Q.q,'sql','b2b'))}</td><td class="num"><b>${fmt(b)}</b></td><td class="num">${a!=null&&b!=null&&(a+b)?NF.format(b/(a+b)*100)+'%':'—'}</td></tr>`}).join('')}</tbody></table></div>`;
   return `<div class="sec"><div class="card leads">
     <div class="ch-top"><div class="ch-h" style="flex:1"><h3 class="onest">Лиды: MQL и SQL</h3><span class="tag">· вручную из CRM</span></div><button class="btn btn-pri" data-edit="Q4">Ввести лиды</button></div>
-    <div class="ch-sub">${isQ?'План Q4 из шаблона: MQL 250 (B2C 200, B2B 50), SQL 150 (B2C 120–140, B2B 10–30). Разбивка Soft / Hard — по факту.':'Сумма по кварталам Q1–Q4. В колонках Soft / Hard и B2C / B2B учтены только кварталы, где введена разбивка; «Всего» включает и кварталы без неё.'}</div>
+    <div class="ch-sub">${isQ?'План Q4 из шаблона: MQL 250 (B2C 200, B2B 50), SQL 150 (B2C 120–140, B2B 10–30). Разбивка Soft / Hard — по факту.':(()=>{const qd=QS.filter(Q=>leadTotal(Q.q,'mql')!=null||leadTotal(Q.q,'sql')!=null).map(Q=>Q.q);return qd.length&&qd.length<4?`Данные MQL/SQL есть только за ${qd.length} ${qd.length===1?'квартал':'квартала'}: ${qd.join(' и ')}. `:''})()+'Сумма по кварталам Q1–Q4. В колонках Soft / Hard и B2C / B2B учтены только кварталы, где введена разбивка; «Всего» включает и кварталы без неё.'}</div>
     <div class="tw"><table class="lt"><thead>
       <tr><th></th><th class="grp gs" colspan="3">B2C · частные майнеры</th><th class="grp gs" colspan="3">B2B · компании и фермы</th><th class="grp gs all">Итог</th></tr>
       <tr><th></th><th class="gs">Soft</th><th>Hard</th><th class="tot">Итого B2C</th><th class="gs">Soft</th><th>Hard</th><th class="tot">Итого B2B</th><th class="gs all">Всего</th></tr></thead>
@@ -673,7 +673,7 @@ function leadsBlock(mode){
       <span>Soft: MQL <b class="num" style="color:var(--text)">${fmt(ms.soft)}</b> · SQL <b class="num" style="color:var(--text)">${fmt(ss.soft)}</b></span>
       <span>Hard: MQL <b class="num" style="color:var(--text)">${fmt(ms.hard)}</b> · SQL <b class="num" style="color:var(--text)">${fmt(ss.hard)}</b></span>
       <span>MQL + SQL: <b class="num" style="color:var(--text)">${mq!=null||sq!=null?fmt((mq||0)+(sq||0)):'—'}</b>, из них SQL <b class="num" style="color:var(--text)">${mq!=null&&sq!=null&&(mq+sq)?NF.format(sq/(mq+sq)*100)+'%':'—'}</b></span>${isQ&&man('Q4','leads_qual')&&(mq!=null||sq!=null)?`<span>Из заявок в квалификации в MQL/SQL: <b class="num" style="color:var(--text)">${NF1.format(((mq||0)+(sq||0))/man('Q4','leads_qual')*100)}%</b></span>`:''}
-    </div>${perQ}${isQ?notesHTML('Q4','leads'):''}
+    </div>${perQ}${isQ?notesHTML('Q4','leads'):notesHTML('Y','leads')}
   </div></div>`}
 
 /* ═══════════════ ВОРКЕРЫ (Mining dashboard · Клиенты) ═══════════════ */
@@ -681,9 +681,9 @@ const SERIES_TH={M2x:62,M3x:81.4,M5x:175.2,M6x:280.9,S19:100.9,S21:200,T19:88,T2
 function wTh(m){return Object.entries(m||{}).reduce((a,[k,v])=>a+(SERIES_TH[k]||0)*(+v||0),0)}
 function wFee(m){return Object.entries(m||{}).reduce((a,[k,v])=>a+(SERIES_TH[k]||0)*(+v||0)*(k==='M2x'?0.02:0.028),0)}
 function wModels(m){return Object.entries(m||{}).filter(([,v])=>+v).map(([k,v])=>`${k} ${fmt(+v)}`).join(', ')||'—'}
-function workersBlock(){
-  const W=WORKERS;
-  const head=`<div class="ch-top"><div class="ch-h" style="flex:1"><h3 class="onest">Воркеры: новые и с приростом</h3><span class="tag">· Mining dashboard</span></div></div>`;
+function workersBlock(mode){
+  const isY=mode==='year';const W0=WORKERS;const W=isY?(W0&&W0.year?Object.assign({at:W0.at},W0.year):null):W0;
+  const head=`<div class="ch-top"><div class="ch-h" style="flex:1"><h3 class="onest">Воркеры: новые и с приростом${isY?' за 2026 год':''}</h3><span class="tag">· Mining dashboard</span></div></div>`;
   if(!W||!W.newWorkers)return `<div class="sec"><div class="card leads">${head}<p class="ai-empty">Данные по воркерам ещё не загружены.</p></div></div>`;
   const nw=W.newWorkers.slice().sort((a,b)=>(b.d2-a.d2)||(b.p97-a.p97));
   const act=nw.filter(x=>x.d2>0),idle=nw.filter(x=>!(x.d2>0));
@@ -692,21 +692,22 @@ function workersBlock(){
   let g;
   if(W.growth&&W.growth.length){const gr=W.growth.slice().sort((a,b)=>(b.dd-a.dd));
     g=`<div class="tw"><table class="mt"><thead><tr><th>#</th><th>Воркер</th><th class="r">Устройств ${esc(W.growthFrom||'01.10')}</th><th class="r">Устройств ${esc(W.at||'')}</th><th class="r">Прирост устройств</th><th class="r">Прирост ≈ TH/s</th><th>Модели сейчас</th></tr></thead><tbody>${gr.map((x,i)=>`<tr><td class="num">${i+1}</td><td><b style="font-weight:600">${esc(x.w)}</b></td><td class="r num">${fmt(x.d0)}</td><td class="r num">${fmt(x.d2)}</td><td class="r num"><b>+${fmt(x.dd)}</b></td><td class="r num">${x.th!=null?'+'+fmt(x.th):'—'}</td><td>${esc(wModels(x.m))}</td></tr>`).join('')}</tbody></table></div>`}
-  else g=`<p class="ai-empty" style="margin:6px 0 0">Прирост за Q4 по воркерам, которые были до 1 октября, появится после загрузки выгрузки на 01.10.2026: в листе «Клиенты» по каждому воркеру есть только 15.12 и 22.12.</p>`;
+  else g=`<p class="ai-empty" style="margin:6px 0 0">Прирост за ${isY?'год по воркерам, которые были до 1 января, появится после загрузки выгрузки на 01.01.2026':'Q4 по воркерам, которые были до 1 октября, появится после загрузки выгрузки на 01.10.2026'}: в листе «Клиенты» по каждому воркеру есть только 15.12 и 22.12.</p>`;
   return `<div class="sec"><div class="card leads">${head}
     <div class="ch-sub">Источник: таблица Mining dashboard, лист «Клиенты», снимок ${esc(W.at||'')}. Устройства — по данным воркера; ≈ TH/s — оценка по средней производительности серии (M3x 81, M5x 175, M6x 281, S19 101, S21 200, T21 190 TH/s), хешрейт BiXBiT — доля dev fee 2,8% (M2x — 2%).</div>
     <div class="legend" style="margin:10px 0 14px">
-      <span>Новых воркеров с 01.10: <b class="num" style="color:var(--text)">${fmt(nw.length)}</b></span>
+      <span>Новых воркеров с ${isY?'01.01':'01.10'}: <b class="num" style="color:var(--text)">${fmt(nw.length)}</b></span>
       <span>Активны на ${esc(W.at||'')}: <b class="num" style="color:var(--text)">${fmt(act.length)}</b></span>
       <span>Устройств у новых: <b class="num" style="color:var(--text)">${fmt(dev)}</b></span>
       <span>≈ хешрейт их устройств: <b class="num" style="color:var(--text)">${fmt(th)} TH/s</b></span>
       <span>≈ хешрейт BiXBiT с них (dev fee): <b class="num" style="color:var(--text)">${fmt(fee)} TH/s</b></span></div>
-    <h4 class="onest" style="font-size:14px;margin:4px 0 6px">Новые воркеры с 1 октября по ${esc(W.at||'')}</h4>
-    <div class="tw"><table class="mt"><thead><tr><th>#</th><th>Воркер</th><th>Появился</th><th class="r">Устройств</th><th class="r">За неделю</th><th>Модели</th><th class="r">TH/s</th><th class="r">Пик устр.</th></tr></thead><tbody>${act.map(trow).join('')}</tbody></table></div>
+    <h4 class="onest" style="font-size:14px;margin:4px 0 6px">Новые воркеры с ${isY?'1 января':'1 октября'} по ${esc(W.at||'')}</h4>
+    <div class="tw"><table class="mt"><thead><tr><th>#</th><th>Воркер</th><th>Появился</th><th class="r">Устройств</th><th class="r">За неделю</th><th>Модели</th><th class="r">TH/s</th><th class="r">Пик устр.</th></tr></thead><tbody>${act.slice(0,25).map(trow).join('')}</tbody></table></div>
+    ${act.length>25?`<details class="tfull" style="margin-top:8px"><summary><span class="more" style="font-size:11px;text-transform:uppercase;text-decoration:underline;cursor:pointer">Остальные активные воркеры (${act.length-25})</span></summary><div class="tw"><table class="mt"><tbody>${act.slice(25).map((x,i)=>trow(x,i+25)).join('')}</tbody></table></div></details>`:''}
     ${idle.length?`<details class="tfull" style="margin-top:8px"><summary><span class="more" style="font-size:11px;text-transform:uppercase;text-decoration:underline;cursor:pointer">Без устройств на ${esc(W.at||'')} (${idle.length})</span></summary><div class="kpi-s" style="margin-top:6px;line-height:1.7">${idle.map(x=>`${esc(x.w)} (с ${esc(x.since)}${x.p97?`, пик ${fmt(x.p97)}`:''})`).join(' · ')}</div></details>`:''}
-    <h4 class="onest" style="font-size:14px;margin:18px 0 6px">Воркеры, которые нарастили устройства и хешрейт за Q4</h4>
+    <h4 class="onest" style="font-size:14px;margin:18px 0 6px">Воркеры, которые нарастили устройства и хешрейт за ${isY?'2026 год':'Q4'}</h4>
     ${g}
-    ${notesHTML('Q4','workers')}
+    ${notesHTML(isY?'Y':'Q4','workers')}
   </div></div>`}
 
 /* ═══════════════ RENDER: COMMON ═══════════════ */
@@ -839,6 +840,7 @@ function renderYear(){
   ];
   let h=`<div class="grid g4">${kpis.map(kpiTile).join('')}</div>`;
   h+=leadsBlock('year');
+  h+=workersBlock('year');
   h+=aiBlock('year');
   /* мини-графики */
   const mk=(title,vals,f,better,note)=>{
