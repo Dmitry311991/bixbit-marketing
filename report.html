@@ -352,6 +352,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .cm-row .hint{flex:1;font-size:12px;color:var(--muted)}
 .cm-me{font-size:12px;color:var(--muted)}.cm-me button{background:none;border:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:12px;padding:0}
 .cm-empty{color:var(--muted);font-size:14px;padding:8px 0}
+#cmBtn .cm-n[hidden]{display:none}
 #cmBtn .cm-n{display:inline-block;min-width:18px;padding:1px 5px;margin-left:6px;border-radius:999px;background:#7b0138;color:#fff;font-size:11px;line-height:16px;text-align:center}
 @media print{.cm-b,#cmPanel,#cmSel,#cmBtn{display:none!important}}
 @media (max-width:480px){#cmPanel{width:100vw}}
@@ -735,35 +736,33 @@ function leadsBlock(mode){
   </div></div>`}
 
 /* ═══════════════ ВОРКЕРЫ (Mining dashboard · Клиенты) ═══════════════ */
-const SERIES_TH={M2x:62,M3x:81.4,M5x:175.2,M6x:280.9,S19:100.9,S21:200,T19:88,T21:190};
-function wTh(m){return Object.entries(m||{}).reduce((a,[k,v])=>a+(SERIES_TH[k]||0)*(+v||0),0)}
-function wFee(m){return Object.entries(m||{}).reduce((a,[k,v])=>a+(SERIES_TH[k]||0)*(+v||0)*(k==='M2x'?0.02:0.028),0)}
-function wModels(m){return Object.entries(m||{}).filter(([,v])=>+v).map(([k,v])=>`${k} ${fmt(+v)}`).join(', ')||'—'}
+/* В листе «Клиенты» все значения — хешрейт воркера в TH/s (на 15.12, 22.12, по сериям моделей, 97-й перцентиль). Числа устройств там нет. */
+function wFee(m){return Object.entries(m||{}).reduce((a,[k,v])=>a+(+v||0)*(k==='M2x'?0.02:0.028),0)}
+function wModels(m){return Object.entries(m||{}).filter(([,v])=>+v).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${fmt(+v)}`).join(', ')||'—'}
 function workersBlock(mode){
   const isY=mode==='year';const W0=WORKERS;const W=isY?(W0&&W0.year?Object.assign({at:W0.at},W0.year):null):W0;
-  const head=`<div class="ch-top"><div class="ch-h" style="flex:1"><h3 class="onest">Воркеры: новые и с приростом${isY?' за 2026 год':''}</h3><span class="tag">· Mining dashboard</span></div></div>`;
+  const head=`<div class="ch-top"><div class="ch-h" style="flex:1"><h3 class="onest">Воркеры: новые и с приростом хешрейта${isY?' за 2026 год':''}</h3><span class="tag">· Mining dashboard</span></div></div>`;
   if(!W||!W.newWorkers)return `<div class="sec"><div class="card leads">${head}<p class="ai-empty">Данные по воркерам ещё не загружены.</p></div></div>`;
   const nw=W.newWorkers.slice().sort((a,b)=>(b.d2-a.d2)||(b.p97-a.p97));
   const act=nw.filter(x=>x.d2>0),idle=nw.filter(x=>!(x.d2>0));
-  const dev=act.reduce((a,x)=>a+x.d2,0),th=act.reduce((a,x)=>a+wTh(x.m),0),fee=act.reduce((a,x)=>a+wFee(x.m),0);
-  const trow=(x,i)=>`<tr><td class="num">${i+1}</td><td><b style="font-weight:600">${esc(x.w)}</b></td><td>${esc(x.since)}</td><td class="r num"><b>${fmt(x.d2)}</b></td><td class="r num">${x.d1!=null?(x.d2-x.d1>0?'+':'')+fmt(x.d2-x.d1):'—'}</td><td>${esc(wModels(x.m))}</td><td class="r num">≈ ${fmt(wTh(x.m))}</td><td class="r num">${fmt(x.p97)}</td></tr>`;
+  const hr=act.reduce((a,x)=>a+x.d2,0),fee=act.reduce((a,x)=>a+wFee(x.m),0);
+  const trow=(x,i)=>`<tr><td class="num">${i+1}</td><td><b style="font-weight:600">${esc(x.w)}</b></td><td>${esc(x.since)}</td><td class="r num"><b>${fmt(x.d2)}</b></td><td class="r num">${x.d1!=null?(x.d2-x.d1>0?'+':'')+fmt(x.d2-x.d1):'—'}</td><td>${esc(wModels(x.m))}</td><td class="r num">≈ ${new Intl.NumberFormat('ru-RU',{maximumFractionDigits:wFee(x.m)<10?1:0}).format(wFee(x.m))}</td><td class="r num">${fmt(x.p97)}</td></tr>`;
   let g;
   if(W.growth&&W.growth.length){const gr=W.growth.slice().sort((a,b)=>(b.dd-a.dd));
-    g=`<div class="tw"><table class="mt"><thead><tr><th>#</th><th>Воркер</th><th class="r">Устройств ${esc(W.growthFrom||'01.10')}</th><th class="r">Устройств ${esc(W.at||'')}</th><th class="r">Прирост устройств</th><th class="r">Прирост ≈ TH/s</th><th>Модели сейчас</th></tr></thead><tbody>${gr.map((x,i)=>`<tr><td class="num">${i+1}</td><td><b style="font-weight:600">${esc(x.w)}</b></td><td class="r num">${fmt(x.d0)}</td><td class="r num">${fmt(x.d2)}</td><td class="r num"><b>+${fmt(x.dd)}</b></td><td class="r num">${x.th!=null?'+'+fmt(x.th):'—'}</td><td>${esc(wModels(x.m))}</td></tr>`).join('')}</tbody></table></div>`}
-  else g=`<p class="ai-empty" style="margin:6px 0 0">Прирост за ${isY?'год по воркерам, которые были до 1 января, появится после загрузки выгрузки на 01.01.2026':'Q4 по воркерам, которые были до 1 октября, появится после загрузки выгрузки на 01.10.2026'}: в листе «Клиенты» по каждому воркеру есть только 15.12 и 22.12.</p>`;
+    g=`<div class="tw"><table class="mt"><thead><tr><th>#</th><th>Воркер</th><th class="r">TH/s ${esc(W.growthFrom||'01.10')}</th><th class="r">TH/s ${esc(W.at||'')}</th><th class="r">Прирост TH/s</th><th>Модели, TH/s по сериям</th></tr></thead><tbody>${gr.map((x,i)=>`<tr><td class="num">${i+1}</td><td><b style="font-weight:600">${esc(x.w)}</b></td><td class="r num">${fmt(x.d0)}</td><td class="r num">${fmt(x.d2)}</td><td class="r num"><b>+${fmt(x.dd)}</b></td><td>${esc(wModels(x.m))}</td></tr>`).join('')}</tbody></table></div>`}
+  else g=`<p class="ai-empty" style="margin:6px 0 0">Прирост хешрейта за ${isY?'год по воркерам, которые были до 1 января, появится после загрузки выгрузки на 01.01.2026':'Q4 по воркерам, которые были до 1 октября, появится после загрузки выгрузки на 01.10.2026'}: в листе «Клиенты» по каждому воркеру есть только 15.12 и 22.12.</p>`;
   return `<div class="sec"><div class="card leads">${head}
-    <div class="ch-sub">Источник: таблица Mining dashboard, лист «Клиенты», снимок ${esc(W.at||'')}. Устройства — по данным воркера; ≈ TH/s — оценка по средней производительности серии (M3x 81, M5x 175, M6x 281, S19 101, S21 200, T21 190 TH/s), хешрейт BiXBiT — доля dev fee 2,8% (M2x — 2%).</div>
+    <div class="ch-sub">Источник: таблица Mining dashboard, лист «Клиенты», снимок ${esc(W.at||'')}. Все значения — хешрейт воркера в TH/s: на 22.12, изменение к 15.12, по сериям моделей и 97-й перцентиль. Количества устройств в таблице нет, по каждой серии указан её хешрейт. Хешрейт BiXBiT — доля dev fee 2,8% (M2x — 2%).</div>
     <div class="legend" style="margin:10px 0 14px">
       <span>Новых воркеров с ${isY?'01.01':'01.10'}: <b class="num" style="color:var(--text)">${fmt(nw.length)}</b></span>
-      <span>Активны на ${esc(W.at||'')}: <b class="num" style="color:var(--text)">${fmt(act.length)}</b></span>
-      <span>Устройств у новых: <b class="num" style="color:var(--text)">${fmt(dev)}</b></span>
-      <span>≈ хешрейт их устройств: <b class="num" style="color:var(--text)">${fmt(th)} TH/s</b></span>
+      <span>С хешрейтом на ${esc(W.at||'')}: <b class="num" style="color:var(--text)">${fmt(act.length)}</b></span>
+      <span>Хешрейт новых воркеров: <b class="num" style="color:var(--text)">${fmt(hr)} TH/s</b></span>
       <span>≈ хешрейт BiXBiT с них (dev fee): <b class="num" style="color:var(--text)">${fmt(fee)} TH/s</b></span></div>
     <h4 class="onest" style="font-size:14px;margin:4px 0 6px">Новые воркеры с ${isY?'1 января':'1 октября'} по ${esc(W.at||'')}</h4>
-    <div class="tw"><table class="mt"><thead><tr><th>#</th><th>Воркер</th><th>Появился</th><th class="r">Устройств</th><th class="r">За неделю</th><th>Модели</th><th class="r">TH/s</th><th class="r">Пик устр.</th></tr></thead><tbody>${act.slice(0,25).map(trow).join('')}</tbody></table></div>
-    ${act.length>25?`<details class="tfull" style="margin-top:8px"><summary><span class="more" style="font-size:11px;text-transform:uppercase;text-decoration:underline;cursor:pointer">Остальные активные воркеры (${act.length-25})</span></summary><div class="tw"><table class="mt"><tbody>${act.slice(25).map((x,i)=>trow(x,i+25)).join('')}</tbody></table></div></details>`:''}
-    ${idle.length?`<details class="tfull" style="margin-top:8px"><summary><span class="more" style="font-size:11px;text-transform:uppercase;text-decoration:underline;cursor:pointer">Без устройств на ${esc(W.at||'')} (${idle.length})</span></summary><div class="kpi-s" style="margin-top:6px;line-height:1.7">${idle.map(x=>`${esc(x.w)} (с ${esc(x.since)}${x.p97?`, пик ${fmt(x.p97)}`:''})`).join(' · ')}</div></details>`:''}
-    <h4 class="onest" style="font-size:14px;margin:18px 0 6px">Воркеры, которые нарастили устройства и хешрейт за ${isY?'2026 год':'Q4'}</h4>
+    <div class="tw"><table class="mt"><thead><tr><th>#</th><th>Воркер</th><th>Появился</th><th class="r">TH/s ${esc(W.at||'')}</th><th class="r">За неделю, TH/s</th><th>Модели, TH/s по сериям</th><th class="r">Dev fee, TH/s</th><th class="r">97-й перц., TH/s</th></tr></thead><tbody>${act.slice(0,25).map(trow).join('')}</tbody></table></div>
+    ${act.length>25?`<details class="tfull" style="margin-top:8px"><summary><span class="more" style="font-size:11px;text-transform:uppercase;text-decoration:underline;cursor:pointer">Остальные воркеры с хешрейтом (${act.length-25})</span></summary><div class="tw"><table class="mt"><tbody>${act.slice(25).map((x,i)=>trow(x,i+25)).join('')}</tbody></table></div></details>`:''}
+    ${idle.length?`<details class="tfull" style="margin-top:8px"><summary><span class="more" style="font-size:11px;text-transform:uppercase;text-decoration:underline;cursor:pointer">Без хешрейта на ${esc(W.at||'')} (${idle.length})</span></summary><div class="kpi-s" style="margin-top:6px;line-height:1.7">${idle.map(x=>`${esc(x.w)} (с ${esc(x.since)}${x.p97?`, 97-й перц. ${fmt(x.p97)} TH/s`:''})`).join(' · ')}</div></details>`:''}
+    <h4 class="onest" style="font-size:14px;margin:18px 0 6px">Воркеры, которые нарастили хешрейт за ${isY?'2026 год':'Q4'}</h4>
     ${g}
     ${notesHTML(isY?'Y':'Q4','workers')}
   </div></div>`}
