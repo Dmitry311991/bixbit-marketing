@@ -723,11 +723,11 @@ document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-tt]');
 /* ═══════════════ LEADS (MQL/SQL · B2C/B2B · Soft/Hard) ═══════════════ */
 const SEGS=[['b2c','soft'],['b2c','hard'],['b2b','soft'],['b2b','hard']];
 const LEAD_PLAN_Q4={mql:{b2c:{v:200,t:'200'},b2b:{v:50,t:'50'},all:{v:250,t:'250'}},sql:{b2c:{v:130,t:'120–140'},b2b:{v:20,t:'10–30'},all:{v:150,t:'150'}}};
-function seg(q,m,a,t){return man(q,`${m}_${a}_${t}`)}
+function seg(q,m,a,t){if(m==='mql')return sumN([man(q,`mql_${a}_${t}`),man(q,`sql_${a}_${t}`)]);return man(q,`${m}_${a}_${t}`)}
 function sumN(arr){const v=arr.filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0):null}
 function audTotal(q,m,a){return sumN([seg(q,m,a,'soft'),seg(q,m,a,'hard')])}
 function typeTotal(q,m,t){return sumN([seg(q,m,'b2c',t),seg(q,m,'b2b',t)])}
-function leadTotal(q,m){const s=sumN(SEGS.map(([a,t])=>seg(q,m,a,t)));return s!=null?s:man(q,m)}
+function leadTotal(q,m){const s=sumN(SEGS.map(([a,t])=>seg(q,m,a,t)));if(s!=null)return s;return m==='mql'?sumN([man(q,'mql'),man(q,'sql')]):man(q,m)}
 function sumQ(fn){return sumN(QS.map(Q=>fn(Q.q)))}
 function leadsBlock(mode){
   const isQ=mode==='q4';const P=isQ?LEAD_PLAN_Q4:null;
@@ -741,10 +741,10 @@ function leadsBlock(mode){
   const ty=m=>({soft:isQ?typeTotal('Q4',m,'soft'):sumQ(q=>typeTotal(q,m,'soft')),hard:isQ?typeTotal('Q4',m,'hard'):sumQ(q=>typeTotal(q,m,'hard'))});
   const ms=ty('mql'),ss=ty('sql');
   let perQ='';
-  if(!isQ)perQ=`<div class="tw" style="margin-top:16px"><table class="qt"><thead><tr><th>Квартал</th><th>MQL B2C</th><th>MQL B2B</th><th>MQL всего</th><th>SQL B2C</th><th>SQL B2B</th><th>SQL всего</th><th>Доля SQL</th></tr></thead><tbody>${QS.map(Q=>{const a=leadTotal(Q.q,'mql'),b=leadTotal(Q.q,'sql');return `<tr><td>${Q.q}</td><td class="num">${fmt(audTotal(Q.q,'mql','b2c'))}</td><td class="num">${fmt(audTotal(Q.q,'mql','b2b'))}</td><td class="num"><b>${fmt(a)}</b></td><td class="num">${fmt(audTotal(Q.q,'sql','b2c'))}</td><td class="num">${fmt(audTotal(Q.q,'sql','b2b'))}</td><td class="num"><b>${fmt(b)}</b></td><td class="num">${a!=null&&b!=null&&(a+b)?NF.format(b/(a+b)*100)+'%':'—'}</td></tr>`}).join('')}</tbody></table></div>`;
+  if(!isQ)perQ=`<div class="tw" style="margin-top:16px"><table class="qt"><thead><tr><th>Квартал</th><th>MQL B2C</th><th>MQL B2B</th><th>MQL всего</th><th>SQL B2C</th><th>SQL B2B</th><th>SQL всего</th><th>Дошли до SQL</th></tr></thead><tbody>${QS.map(Q=>{const a=leadTotal(Q.q,'mql'),b=leadTotal(Q.q,'sql');return `<tr><td>${Q.q}</td><td class="num">${fmt(audTotal(Q.q,'mql','b2c'))}</td><td class="num">${fmt(audTotal(Q.q,'mql','b2b'))}</td><td class="num"><b>${fmt(a)}</b></td><td class="num">${fmt(audTotal(Q.q,'sql','b2c'))}</td><td class="num">${fmt(audTotal(Q.q,'sql','b2b'))}</td><td class="num"><b>${fmt(b)}</b></td><td class="num">${a&&b!=null?NF.format(b/a*100)+'%':'—'}</td></tr>`}).join('')}</tbody></table></div>`;
   return `<div class="sec"><div class="card leads">
     <div class="ch-top"><div class="ch-h" style="flex:1"><h3 class="onest">Лиды: MQL и SQL</h3><span class="tag">· вручную из CRM</span></div><button class="btn btn-pri" data-edit="Q4">Ввести лиды</button></div>
-    <div class="ch-sub">${isQ?'План Q4 из шаблона: MQL 250 (B2C 200, B2B 50), SQL 150 (B2C 120–140, B2B 10–30). Разбивка Soft / Hard — по факту.':(()=>{const qd=QS.filter(Q=>leadTotal(Q.q,'mql')!=null||leadTotal(Q.q,'sql')!=null).map(Q=>Q.q);return qd.length&&qd.length<4?`Данные MQL/SQL есть только за ${qd.length} ${qd.length===1?'квартал':'квартала'}: ${qd.join(' и ')}. `:''})()+'Сумма по кварталам Q1–Q4. В колонках Soft / Hard и B2C / B2B учтены только кварталы, где введена разбивка; «Всего» включает и кварталы без неё.'}</div>
+    <div class="ch-sub">MQL считается накопительно: в него входят и лиды, которые уже перешли в SQL, потому что при переходе в SQL лид не перестаёт быть MQL. ${isQ?'План Q4 из шаблона: MQL 250 (B2C 200, B2B 50), SQL 150 (B2C 120–140, B2B 10–30). Разбивка Soft / Hard — по факту.':(()=>{const qd=QS.filter(Q=>leadTotal(Q.q,'mql')!=null||leadTotal(Q.q,'sql')!=null).map(Q=>Q.q);return qd.length&&qd.length<4?`Данные MQL/SQL есть только за ${qd.length} ${qd.length===1?'квартал':'квартала'}: ${qd.join(' и ')}. `:''})()+'Сумма по кварталам Q1–Q4. В колонках Soft / Hard и B2C / B2B учтены только кварталы, где введена разбивка; «Всего» включает и кварталы без неё.'}</div>
     <div class="tw"><table class="lt"><thead>
       <tr><th></th><th class="grp gs" colspan="3">B2C · частные майнеры</th><th class="grp gs" colspan="3">B2B · компании и фермы</th><th class="grp gs all">Итог</th></tr>
       <tr><th></th><th class="gs">Soft</th><th>Hard</th><th class="tot">Итого B2C</th><th class="gs">Soft</th><th>Hard</th><th class="tot">Итого B2B</th><th class="gs all">Всего</th></tr></thead>
@@ -752,7 +752,7 @@ function leadsBlock(mode){
     <div class="legend" style="margin-top:12px">
       <span>Soft: MQL <b class="num" style="color:var(--text)">${fmt(ms.soft)}</b> · SQL <b class="num" style="color:var(--text)">${fmt(ss.soft)}</b></span>
       <span>Hard: MQL <b class="num" style="color:var(--text)">${fmt(ms.hard)}</b> · SQL <b class="num" style="color:var(--text)">${fmt(ss.hard)}</b></span>
-      <span>MQL + SQL: <b class="num" style="color:var(--text)">${mq!=null||sq!=null?fmt((mq||0)+(sq||0)):'—'}</b>, из них SQL <b class="num" style="color:var(--text)">${mq!=null&&sq!=null&&(mq+sq)?NF.format(sq/(mq+sq)*100)+'%':'—'}</b></span>${isQ&&man('Q4','leads_qual')&&(mq!=null||sq!=null)?`<span>Из заявок в квалификации в MQL/SQL: <b class="num" style="color:var(--text)">${NF1.format(((mq||0)+(sq||0))/man('Q4','leads_qual')*100)}%</b></span>`:''}
+      <span>Из MQL дошли до SQL: <b class="num" style="color:var(--text)">${mq&&sq!=null?fmt(sq)+' из '+fmt(mq)+' ('+NF.format(sq/mq*100)+'%)':'—'}</b></span>${isQ&&man('Q4','leads_qual')&&mq!=null?`<span>Из заявок в квалификации в MQL: <b class="num" style="color:var(--text)">${NF1.format(mq/man('Q4','leads_qual')*100)}%</b></span>`:''}
     </div>${perQ}${isQ?notesHTML('Q4','leads'):notesHTML('Y','leads')}
   </div></div>`}
 
@@ -778,7 +778,6 @@ function hashrateBlock(mode){
   }
   const concl=!isY?`<ul class="hr-c">
       <li>Хешрейт прошивок с сайта вырос на 23% к Q3 (+4 110 TH/s), а весь хешрейт за квартал всего на 2%. Сайт теперь даёт 51% всего хешрейта против 42% в Q3.</li>
-      <li>План Q4 по среднему хешрейту (20 966 TH/s) выполнен: 22 015 TH/s. По приросту +4 110 из плановых +5 330, это 77%.</li>
       <li>Рост дают новые версии прошивки 180: site180en +1 286, site180en0b +714, site180ru +481, site180ru0b +342 TH/s. Версии 160 тоже прибавили: Site160VERAenLUX +520, Site160VERAru +444.</li>
       <li>Antminer вырос почти в 3 раза: с 210 до 599 TH/s, весь рост дал siteANT (+381). Пока это 3% хешрейта с сайта, но канал растёт быстрее всех.</li>
       <li>Просели site170en (−299) и базовый site (−142): пользователи переходят на 180-е версии.</li>
@@ -793,7 +792,7 @@ function hashrateBlock(mode){
     </ul>`;
   return `<div class="sec"><div class="card leads hr-web">
     <div class="ch-top"><div class="ch-h" style="flex:1"><h3 class="onest">Хешрейт прошивок с сайта${isY?' за 2026 год':': Q4'}</h3><span class="tag">· WM + AM</span></div></div>
-    <div class="ch-sub">Источник: ${H.src} и «Сводка». Средний dev fee-хешрейт за квартал, TH/s, по воркерам прошивок, скачанных с сайта (site…, Site160…, site180…, siteANT, Yandex, Google и др.).</div>
+    <div class="ch-sub">Источник: ${H.src} и «Сводка». Это разбивка по Whatsminer и Antminer; в плитке TH/s и на графике по кварталам хешрейт по сайту из дашборда, он считается по-другому, поэтому цифры не совпадают. Средний dev fee-хешрейт за квартал, TH/s, по воркерам прошивок, скачанных с сайта (site…, Site160…, site180…, siteANT, Yandex, Google и др.).</div>
     <div class="tw">${tbl}</div>
     <h4 class="onest" style="font-size:14px;margin:16px 0 6px">Выводы</h4>${concl}
   </div></div>`}
@@ -851,13 +850,13 @@ function kpiTile(o){
 function renderQ4(){
   const D=DATA.dash,Q4=D.Q4,Q3=D.Q3,tasks=DATA.plan.Q4;
   const c=statusCounts(tasks),done=c.done,total=tasks.length;
-  const ths=thsQ('Q4'),thsBase=thsQ('Q3')!=null?thsQ('Q3'):KPI_Q4.ths_base,thsAuto=!!WEB_HR.Q4||hrAvg('Q4')!=null,mql=leadTotal('Q4','mql'),sql=leadTotal('Q4','sql');
+  const ths=thsQ('Q4'),thsBase=thsQ('Q3')!=null?thsQ('Q3'):KPI_Q4.ths_base,thsAuto=hrAvg('Q4')!=null,mql=leadTotal('Q4','mql'),sql=leadTotal('Q4','sql');
   const budPlan=Object.values(BUDGET_Q4).reduce((a,b)=>a+b,0);
   const kpis=[
-    {label:'MQL',src:'ВРУЧНУЮ',value:mql,valueText:fmt(mql),plan:KPI_Q4.mql,planText:fmt(KPI_Q4.mql),pct:pctOfPlan(mql,KPI_Q4.mql),hl:true,sub:mql!=null?NF.format(pctOfPlan(mql,KPI_Q4.mql))+'% плана':'Нет в дашборде — из CRM',edit:'Q4'},
+    {label:'MQL',src:'ВРУЧНУЮ',value:mql,valueText:fmt(mql),plan:KPI_Q4.mql,planText:fmt(KPI_Q4.mql),pct:pctOfPlan(mql,KPI_Q4.mql),hl:true,sub:mql!=null?NF.format(pctOfPlan(mql,KPI_Q4.mql))+'% плана · включая SQL':'Нет в дашборде — из CRM',edit:'Q4'},
     {label:'SQL',src:'ВРУЧНУЮ',value:sql,valueText:fmt(sql),plan:KPI_Q4.sql,planText:fmt(KPI_Q4.sql),pct:pctOfPlan(sql,KPI_Q4.sql),hl:true,sub:sql!=null?NF.format(pctOfPlan(sql,KPI_Q4.sql))+'% плана':'Нет в дашборде — из CRM',edit:'Q4'},
-    {label:'TH/s по сайту',src:WEB_HR.Q4?'ТАБЛИЦА':thsAuto?'ДАШБОРД':'ВРУЧНУЮ',value:ths,valueText:fmt(ths),plan:KPI_Q4.ths,planText:fmt(KPI_Q4.ths),pct:ths!=null?Math.max(0,(ths-thsBase)/KPI_Q4.ths_gain*100):0,hl:true,
-      sub:ths!=null?`Средний за квартал${WEB_HR.Q4?` · WM ${NF.format(WEB_HR.Q4.wm)}, AM ${NF.format(WEB_HR.Q4.am)}`:''}<br>К Q3 ${ths-thsBase>=0?'+':''}${NF.format(ths-thsBase)} (${ths-thsBase>=0?'+':''}${NF.format((ths-thsBase)/thsBase*100)}%) из плановых +${NF.format(KPI_Q4.ths_gain)}${asicQ('Q4')!=null?`<br>ASIC: ${asicQ('Q4')>=0?'+':''}${NF.format(asicQ('Q4'))} за квартал`:''}`:(HR.loading?'Загружаю хешрейт…':(HR.err?esc(HR.err):`Войдите, чтобы подтянуть хешрейт из дашборда`)),
+    {label:'TH/s по сайту',src:thsAuto?'ДАШБОРД':'ВРУЧНУЮ',value:ths,valueText:fmt(ths),plan:KPI_Q4.ths,planText:fmt(KPI_Q4.ths),pct:ths!=null?Math.max(0,(ths-thsBase)/KPI_Q4.ths_gain*100):0,hl:true,
+      sub:ths!=null?`Средний за квартал<br>К Q3 ${ths-thsBase>=0?'+':''}${NF.format(ths-thsBase)} (${ths-thsBase>=0?'+':''}${NF.format((ths-thsBase)/thsBase*100)}%) из плановых +${NF.format(KPI_Q4.ths_gain)}${asicQ('Q4')!=null?`<br>ASIC: ${asicQ('Q4')>=0?'+':''}${NF.format(asicQ('Q4'))} за квартал`:''}`:(HR.loading?'Загружаю хешрейт…':(HR.err?esc(HR.err):`Войдите, чтобы подтянуть хешрейт из дашборда`)),
       edit:thsAuto?null:(planAuth()?'Q4':null),login:!thsAuto&&!dashAuthSync()&&!HR.loading},
     {label:'Лиды всего',src:'PLANFIX',value:man('Q4','leads_total'),valueText:fmt(man('Q4','leads_total')),sub:man('Q4','leads_total')!=null?((man('Q4','leads_hard')!=null?`Soft ${fmt(man('Q4','leads_total')-man('Q4','leads_hard'))} · Hard ${fmt(man('Q4','leads_hard'))}<br>`:'')+(man('Q3','leads_total')!=null?deltaHTML(man('Q4','leads_total'),man('Q3','leads_total'),'up')+` <span class="kpi-s">· Q3: ${fmt(man('Q3','leads_total'))}</span>`:'Все каналы: реклама, SEO, email, мессенджеры')+(man('Q4','leads_qual')!=null?`<br>В квалификации ${fmt(man('Q4','leads_qual'))}${man('Q4','leads_replied')!=null?`, ответили ${fmt(man('Q4','leads_replied'))}`:''}`:'')):'Все каналы — из CRM',edit:'Q4'},
     {label:'Прирост устройств в AMS',src:'ВРУЧНУЮ',value:amsGain('Q4'),valueText:amsGain('Q4')!=null?(amsGain('Q4')>=0?'+':'')+fmt(amsGain('Q4'))+(man('Q3','ams_dev')?` <small>${(amsGain('Q4')>=0?'+':'')+NF.format(amsGain('Q4')/man('Q3','ams_dev')*100)}%</small>`:''):null,sub:man('Q4','ams_dev')!=null?`Онлайн за неделю: ${fmt(man('Q4','ams_dev'))} (Q3: ${fmt(man('Q3','ams_dev'))})`+(man('Q4','ams_old')!=null?`<br>Старый AMS ${fmt(man('Q4','ams_old'))} · новый ${fmt(man('Q4','ams_new'))}. Все устройства на прошивке, хаб в новом AMS пока не поддерживается`:''):(amsGain('Q4')!=null&&amsGain('Q3')!=null?`Q3: ${(amsGain('Q3')>=0?'+':'')+fmt(amsGain('Q3'))}`:'Из AMS — новые устройства за квартал'),edit:'Q4'},
@@ -870,7 +869,6 @@ function renderQ4(){
   h+=`<div class="grid g4">${kpis.map(kpiTile).join('')}</div>`;
   h+=leadsBlock('q4');
   h+=hashrateBlock('q4');
-  h+=workersBlock();
   h+=aiBlock('q4');
   /* каналы */
   h+=`<div class="sec"><div class="sec-h"><h2>Каналы: план и факт Q4</h2><p>План — из «План 2026 · Ожидаемый результат Q4». Сравнение — с Q3 по данным дашборда.</p></div><div class="grid g2 ch-grid">`;
@@ -889,7 +887,7 @@ function channelCard(id){
   const auto=!!D.Q4[id];
   const rows=T.rows.map(r=>{
     let fact,prv=null,isMan=!!r.manual;
-    if(r.manual){fact=man('Q4',r.m);const mm=/^(mql|sql)_(google|yandex|linkedin|aads)$/.exec(r.m);if(fact==null&&mm)fact=campSum(mm[2],mm[1])}
+    if(r.manual){fact=man('Q4',r.m);const mm=/^(mql|sql)_(google|yandex|linkedin|aads)$/.exec(r.m);if(fact==null&&mm)fact=campSum(mm[2],mm[1]);if(/^mql_/.test(r.m)&&fact!=null){const sq=man('Q4',r.m.replace(/^mql_/,'sql_'));if(sq!=null)fact+=sq}}
     else{fact=cur[r.k];prv=prev[r.k];if(fact==null&&r.m){fact=man('Q4',r.m);isMan=true;prv=null}}
     const better=r.better||'up';
     const p=r.plan!=null&&fact!=null?(better==='plan'?fact/r.plan*100:pctOfPlan(fact,r.plan,better)):null;
@@ -957,7 +955,7 @@ function renderYear(){
     {label:'Рекламный бюджет',src:'ДАШБОРД',value:spend,valueText:fmt(spend,'usd'),plan:77000,planText:'$77–143,5 тыс.',pct:spend/77000*100,sub:'Годовой план контекст + LinkedIn: $77 000–143 500'},
     {label:'Лиды Planfix · реклама',src:'ДАШБОРД',value:pf,valueText:fmt(pf),sub:`Средняя цена лида ${fmt(pf?spend/pf:null,'usd')}`},
     {label:'Лиды из органики Google',src:D.Q4.seo.gconv_src==='metrika'?'МЕТРИКА':'ДАШБОРД',value:gconv,valueText:fmt(gconv),plan:1800,planText:fmt(1800),pct:gconv/1800*100,sub:D.Q4.seo.gconv_src==='metrika'?'Формы + мессенджеры из поиска Google (Метрика). Цель выполнена при падении визитов из Google с 8 827 до 2 449 за квартал: доля визитов с заявкой выросла с 4% в Q1 до 16% в Q4, из поиска остаётся более целевой трафик':'Цель SEO на 2026: 1 800 лидов Google',warn:D.Q4.seo.gconv_src!=='metrika'},
-    WEB_HR.Q4?{label:'Хешрейт с сайта за год',src:'ТАБЛИЦА',value:WEB_HR.Q4.all-WEB_HR.base.all,valueText:(WEB_HR.Q4.all-WEB_HR.base.all>=0?'+':'')+fmt(WEB_HR.Q4.all-WEB_HR.base.all)+` <small>${NF1.format((WEB_HR.Q4.all-WEB_HR.base.all)/WEB_HR.base.all*100)}%</small>`,sub:`Q4 ${fmt(WEB_HR.Q4.all)} TH/s против ${fmt(WEB_HR.base.all)} на начало года<br>Среднее за год ${fmt(Math.round(QS.reduce((a,Q)=>a+WEB_HR[Q.q].all,0)/4))} TH/s · в Q4 +${NF.format((WEB_HR.Q4.all-WEB_HR.Q3.all)/WEB_HR.Q3.all*100)}% к Q3`}:{label:'Прирост TH/s за год',src:hrAvg('Q4')!=null?'ДАШБОРД':'ВРУЧНУЮ',value:thsGain,valueText:(thsGain>=0?'+':'')+fmt(thsGain),sub:ths!=null?`На конец Q4: ${fmt(ths)} TH/s`:'Сумма приростов по кварталам',edit:'Q4'},
+    {label:'Прирост TH/s за год',src:hrAvg('Q4')!=null?'ДАШБОРД':'ВРУЧНУЮ',value:thsGain,valueText:(thsGain>=0?'+':'')+fmt(thsGain),sub:ths!=null?`На конец Q4: ${fmt(ths)} TH/s`:'Сумма приростов по кварталам',edit:'Q4'},
     {label:'Лиды всего за год',src:'PLANFIX',value:sumMan('leads_total'),valueText:fmt(sumMan('leads_total')),sub:sumMan('leads_total')!=null?(sumMan('leads_hard')!=null?`Soft ${fmt(sumMan('leads_total')-sumMan('leads_hard'))} · Hard ${fmt(sumMan('leads_hard'))}<br>`:'')+'По кварталам: '+QS.map(Q=>Q.q+' '+fmt(man(Q.q,'leads_total'))).join(' · '):'Все каналы — из CRM по кварталам',edit:'Q4'},
     {label:'Устройства в AMS за год',src:'ВРУЧНУЮ',value:(()=>{const a=man('Q4','ams_dev'),b=man('Q1','ams_dev');return a!=null&&b!=null?a-b:sumMan('ams_dev_gain')})(),valueText:(()=>{const a=man('Q4','ams_dev'),b=man('Q1','ams_dev');const v=a!=null&&b!=null?a-b:sumMan('ams_dev_gain');return v!=null?(v>=0?'+':'')+fmt(v):null})(),sub:man('Q4','ams_dev')!=null&&man('Q1','ams_dev')!=null?'Изменение с конца Q1. По кварталам: '+QS.map(Q=>Q.q+' '+fmt(man(Q.q,'ams_dev'))).join(' · '):'Сумма приростов по кварталам',edit:'Q4'},
     {label:'MQL / SQL за год',src:'ВРУЧНУЮ',value:mql,valueText:mql!=null?fmt(mql)+' / '+fmt(sql):null,sub:asic!=null?`ASIC в AMS: ${asic>=0?'+':''}${fmt(asic)}`:'Сумма по кварталам из CRM',edit:'Q4'}
@@ -965,7 +963,6 @@ function renderYear(){
   let h=`<div class="grid g4">${kpis.map(kpiTile).join('')}</div>`;
   h+=leadsBlock('year');
   h+=hashrateBlock('year');
-  h+=workersBlock('year');
   h+=aiBlock('year');
   /* мини-графики */
   const mk=(title,vals,f,better,note,sum)=>{
@@ -977,7 +974,7 @@ function renderYear(){
   h+=`<div class="sec"><div class="sec-h"><h2>Динамика по кварталам</h2><p>Крупная цифра — значение Q4, столбики — по кварталам, для суммируемых показателей ниже итог за год. Q4 — данные по ${ruDate(D._at).slice(0,10)}.</p></div><div class="grid g3">
     ${mk('Задачи выполнено, %',doneRate,'pct0','up')}
     ${mk('Рекламный бюджет',QS.map(Q=>D[Q.q].ads.budget),'usd','plan','Q1: только тестовые запуски на $1 453 (Google $953, A-ADS $365, Яндекс $112, LinkedIn $23), 8 лидов Planfix. Полноценная реклама не шла из-за блокировок',1)}
-    ${mk('Хешрейт по сайту, ср. TH/s',QS.map(Q=>thsQ(Q.q)),null,'up',WEB_HR.Q4?`Прошивки с сайта, WM + AM, средний dev fee-хешрейт за квартал. На начало года ${fmt(WEB_HR.base.all)}.`:HR.byQ?'Источник Site из таблицы Mining dashboard':'Войдите, чтобы подтянуть хешрейт')}
+    ${mk('Хешрейт по сайту, ср. TH/s',QS.map(Q=>thsQ(Q.q)),null,'up',HR.byQ?'Источник Site из таблицы Mining dashboard':'Войдите, чтобы подтянуть хешрейт')}
     ${mk('Лиды Planfix · реклама',QS.map(Q=>D[Q.q].ads.planfix_leads),null,'up',null,1)}
     ${mk('Цена лида Planfix',QS.map(Q=>D[Q.q].ads.cpl_pf||null),'usd','down')}
     ${mk('Визиты сайта (GA4)',QS.map(Q=>D[Q.q].site.visits),null,'up',null,1)}
@@ -1217,7 +1214,7 @@ function updateUser(){const b=document.getElementById('userBtn');if(!b)return;co
 
 /* ═══════════════ HASHRATE (таблица Mining dashboard через дашборд) ═══════════════ */
 function hrAvg(q){return HR.byQ&&HR.byQ[q]?HR.byQ[q].avg:null}
-function thsQ(q){if(WEB_HR[q])return WEB_HR[q].all;const a=hrAvg(q);return a!=null?a:man(q,'ths')}
+function thsQ(q){const a=hrAvg(q);return a!=null?a:man(q,'ths')}
 function asicQ(q){const h=HR.byQ&&HR.byQ[q];return h&&h.devEnd!=null?h.devEnd-h.devStart:man(q,'asic_gain')}
 function hrQuarters(daily){if(!daily||!daily.rows||!daily.models)return null;const n=daily.models.length;const out={};
   const rng={Q1:['2026-01-01','2026-03-31'],Q2:['2026-04-01','2026-06-30'],Q3:['2026-07-01','2026-09-30'],Q4:['2026-10-01','2026-12-31']};
