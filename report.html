@@ -1486,7 +1486,7 @@ function renderCamp(){
     o.pf=c.planfix_leads!=null?c.planfix_leads:null;o.cpf=o.pf?c.budget/o.pf:null;o.mql=campVal(id,c.name,'mql');o.sql=campVal(id,c.name,'sql');o.cmql=o.mql?c.budget/o.mql:null;o.prev=pmap[c.name]||null;return o});
   const k=CAMP_SORT.k,dir=CAMP_SORT.dir;
   rows.sort((a,b)=>k==='name'?dir*String(a.name).localeCompare(String(b.name)):dir*((a[k]==null?-Infinity:a[k])-(b[k]==null?-Infinity:b[k])));
-  const cols=[['name','Кампания'],['budget','Бюджет'],['impressions','Показы'],['clicks','Клики'],['ctr','CTR'],['cpc','CPC'],['conversions','Конверсии'],['cpl','CPL'],['dyn','Конв. к Q3'],['pf','Planfix'],['cpf','$ / Planfix'],['mql','MQL'],['sql','SQL'],['cmql','$ / MQL']];
+  const cols=[['name','Кампания'],['budget','Бюджет'],['impressions','Показы'],['clicks','Клики'],['ctr','CTR'],['cpc','CPC'],['conversions','Конверсии'],['cpl','CPL'],['dyn','Конв. к Q3'],['pf','Planfix'],['cpf','$ / Planfix'],['sql','SQL']];
   const tot=rows.reduce((a,c)=>{['budget','impressions','clicks','conversions'].forEach(x=>a[x]+=c[x]||0);return a},{budget:0,impressions:0,clicks:0,conversions:0});
   const tm=sumN(rows.map(r=>r.mql)),tsq=sumN(rows.map(r=>r.sql)),tpf=sumN(rows.map(r=>r.pf));
   const stc=s=>/enabled|active|включ|работ/i.test(s||'')?'var(--ok)':/paused|stop|пауз|останов/i.test(s||'')?'var(--neu)':'var(--warn)';
@@ -1496,12 +1496,12 @@ function renderCamp(){
     <td class="num">${suspicious('conversions',c.conversions,c)?`<span class="warnflag" data-tt="${esc(suspicious('conversions',c.conversions,c))}">${fmt(c.conversions)}</span>`:fmt(c.conversions)}</td><td class="num">${fmt(c.cpl,'usd')}</td>
     <td>${c.prev?(suspicious('conversions',c.prev.conversions,c.prev)?'<span class="delta d-flat">база неточна</span>':deltaHTML(c.conversions,c.prev.conversions,'up',' ')):'<span class="delta d-flat">новая</span>'}</td>
     <td class="num">${c.pf?fmt(c.pf):'—'}</td><td class="num">${fmt(c.cpf,'usd')}</td>
-    <td>${inp(c,'mql')}</td><td>${inp(c,'sql')}</td><td class="num">${fmt(c.cmql,'usd')}</td></tr>`).join('');
+    <td>${inp(c,'sql')}</td></tr>`).join('');
   document.getElementById('campBody').innerHTML=`<div class="tw"><table class="cmp-t"><thead><tr>${cols.map(([kk,l])=>`<th data-sort="${kk==='dyn'?'conversions':kk}" class="${CAMP_SORT.k===kk?'sorted':''}">${l}${CAMP_SORT.k===kk?(dir<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${body}
     <tr class="tot"><td>Итого · ${rows.length} кампаний</td><td class="num">${fmt(tot.budget,'usd')}</td><td class="num">${fmt(tot.impressions)}</td><td class="num">${fmt(tot.clicks)}</td><td class="num">${fmt(tot.impressions?tot.clicks/tot.impressions*100:null,'pct')}</td><td class="num">${fmt(tot.clicks?tot.budget/tot.clicks:null,'usd')}</td><td class="num">${fmt(tot.conversions)}</td><td class="num">${fmt(tot.conversions?tot.budget/tot.conversions:null,'usd')}</td><td></td>
-    <td class="num">${fmt(tpf)}</td><td class="num">${fmt(tpf?tot.budget/tpf:null,'usd')}</td><td class="num">${fmt(tm)}</td><td class="num">${fmt(tsq)}</td><td class="num">${fmt(tm?tot.budget/tm:null,'usd')}</td></tr></tbody></table></div>`;
+    <td class="num">${fmt(tpf)}</td><td class="num">${fmt(tpf?tot.budget/tpf:null,'usd')}</td><td class="num">${fmt(tsq)}</td></tr></tbody></table></div>`;
   document.getElementById('campTitle').textContent=TARGETS_Q4[id].title+' · кампании Q4';
-  document.getElementById('campSub').textContent='Данные дашборда · обновлено '+(cur.updated?ruDate(cur.updated):'—')+'. Planfix: лиды в CRM с меткой кампании (из дашборда). MQL и SQL по кампаниям вводятся вручную из CRM прямо в таблице; их сумма попадает в карточку канала. Нажмите на заголовок столбца, чтобы отсортировать.'}
+  document.getElementById('campSub').textContent='Данные дашборда · обновлено '+(cur.updated?ruDate(cur.updated):'—')+'. Planfix: лиды в CRM с меткой кампании (из дашборда). SQL по кампаниям вводится вручную из CRM прямо в таблице. Нажмите на заголовок столбца, чтобы отсортировать.'}
 document.addEventListener('change',e=>{const el=e.target.closest('[data-cin]');if(!el)return;const [id,name,f]=el.dataset.cin.split('|');
   const v=el.value.replace(/\s/g,'').replace(',','.');CAMP_MAN.Q4=CAMP_MAN.Q4||{};CAMP_MAN.Q4[id]=CAMP_MAN.Q4[id]||{};CAMP_MAN.Q4[id][name]=CAMP_MAN.Q4[id][name]||{};
   const val=v!==''&&isFinite(+v)?+v:null;CAMP_MAN.Q4[id][name][f]=val;LS.set('bx_report_camp_v1',CAMP_MAN);renderCamp();render();
