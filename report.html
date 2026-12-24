@@ -866,7 +866,8 @@ function renderQ4(){
       sub:`Цена лида Planfix: ${fmt(Q4.ads.cpl_pf,'usd')} ${deltaHTML(Q4.ads.cpl_pf,Q3.ads.cpl_pf,'down')}`},
     {label:'Задачи выполнены',src:'ПЛАН',value:done,valueText:fmt(done),plan:total,planText:fmt(total),pct:total?done/total*100:0,sub:`${total?NF.format(done/total*100):0}% · в работе ${c.prog} · перенесено ${c.moved}`}
   ];
-  let h=`<div class="grid g4">${kpis.map(kpiTile).join('')}</div>`;
+  let h=`<div class="sec" style="margin-top:0"><div class="card leads sum-card"><div class="ch-top"><div class="ch-h" style="flex:1"><h3 class="onest">Итог квартала</h3><span class="tag">· главное за Q4 и решения на Q1 2027</span></div></div>${notesHTML('Q4','summary','Итог квартала')}</div></div>`;
+  h+=`<div class="grid g4">${kpis.map(kpiTile).join('')}</div>`;
   h+=leadsBlock('q4');
   h+=hashrateBlock('q4');
   h+=workersBlock();
@@ -902,7 +903,7 @@ function channelCard(id){
     let dyn;
     if(isMan)dyn='<span class="src">вручную</span>';
     else if(susp||suspP)dyn=`<span class="delta d-flat warnflag" data-tt="${esc((susp?'Q4: '+susp:'Q3: '+suspP))}">${susp?'данные неточны':'база Q3 неточна'}</span>`;
-    else if(id==='seo'&&/^g(clicks|impr|ctr|conv)$|^yclicks$/.test(r.k)){const d=deltaPct(fact,prv);dyn=d==null?'<span class="delta d-flat">нет базы</span>':`<span class="delta d-flat warnflag" data-tt="Источник данных органики в дашборде менялся между кварталами — сравнение ориентировочное">${d>0?'▲ +':'▼ '}${NF.format(d)}% к Q3</span>`}
+    else if(id==='seo'&&(/^g(clicks|impr|ctr)$|^yclicks$/.test(r.k)||(r.k==='gconv'&&cur.gconv_src!=='metrika'))){const d=deltaPct(fact,prv);dyn=d==null?'<span class="delta d-flat">нет базы</span>':`<span class="delta d-flat">${d>0?'▲ +':'▼ '}${NF.format(d)}% к Q3*</span>`}
     else dyn=deltaHTML(fact,prv,better);
     return `<tr>
       <td>${r.l}</td>
@@ -915,13 +916,13 @@ function channelCard(id){
   const camp=cur.campaigns&&cur.campaigns.length?`<button class="btn btn-pri" data-camp="${id}">Кампании (${cur.campaigns.length})</button>`:(id==='seo'?`<button class="btn btn-pri" data-top="ru">Топ страниц</button>`:(id==='email'&&cur.count?`<button class="btn btn-pri" data-mail="Q4">Рассылки (${cur.count})</button>`:''));
   return `<div class="card ch">
     <div class="ch-top"><div class="ch-h" style="flex:1"><h3>${T.title}</h3>${id==='email'&&cur.count?'<span class="tag">· Mailchimp / Apollo</span>':(auto&&(cur.active!==undefined||id==='seo')&&Object.keys(cur).length?'<span class="tag">· дашборд</span>':'<span class="tag">· вручную</span>')}</div>${camp}</div>
-    <div class="ch-sub">${T.note}${id==='site'&&cur.conv_clean?`<br>Ключевые события без мусорного трафика Performance Max из Кении, Эфиопии и Венесуэлы (16.09–10.10): в GA4 их ${NF.format(cur.conv_raw)}, из них ${NF.format(SITE_KE.Q4.junk)} мусорные. Наведите на цифру, чтобы увидеть подробности.`:''}</div>${bud}
+    <div class="ch-sub">${T.note}${id==='seo'?`<br>* Клики, показы и CTR: Google Search Console${cur.synced?', данные по '+ruDate(cur.synced).slice(0,10):''}. Способ сбора органики в дашборде менялся между кварталами, поэтому динамика к Q3 по ним ориентировочная.${cur.gconv_src==='metrika'?' Лиды из органики: Яндекс Метрика (формы + мессенджеры), одна методика для всех кварталов, сравнение корректное.':''}`:''}${id==='site'&&cur.conv_clean?`<br>Ключевые события без мусорного трафика Performance Max из Кении, Эфиопии и Венесуэлы (16.09–10.10): в GA4 их ${NF.format(cur.conv_raw)}, из них ${NF.format(SITE_KE.Q4.junk)} мусорные. Наведите на цифру, чтобы увидеть подробности.`:''}</div>${bud}
     <div class="tw"><table class="mt"><thead><tr><th>Метрика</th><th class="r">План Q4</th><th class="r">Факт</th><th>% плана</th><th class="r">Динамика</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${hasManual?`<button class="edit-link" data-edit="Q4" style="margin-top:10px">Ввести ручные показатели</button>`:''}
     ${notesHTML('Q4',id)}
   </div>`}
-function notesHTML(q,id){const v=((NOTES[q]||{})[id])||'';
-  return `<div class="notes"><label for="n_${q}_${id}">Комментарий и результаты<span class="saved" id="ns_${q}_${id}">сохранено</span></label><textarea id="n_${q}_${id}" data-note="${q}|${id}" placeholder="Свободный текст: что сделано, выводы, договорённости…">${esc(v)}</textarea></div>`}
+function notesHTML(q,id,label){const v=((NOTES[q]||{})[id])||'';
+  return `<div class="notes"><label for="n_${q}_${id}">${label||'Комментарий и результаты'}<span class="saved" id="ns_${q}_${id}">сохранено</span></label><textarea id="n_${q}_${id}" data-note="${q}|${id}" placeholder="Свободный текст: что сделано, выводы, договорённости…">${esc(v)}</textarea></div>`}
 
 function dirCard(d,list,mode){
   const c=statusCounts(list),pct=list.length?c.done/list.length*100:0;
@@ -936,6 +937,7 @@ function dirCard(d,list,mode){
     ${aiv?`<div class="ai-v"><b>${aiv.trend==='progress'?'Прогресс':aiv.trend==='regress'?'Регресс':'Без изменений'}.</b> ${esc(aiv.text)}</div>`:''}
     ${d[mode==='q4'?'q4':'year']?`<div><div class="tag" style="margin-bottom:4px">${mode==='q4'?'План Q4':'Цель на год'}</div><div class="dir-plan">${esc(d[mode==='q4'?'q4':'year'])}</div></div>`:''}
     <button class="toggle" data-toggle="${lid}">${OPEN[lid]?'Скрыть':'Показать'} задачи (${shown.length}${FILTERS[lid]?' из '+list.length:''})</button>
+    ${mode==='q4'?notesHTML('Q4','dir_'+d.id,'Итог направления'):''}
     <ul class="tl${OPEN[lid]?'':' hide'}" id="${lid}">${shown.map(t=>{const g=stGroup(t.st);const sub=t.fact||t.comments;
       const opts=ST_LIST.concat(ST_LIST.includes(t.st)?[]:[t.st||'']).map(o=>`<option${o===t.st?' selected':''} value="${esc(o)}">${esc(o||'Без статуса')}</option>`).join('');
       const pg=(d.id==='site'&&/серверн/i.test(t.name)&&/страниц/i.test(t.name))?`<div class="pg-list">${SERVER_PAGE_LIST.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`:'';
@@ -954,7 +956,7 @@ function renderYear(){
     {label:'Задачи за год',src:'ПЛАН',value:c.done,valueText:fmt(c.done),plan:all.length,planText:fmt(all.length),pct:all.length?c.done/all.length*100:0,sub:`${NF.format(all.length?c.done/all.length*100:0)}% выполнено · перенесено ${c.moved}`},
     {label:'Рекламный бюджет',src:'ДАШБОРД',value:spend,valueText:fmt(spend,'usd'),plan:77000,planText:'$77–143,5 тыс.',pct:spend/77000*100,sub:'Годовой план контекст + LinkedIn: $77 000–143 500'},
     {label:'Лиды Planfix · реклама',src:'ДАШБОРД',value:pf,valueText:fmt(pf),sub:`Средняя цена лида ${fmt(pf?spend/pf:null,'usd')}`},
-    {label:'Лиды из органики Google',src:D.Q4.seo.gconv_src==='metrika'?'МЕТРИКА':'ДАШБОРД',value:gconv,valueText:fmt(gconv),plan:1800,planText:fmt(1800),pct:gconv/1800*100,sub:D.Q4.seo.gconv_src==='metrika'?'Заявки с форм и переходы в мессенджеры из поиска Google. Цель SEO на 2026: 1 800':'Цель SEO на 2026: 1 800 лидов Google',warn:D.Q4.seo.gconv_src!=='metrika'},
+    {label:'Лиды из органики Google',src:D.Q4.seo.gconv_src==='metrika'?'МЕТРИКА':'ДАШБОРД',value:gconv,valueText:fmt(gconv),plan:1800,planText:fmt(1800),pct:gconv/1800*100,sub:D.Q4.seo.gconv_src==='metrika'?'Формы + мессенджеры из поиска Google (Метрика). Цель выполнена при падении визитов из Google с 8 827 до 2 449 за квартал: доля визитов с заявкой выросла с 4% в Q1 до 16% в Q4, из поиска остаётся более целевой трафик':'Цель SEO на 2026: 1 800 лидов Google',warn:D.Q4.seo.gconv_src!=='metrika'},
     WEB_HR.Q4?{label:'Хешрейт с сайта за год',src:'ТАБЛИЦА',value:WEB_HR.Q4.all-WEB_HR.base.all,valueText:(WEB_HR.Q4.all-WEB_HR.base.all>=0?'+':'')+fmt(WEB_HR.Q4.all-WEB_HR.base.all)+` <small>${NF1.format((WEB_HR.Q4.all-WEB_HR.base.all)/WEB_HR.base.all*100)}%</small>`,sub:`Q4 ${fmt(WEB_HR.Q4.all)} TH/s против ${fmt(WEB_HR.base.all)} на начало года<br>Среднее за год ${fmt(Math.round(QS.reduce((a,Q)=>a+WEB_HR[Q.q].all,0)/4))} TH/s · в Q4 +${NF.format((WEB_HR.Q4.all-WEB_HR.Q3.all)/WEB_HR.Q3.all*100)}% к Q3`}:{label:'Прирост TH/s за год',src:hrAvg('Q4')!=null?'ДАШБОРД':'ВРУЧНУЮ',value:thsGain,valueText:(thsGain>=0?'+':'')+fmt(thsGain),sub:ths!=null?`На конец Q4: ${fmt(ths)} TH/s`:'Сумма приростов по кварталам',edit:'Q4'},
     {label:'Лиды всего за год',src:'PLANFIX',value:sumMan('leads_total'),valueText:fmt(sumMan('leads_total')),sub:sumMan('leads_total')!=null?(sumMan('leads_hard')!=null?`Soft ${fmt(sumMan('leads_total')-sumMan('leads_hard'))} · Hard ${fmt(sumMan('leads_hard'))}<br>`:'')+'По кварталам: '+QS.map(Q=>Q.q+' '+fmt(man(Q.q,'leads_total'))).join(' · '):'Все каналы — из CRM по кварталам',edit:'Q4'},
     {label:'Устройства в AMS за год',src:'ВРУЧНУЮ',value:(()=>{const a=man('Q4','ams_dev'),b=man('Q1','ams_dev');return a!=null&&b!=null?a-b:sumMan('ams_dev_gain')})(),valueText:(()=>{const a=man('Q4','ams_dev'),b=man('Q1','ams_dev');const v=a!=null&&b!=null?a-b:sumMan('ams_dev_gain');return v!=null?(v>=0?'+':'')+fmt(v):null})(),sub:man('Q4','ams_dev')!=null&&man('Q1','ams_dev')!=null?'Изменение с конца Q1. По кварталам: '+QS.map(Q=>Q.q+' '+fmt(man(Q.q,'ams_dev'))).join(' · '):'Сумма приростов по кварталам',edit:'Q4'},
@@ -974,7 +976,7 @@ function renderYear(){
   const doneRate=QS.map(Q=>{const l=P[Q.q];return l.length?statusCounts(l).done/l.length*100:0});
   h+=`<div class="sec"><div class="sec-h"><h2>Динамика по кварталам</h2><p>Крупная цифра — значение Q4, столбики — по кварталам, для суммируемых показателей ниже итог за год. Q4 — данные по ${ruDate(D._at).slice(0,10)}.</p></div><div class="grid g3">
     ${mk('Задачи выполнено, %',doneRate,'pct0','up')}
-    ${mk('Рекламный бюджет',QS.map(Q=>D[Q.q].ads.budget),'usd','plan','Q1: реклама не запускалась (блокировки)',1)}
+    ${mk('Рекламный бюджет',QS.map(Q=>D[Q.q].ads.budget),'usd','plan','Q1: только тестовые запуски на $1 453 (Google $953, A-ADS $365, Яндекс $112, LinkedIn $23), 8 лидов Planfix. Полноценная реклама не шла из-за блокировок',1)}
     ${mk('Хешрейт по сайту, ср. TH/s',QS.map(Q=>thsQ(Q.q)),null,'up',WEB_HR.Q4?`Прошивки с сайта, WM + AM, средний dev fee-хешрейт за квартал. На начало года ${fmt(WEB_HR.base.all)}.`:HR.byQ?'Источник Site из таблицы Mining dashboard':'Войдите, чтобы подтянуть хешрейт')}
     ${mk('Лиды Planfix · реклама',QS.map(Q=>D[Q.q].ads.planfix_leads),null,'up',null,1)}
     ${mk('Цена лида Planfix',QS.map(Q=>D[Q.q].ads.cpl_pf||null),'usd','down')}
@@ -983,6 +985,8 @@ function renderYear(){
     ${mk('Клики из Google (органика)',QS.map(Q=>D[Q.q].seo.gclicks),null,'up','Методика сбора в дашборде менялась между кварталами',1)}
     ${mk('Лиды из органики Google',QS.map(Q=>D[Q.q].seo.gconv),null,'up',D.Q4.seo.gconv_src==='metrika'?'Яндекс Метрика, переходы из поиска Google: отправка форм + переходы в мессенджеры. Одна методика за все кварталы.':'Q1–Q3 в дашборде, вероятно, учитывали микроцели GA4 — сравнение ориентировочное',1)}
   </div></div>`;
+  h+=yoyBlock();
+  h+=`<div class="sec"><div class="card leads"><div class="ch-top"><div class="ch-h" style="flex:1"><h3 class="onest">Что переносим в 2027</h3><span class="tag">· связка с планом 2027</span></div></div><div class="ch-sub">План 2027 в план-отчёте, периоды Q1–Q4 2027.</div>${notesHTML('Y','carry2027','Выводы 2026, которые легли в план 2027')}</div></div>`;
   /* каналы по кварталам */
   const chRows=[['google','Google Ads'],['yandex','Яндекс Директ'],['linkedin','LinkedIn Ads'],['aads','A-ADS']];
   const mets=[['budget','Бюджет','usd','plan'],['clicks','Клики',null,'up'],['conversions','Конверсии',null,'up'],['planfix_leads','Лиды Planfix',null,'up'],['cpl','CPL','usd','down']];
@@ -1011,6 +1015,27 @@ function renderYear(){
   DIRS.forEach(d=>{if(groups[d.id])h+=yearDirCard(d,groups[d.id],P)});
   h+=`</div></div>`;
   return h}
+
+/* ═══════════════ ГОД: СРАВНЕНИЕ С 2025 (GA4) ═══════════════ */
+const YOY={src:'GA4 API, 24.12.2026; Q4 по 22.12 в обоих годах',
+  rows:[['Визиты без платного трафика',[259271,92935,54930,40336],[83306,26600,38933,25283]],
+        ['Визиты из органики Google',[48706,34825,22587,16966],[12559,9667,7769,3641]],
+        ['Ключевые события без мусора PMax',[12236,11342,9438,22542],[9646,8622,10550,2248]],
+        ['Заявки и контакты (формы, мессенджеры, AMS)',[508,160,194,374],[330,568,842,462]],
+        ['Визиты всего, включая платный трафик',[263834,94468,141151,833795],[163497,74359,253161,134396]]]};
+function yoyBlock(){
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  const tr=([n,a,b],i)=>{const A=sum(a),B=sum(b),d=(B-A)/A*100;return `<tr${i===4?' style="color:var(--muted)"':''}><td>${n}</td><td class="num">${fmt(A)}</td><td class="num">${fmt(B)}</td><td class="num"><span class="delta ${d>=0?'d-ok':'d-bad'}">${d>=0?'▲ +':'▼ '}${NF.format(d)}%</span></td><td class="num">${QS.map((Q,j)=>Q.q+' '+(b[j]-a[j]>=0?'+':'')+NF.format((b[j]-a[j])/a[j]*100)+'%').join(' · ')}</td></tr>`};
+  return `<div class="sec"><div class="card leads"><div class="ch-top"><div class="ch-h" style="flex:1"><h3 class="onest">2026 против 2025: сайт</h3><span class="tag">· GA4</span></div></div>
+    <div class="ch-sub">Источник: ${YOY.src}. Платный трафик исключён: в 2025 и 2026 он состоит в основном из мусорного Performance Max (Cross-network). Бюджета, лидов Planfix и MQL/SQL за 2025 в источниках отчёта нет.</div>
+    <div class="tw"><table class="qt"><thead><tr><th>Показатель</th><th>2025</th><th>2026</th><th>Год к году</th><th>По кварталам</th></tr></thead><tbody>${YOY.rows.map(tr).join('')}</tbody></table></div>
+    <ul class="hr-c" style="margin-top:12px">
+      <li>Сайт за год потерял 61% визитов без платного трафика, органика Google упала на 73%. Падение шло весь год: Россия заблокирована, затем обновления алгоритмов Google и переезд на CMS.</li>
+      <li>При этом заявок и контактов с сайта стало на 78% больше: 2 202 против 1 236. Трафика меньше, но он лучше конвертируется. Часть событий заявок появилась только в 2026, поэтому рост частично связан с полнотой разметки.</li>
+      <li>Ключевые события упали на 44%: в Q4 2026 после переезда на CMS часть событий перестала записываться.</li>
+      <li>Визиты всего в 2025 завышены Q4 2025 (834 тыс.), это мусорный трафик PMax. Для сравнения их не берём.</li>
+    </ul>
+  </div></div>`}
 /* ═══════════════ ГОД: ЗАДАЧИ И ФАКТ ЗА ГОД ═══════════════ */
 const normName=s=>(s||'').toLowerCase().replace(/https?:\/\/\S+/g,'').replace(/[^a-zа-яё0-9]+/gi,' ').trim();
 function uniqTasks(list){const m=new Map();list.forEach(t=>{const q=QS.find(Q=>(DATA.plan[Q.q]||[]).includes(t));const k=normName(t.name)||('id'+t.id);
@@ -1093,6 +1118,7 @@ function yearDirCard(d,list,P){
     ${stackHTML(list)}
     <div class="qrow">${QS.map((Q,i)=>`<div>${Q.q}<b class="num">${q[i]}</b></div>`).join('')}</div>
     <p><span class="tag">Цель на год</span><br>${esc(d.year)}</p>
+    ${notesHTML('Y','goal_'+d.id,'Итог по цели')}
     ${yearTaskList(d,list)}
     ${aiv?`<div class="ai-v"><b>${aiv.trend==='progress'?'Прогресс':aiv.trend==='regress'?'Регресс':'Без изменений'}.</b> ${esc(aiv.text)}</div>`:''}
   </div>`}
@@ -1457,24 +1483,25 @@ function renderCamp(){
   const id=CAMP_ID;const cur=DATA.dash.Q4[id],prev=DATA.dash.Q3[id];
   const pmap={};(prev.campaigns||[]).forEach(c=>pmap[c.name]=c);
   const rows=(cur.campaigns||[]).map(c=>{const o=Object.assign({},c);o.ctr=c.impressions?c.clicks/c.impressions*100:null;o.cpc=c.clicks?c.budget/c.clicks:null;o.cpl=c.conversions?c.budget/c.conversions:null;
-    o.mql=campVal(id,c.name,'mql');o.sql=campVal(id,c.name,'sql');o.cmql=o.mql?c.budget/o.mql:null;o.prev=pmap[c.name]||null;return o});
+    o.pf=c.planfix_leads!=null?c.planfix_leads:null;o.cpf=o.pf?c.budget/o.pf:null;o.mql=campVal(id,c.name,'mql');o.sql=campVal(id,c.name,'sql');o.cmql=o.mql?c.budget/o.mql:null;o.prev=pmap[c.name]||null;return o});
   const k=CAMP_SORT.k,dir=CAMP_SORT.dir;
   rows.sort((a,b)=>k==='name'?dir*String(a.name).localeCompare(String(b.name)):dir*((a[k]==null?-Infinity:a[k])-(b[k]==null?-Infinity:b[k])));
-  const cols=[['name','Кампания'],['budget','Бюджет'],['impressions','Показы'],['clicks','Клики'],['ctr','CTR'],['cpc','CPC'],['conversions','Конверсии'],['cpl','CPL'],['dyn','Конв. к Q3'],['mql','MQL'],['sql','SQL'],['cmql','$ / MQL']];
+  const cols=[['name','Кампания'],['budget','Бюджет'],['impressions','Показы'],['clicks','Клики'],['ctr','CTR'],['cpc','CPC'],['conversions','Конверсии'],['cpl','CPL'],['dyn','Конв. к Q3'],['pf','Planfix'],['cpf','$ / Planfix'],['mql','MQL'],['sql','SQL'],['cmql','$ / MQL']];
   const tot=rows.reduce((a,c)=>{['budget','impressions','clicks','conversions'].forEach(x=>a[x]+=c[x]||0);return a},{budget:0,impressions:0,clicks:0,conversions:0});
-  const tm=sumN(rows.map(r=>r.mql)),tsq=sumN(rows.map(r=>r.sql));
+  const tm=sumN(rows.map(r=>r.mql)),tsq=sumN(rows.map(r=>r.sql)),tpf=sumN(rows.map(r=>r.pf));
   const stc=s=>/enabled|active|включ|работ/i.test(s||'')?'var(--ok)':/paused|stop|пауз|останов/i.test(s||'')?'var(--neu)':'var(--warn)';
   const inp=(c,f)=>`<input class="cin" inputmode="numeric" data-cin="${esc(id)}|${esc(c.name)}|${f}" value="${c[f]!=null?c[f]:''}" placeholder="—" aria-label="${f.toUpperCase()} · ${esc(c.name)}">`;
   const body=rows.map(c=>`<tr><td><span class="st-dot" style="background:${stc(c.status)}" title="${esc(c.status||'')}"></span>${esc(c.name||'—')}${c.status?` <span class="src">${esc(c.status)}</span>`:''}</td>
     <td class="num">${fmt(c.budget,'usd')}</td><td class="num">${fmt(c.impressions)}</td><td class="num">${fmt(c.clicks)}</td><td class="num">${fmt(c.ctr,'pct')}</td><td class="num">${fmt(c.cpc,'usd')}</td>
     <td class="num">${suspicious('conversions',c.conversions,c)?`<span class="warnflag" data-tt="${esc(suspicious('conversions',c.conversions,c))}">${fmt(c.conversions)}</span>`:fmt(c.conversions)}</td><td class="num">${fmt(c.cpl,'usd')}</td>
     <td>${c.prev?(suspicious('conversions',c.prev.conversions,c.prev)?'<span class="delta d-flat">база неточна</span>':deltaHTML(c.conversions,c.prev.conversions,'up',' ')):'<span class="delta d-flat">новая</span>'}</td>
+    <td class="num">${c.pf?fmt(c.pf):'—'}</td><td class="num">${fmt(c.cpf,'usd')}</td>
     <td>${inp(c,'mql')}</td><td>${inp(c,'sql')}</td><td class="num">${fmt(c.cmql,'usd')}</td></tr>`).join('');
   document.getElementById('campBody').innerHTML=`<div class="tw"><table class="cmp-t"><thead><tr>${cols.map(([kk,l])=>`<th data-sort="${kk==='dyn'?'conversions':kk}" class="${CAMP_SORT.k===kk?'sorted':''}">${l}${CAMP_SORT.k===kk?(dir<0?' ↓':' ↑'):''}</th>`).join('')}</tr></thead><tbody>${body}
     <tr class="tot"><td>Итого · ${rows.length} кампаний</td><td class="num">${fmt(tot.budget,'usd')}</td><td class="num">${fmt(tot.impressions)}</td><td class="num">${fmt(tot.clicks)}</td><td class="num">${fmt(tot.impressions?tot.clicks/tot.impressions*100:null,'pct')}</td><td class="num">${fmt(tot.clicks?tot.budget/tot.clicks:null,'usd')}</td><td class="num">${fmt(tot.conversions)}</td><td class="num">${fmt(tot.conversions?tot.budget/tot.conversions:null,'usd')}</td><td></td>
-    <td class="num">${fmt(tm)}</td><td class="num">${fmt(tsq)}</td><td class="num">${fmt(tm?tot.budget/tm:null,'usd')}</td></tr></tbody></table></div>`;
+    <td class="num">${fmt(tpf)}</td><td class="num">${fmt(tpf?tot.budget/tpf:null,'usd')}</td><td class="num">${fmt(tm)}</td><td class="num">${fmt(tsq)}</td><td class="num">${fmt(tm?tot.budget/tm:null,'usd')}</td></tr></tbody></table></div>`;
   document.getElementById('campTitle').textContent=TARGETS_Q4[id].title+' · кампании Q4';
-  document.getElementById('campSub').textContent='Данные дашборда · обновлено '+(cur.updated?ruDate(cur.updated):'—')+'. MQL и SQL по кампаниям вводятся вручную из CRM прямо в таблице; их сумма попадает в карточку канала. Нажмите на заголовок столбца, чтобы отсортировать.'}
+  document.getElementById('campSub').textContent='Данные дашборда · обновлено '+(cur.updated?ruDate(cur.updated):'—')+'. Planfix: лиды в CRM с меткой кампании (из дашборда). MQL и SQL по кампаниям вводятся вручную из CRM прямо в таблице; их сумма попадает в карточку канала. Нажмите на заголовок столбца, чтобы отсортировать.'}
 document.addEventListener('change',e=>{const el=e.target.closest('[data-cin]');if(!el)return;const [id,name,f]=el.dataset.cin.split('|');
   const v=el.value.replace(/\s/g,'').replace(',','.');CAMP_MAN.Q4=CAMP_MAN.Q4||{};CAMP_MAN.Q4[id]=CAMP_MAN.Q4[id]||{};CAMP_MAN.Q4[id][name]=CAMP_MAN.Q4[id][name]||{};
   const val=v!==''&&isFinite(+v)?+v:null;CAMP_MAN.Q4[id][name][f]=val;LS.set('bx_report_camp_v1',CAMP_MAN);renderCamp();render();
@@ -1482,7 +1509,7 @@ document.addEventListener('change',e=>{const el=e.target.closest('[data-cin]');i
 
 /* ═══════════════ SHELL ═══════════════ */
 /* Ключевые события GA4 без мусорного трафика PMax (Cross-network: Кения, Эфиопия, Венесуэла, 16.09–10.10). Проверено через GA4 API 24.12.2026. */
-const SITE_KE={Q3:{raw:104689,junk:94139,clean:10550,lead:842},Q4:{raw:101189,junk:98941,clean:2248,lead:462,to:'22.12.2026'}};
+const SITE_KE={Q1:{raw:111662,junk:102016,clean:9646,lead:330},Q2:{raw:9901,junk:1279,clean:8622,lead:568},Q3:{raw:104689,junk:94139,clean:10550,lead:842},Q4:{raw:101189,junk:98941,clean:2248,lead:462,to:'22.12.2026'}};
 const SITE_KE_NOTE=q=>{const k=SITE_KE[q];return `GA4 показывает ${NF.format(k.raw)} ключевых событий, из них ${NF.format(k.junk)} (${NF.format(k.junk/k.raw*100)}%) — мусорный трафик Performance Max (Cross-network) из Кении, Эфиопии и Венесуэлы 16.09–10.10: события firm_google, click_registration_fw и click_login_fw срабатывали при загрузке страницы /en/firmwares/google-site. Здесь — без этого трафика. Заявки и контакты: формы (generate_lead, Send_form_rack, Zapros_antminer_shanks, Form_Thanks_*), клики в Telegram и контакты отдела продаж, регистрация AMS.`};
 function applyOverrides(){if(!DATA||!DATA.dash)return;QS.forEach(Q=>{const d=DATA.dash[Q.q];if(!d)return;
   if(SITE_KE[Q.q]&&d.site&&d.site.conv!=null&&!d.site.conv_clean){d.site.conv_raw=d.site.conv;d.site.conv=SITE_KE[Q.q].clean;d.site.lead_ev=SITE_KE[Q.q].lead;d.site.conv_clean=1}
