@@ -370,6 +370,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @media print{.cm-b,#cmPanel,#cmSel,#cmBtn{display:none!important}}
 @media (max-width:480px){#cmPanel{width:100vw}}
 .hr-c{margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--text)}.hr-c li{margin:3px 0}.hr-web .qt tr.tot td{font-weight:600}
+.mt td.q3c{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -897,8 +898,9 @@ function channelCard(id){
   const auto=!!D.Q4[id];
   const rows=T.rows.map(r=>{
     let fact,prv=null,isMan=!!r.manual;
-    if(r.manual){fact=man('Q4',r.m);const mm=/^(mql|sql)_(google|yandex|linkedin|aads)$/.exec(r.m);if(fact==null&&mm)fact=campSum(mm[2],mm[1]);if(/^mql_/.test(r.m)&&fact!=null){const sq=man('Q4',r.m.replace(/^mql_/,'sql_'));if(sq!=null)fact+=sq}}
-    else{fact=cur[r.k];prv=prev[r.k];if(fact==null&&r.m){fact=man('Q4',r.m);isMan=true;prv=null}}
+    if(r.manual){fact=man('Q4',r.m);const mm=/^(mql|sql)_(google|yandex|linkedin|aads)$/.exec(r.m);if(fact==null&&mm)fact=campSum(mm[2],mm[1]);if(/^mql_/.test(r.m)&&fact!=null){const sq=man('Q4',r.m.replace(/^mql_/,'sql_'));if(sq!=null)fact+=sq}
+      prv=man('Q3',r.m);if(/^mql_/.test(r.m)&&prv!=null){const sq3=man('Q3',r.m.replace(/^mql_/,'sql_'));if(sq3!=null)prv+=sq3}}
+    else{fact=cur[r.k];prv=prev[r.k];if(fact==null&&r.m){fact=man('Q4',r.m);isMan=true;prv=man('Q3',r.m)}}
     const better=r.better||'up';
     const p=r.plan!=null&&fact!=null?(better==='plan'?fact/r.plan*100:pctOfPlan(fact,r.plan,better)):null;
     const susp=!r.manual?suspicious(r.k,fact,cur):'';const suspP=!r.manual&&prv!=null?suspicious(r.k,prv,prev):'';
@@ -908,14 +910,16 @@ function channelCard(id){
     else if(susp)factTxt=`<span class="warnflag" data-tt="${esc(susp)}">${factTxt}</span>`;
     else if(over)factTxt=`<span class="over warnflag" data-tt="Перерасход: ${NF.format(p)}% от плана квартала">${factTxt}</span>`;
     const okCls=p==null||better==='plan'?'':(p>=100?'st-ok':'');
-    let dyn;
-    if(isMan)dyn='<span class="src">вручную</span>';
-    else if(susp||suspP)dyn=`<span class="delta d-flat warnflag" data-tt="${esc((susp?'Q4: '+susp:'Q3: '+suspP))}">${susp?'данные неточны':'база Q3 неточна'}</span>`;
-    else if(id==='seo'&&(/^g(clicks|impr|ctr)$|^yclicks$/.test(r.k)||(r.k==='gconv'&&cur.gconv_src!=='metrika'))){const d=deltaPct(fact,prv);dyn=d==null?'<span class="delta d-flat">нет базы</span>':`<span class="delta d-flat">${d>0?'▲ +':'▼ '}${NF.format(d)}% к Q3*</span>`}
-    else dyn=deltaHTML(fact,prv,better);
+    let dyn;const dd=deltaPct(fact,prv);
+    if(fact==null||prv==null||dd==null)dyn=isMan?'<span class="src">нет базы Q3</span>':'<span class="delta d-flat">нет базы</span>';
+    else if(susp||suspP)dyn=`<span class="delta d-flat warnflag" data-tt="${esc((susp?'Q4: '+susp:'Q3: '+suspP))}">${dd>0?'▲ +':'▼ '}${NF.format(dd)}%</span>`;
+    else if(id==='seo'&&(/^g(clicks|impr|ctr)$|^yclicks$/.test(r.k)||(r.k==='gconv'&&cur.gconv_src!=='metrika')))dyn=`<span class="delta d-flat">${dd>0?'▲ +':'▼ '}${NF.format(dd)}%*</span>`;
+    else dyn=deltaHTML(fact,prv,better,' ');
+    let prvTxt=prv==null?'—':fmt(prv,r.fmt);if(suspP)prvTxt=`<span class="warnflag" data-tt="${esc(suspP)}">${prvTxt}</span>`;
     return `<tr>
       <td>${r.l}</td>
       <td class="r num">${r.plan!=null?(better==='down'?'≤ ':'')+fmt(r.plan,r.fmt):'—'}</td>
+      <td class="r num q3c">${prvTxt}</td>
       <td class="r num ${okCls}">${factTxt}</td>
       <td class="pc">${p!=null?`<div class="pcw">${track(p,better!=='plan')}<span class="v num">${NF.format(p)}%</span></div>`:''}</td>
       <td class="r">${dyn}</td></tr>`}).join('');
@@ -925,7 +929,7 @@ function channelCard(id){
   return `<div class="card ch">
     <div class="ch-top"><div class="ch-h" style="flex:1"><h3>${T.title}</h3>${id==='email'&&cur.count?'<span class="tag">· Mailchimp / Apollo</span>':(auto&&(cur.active!==undefined||id==='seo')&&Object.keys(cur).length?'<span class="tag">· дашборд</span>':'<span class="tag">· вручную</span>')}</div>${camp}</div>
     <div class="ch-sub">${T.note}${id==='seo'?`<br>* Клики, показы и CTR: Google Search Console${cur.synced?', данные по '+ruDate(cur.synced).slice(0,10):''}. Способ сбора органики в дашборде менялся между кварталами, поэтому динамика к Q3 по ним ориентировочная.${cur.gconv_src==='metrika'?' Лиды из органики: Яндекс Метрика (формы + мессенджеры), одна методика для всех кварталов, сравнение корректное.':''}`:''}${id==='site'&&cur.conv_clean?`<br>Ключевые события без мусорного трафика Performance Max из Кении, Эфиопии и Венесуэлы (16.09–10.10): в GA4 их ${NF.format(cur.conv_raw)}, из них ${NF.format(SITE_KE.Q4.junk)} мусорные. Наведите на цифру, чтобы увидеть подробности.`:''}</div>${bud}
-    <div class="tw"><table class="mt"><thead><tr><th>Метрика</th><th class="r">План Q4</th><th class="r">Факт</th><th>% плана</th><th class="r">Динамика</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="tw"><table class="mt"><thead><tr><th>Метрика</th><th class="r">План Q4</th><th class="r">Факт Q3</th><th class="r">Факт Q4</th><th>% плана</th><th class="r">К Q3</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${hasManual?`<button class="edit-link" data-edit="Q4" style="margin-top:10px">Ввести ручные показатели</button>`:''}
     ${notesHTML('Q4',id)}
   </div>`}
