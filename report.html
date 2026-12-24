@@ -759,40 +759,50 @@ function leadsBlock(mode){
 
 /* ═══════════════ ХЕШРЕЙТ ПРОШИВОК С САЙТА (Website · WM + AM) ═══════════════ */
 function hashrateBlock(mode){
-  const H=WEB_HR,isY=mode==='year';if(!H.Q4)return '';
-  const sg=v=>(v>=0?'+':'')+NF.format(v),pc=(a,b)=>b?(a-b>=0?'+':'')+NF.format((a-b)/b*100)+'%':'—';
-  const share=q=>H[q].total?NF.format(H[q].all/H[q].total*100)+'%':'—';
-  const avg=k=>Math.round(QS.reduce((a,Q)=>a+H[Q.q][k],0)/4);
-  let tbl;
+  const isY=mode==='year',S=HR.byQ,A=HR.all;
+  const head=`<div class="ch-top"><div class="ch-h" style="flex:1"><h3 class="onest">Хешрейт прошивок с сайта${isY?' за 2026 год':': Q4'}</h3><span class="tag">· WM + AM · дашборд</span></div></div>`;
+  if(!S||!S.Q4||!S.Q3)return `<div class="sec"><div class="card leads hr-web">${head}<p class="ai-empty" style="margin:6px 0 0">${HR.loading?'Загружаю хешрейт из дашборда…':(HR.err?esc(HR.err):'Войдите, чтобы подтянуть хешрейт из дашборда.')}</p></div></div>`;
+  const R=Math.round,sg=v=>(v>=0?'+':'')+NF.format(R(v)),pc=(a,b)=>b?(a-b>=0?'+':'')+NF.format((a-b)/b*100)+'%':'—';
+  const ms=S.Q4.models||[],isWM=m=>/^M/.test(m);
+  const wm=q=>q&&q.m?q.m.reduce((x,v,i)=>x+(isWM(ms[i])?v:0),0):null,am=q=>q&&q.m?q.m.reduce((x,v,i)=>x+(isWM(ms[i])?0:v),0):null;
+  const tot=q=>q?q.avg:null,shr=q=>A&&A[q]&&S[q]?NF.format(S[q].avg/A[q].avg*100)+'%':'—';
+  const modDelta=(a,b)=>ms.map((m,i)=>({m,d:(S[a].m[i]||0)-(S[b].m[i]||0)})).filter(x=>Math.abs(x.d)>=1).sort((x,y)=>y.d-x.d);
+  const fmtM=l=>l.map(x=>`${x.m} ${sg(x.d)}`).join(', ');
+  let tbl,concl;
   if(!isY){
-    const r=(n,k,b)=>`<tr${b?' class="tot"':''}><td>${n}</td><td class="num">${fmt(H.Q3[k])}</td><td class="num">${fmt(H.Q4[k])}</td><td class="num">${sg(H.Q4[k]-H.Q3[k])}</td><td class="num">${pc(H.Q4[k],H.Q3[k])}</td></tr>`;
-    tbl=`<table class="qt"><thead><tr><th>TH/s, среднее за квартал</th><th>Q3</th><th>Q4</th><th>Рост</th><th>Рост, %</th></tr></thead><tbody>
-      ${r('Whatsminer (WM)','wm')}${r('Antminer (AM)','am')}${r('Всего с сайта','all',1)}${r('Весь хешрейт, все группы','total')}
-      <tr><td>Доля сайта</td><td class="num">${share('Q3')}</td><td class="num">${share('Q4')}</td><td></td><td></td></tr></tbody></table>`;
-  }else{
-    const r=(n,k,b)=>`<tr${b?' class="tot"':''}><td>${n}</td><td class="num">${fmt(H.base[k])}</td>${QS.map(Q=>`<td class="num">${fmt(H[Q.q][k])}</td>`).join('')}<td class="num">${fmt(avg(k))}</td><td class="num">${sg(H.Q4[k]-H.base[k])}${H.base[k]?` (${(H.Q4[k]-H.base[k]>=0?'+':'')+NF1.format((H.Q4[k]-H.base[k])/H.base[k]*100)}%)`:''}</td></tr>`;
-    tbl=`<table class="qt"><thead><tr><th>TH/s</th><th>Начало 2026</th>${QS.map(Q=>`<th>${Q.q}</th>`).join('')}<th>Среднее за год</th><th>Q4 к началу года</th></tr></thead><tbody>
-      ${r('Whatsminer (WM)','wm')}${r('Antminer (AM)','am')}${r('Всего с сайта','all',1)}
-      <tr><td>Весь хешрейт, все группы</td><td></td>${QS.map(Q=>`<td class="num">${fmt(H[Q.q].total)}</td>`).join('')}<td class="num">${fmt(avg('total'))}</td><td class="num">${sg(H.Q4.total-H.Q1.total)} к Q1</td></tr>
-      <tr><td>Доля сайта</td><td></td>${QS.map(Q=>`<td class="num">${share(Q.q)}</td>`).join('')}<td></td><td></td></tr></tbody></table>`;
-  }
-  const concl=!isY?`<ul class="hr-c">
-      <li>Хешрейт прошивок с сайта вырос на 23% к Q3 (+4 110 TH/s), а весь хешрейт за квартал всего на 2%. Сайт теперь даёт 51% всего хешрейта против 42% в Q3.</li>
-      <li>Рост дают новые версии прошивки 180: site180en +1 286, site180en0b +714, site180ru +481, site180ru0b +342 TH/s. Версии 160 тоже прибавили: Site160VERAenLUX +520, Site160VERAru +444.</li>
-      <li>Antminer вырос почти в 3 раза: с 210 до 599 TH/s, весь рост дал siteANT (+381). Пока это 3% хешрейта с сайта, но канал растёт быстрее всех.</li>
-      <li>Просели site170en (−299) и базовый site (−142): пользователи переходят на 180-е версии.</li>
+    const r=(n,f,b)=>{const a=f(S.Q3),c=f(S.Q4);return `<tr${b?' class="tot"':''}><td>${n}</td><td class="num">${fmt(R(a))}</td><td class="num">${fmt(R(c))}</td><td class="num">${sg(c-a)}</td><td class="num">${pc(c,a)}</td></tr>`};
+    const ra=A&&A.Q3&&A.Q4?`<tr><td>Весь хешрейт, все источники</td><td class="num">${fmt(R(A.Q3.avg))}</td><td class="num">${fmt(R(A.Q4.avg))}</td><td class="num">${sg(A.Q4.avg-A.Q3.avg)}</td><td class="num">${pc(A.Q4.avg,A.Q3.avg)}</td></tr><tr><td>Доля сайта</td><td class="num">${shr('Q3')}</td><td class="num">${shr('Q4')}</td><td></td><td></td></tr>`:'';
+    tbl=`<table class="qt"><thead><tr><th>TH/s, среднее за квартал</th><th>Q3</th><th>Q4</th><th>Рост</th><th>Рост, %</th></tr></thead><tbody>${r('Whatsminer (WM)',wm)}${r('Antminer (AM)',am)}${r('Всего с сайта',tot,1)}${ra}
+      <tr><td>Устройств на конец квартала</td><td class="num">${fmt(R(S.Q3.devEnd))}</td><td class="num">${fmt(R(S.Q4.devEnd))}</td><td class="num">${sg(S.Q4.devEnd-S.Q3.devEnd)}</td><td class="num">${pc(S.Q4.devEnd,S.Q3.devEnd)}</td></tr></tbody></table>`;
+    const md=modDelta('Q4','Q3'),up=md.filter(x=>x.d>0&&isWM(x.m)),dn=md.filter(x=>x.d<0);
+    concl=`<ul class="hr-c">
+      <li>Хешрейт прошивок с сайта вырос на ${pc(S.Q4.avg,S.Q3.avg).replace('+','')} к Q3 (${sg(S.Q4.avg-S.Q3.avg)} TH/s)${A&&A.Q4&&A.Q3?`, а весь хешрейт на ${pc(A.Q4.avg,A.Q3.avg).replace('+','')}. Сайт теперь даёт ${shr('Q4')} всего хешрейта против ${shr('Q3')} в Q3`:''}.</li>
+      <li>План Q4: средний хешрейт ${fmt(R(S.Q4.avg))} из ${fmt(KPI_Q4.ths)} TH/s (${NF.format(S.Q4.avg/KPI_Q4.ths*100)}%), прирост ${sg(S.Q4.avg-S.Q3.avg)} из +${fmt(KPI_Q4.ths_gain)} (${NF.format((S.Q4.avg-S.Q3.avg)/KPI_Q4.ths_gain*100)}%).</li>
+      ${up.length?`<li>Рост дают серии Whatsminer: ${fmtM(up)} TH/s.</li>`:''}
+      <li>Antminer с прошивкой с сайта пока мало: ${fmt(R(am(S.Q4)))} TH/s в среднем за Q4 (Q3 ${fmt(R(am(S.Q3)))}).</li>
+      ${dn.length?`<li>Просели: ${fmtM(dn)} TH/s.</li>`:''}
+      <li>Устройств на прошивке с сайта на конец квартала ${fmt(R(S.Q4.devEnd))}, ${sg(S.Q4.devEnd-S.Q3.devEnd)} к концу Q3.</li>
       <li>Связь с лидами: многие B2C-лиды не отвечают менеджеру, при этом хешрейт с сайта растёт. Значит, клиенты скачивают прошивку и ставят её сами. Сайт работает как канал продаж прошивки без участия менеджера.</li>
-    </ul>`:`<ul class="hr-c">
-      <li>Средний хешрейт с сайта за год 20 499 TH/s. Q4 к началу года −2 400 TH/s (−9,8%): Whatsminer −2 999, Antminer +599.</li>
-      <li>Три квартала подряд хешрейт падал (22 884, 19 193, 17 905 TH/s), в Q4 развернулся: +23% к Q3. Q4 почти вернулся к уровню Q1 (−3,8%).</li>
-      <li>Причина падения за год: старые версии прошивки теряют хешрейт быстрее, чем новые его набирают. site, Site160 и Site146 вместе −12 570 TH/s к началу года, версии 180 набрали +8 660, версии 170 ещё +680, Yandex +175.</li>
-      <li>Antminer вырос с нуля до 599 TH/s за год, почти весь рост пришёлся на Q4.</li>
-      <li>Доля сайта во всём хешрейте выросла с 38% в Q1 до 51% в Q4. Весь хешрейт за год упал с 60 013 до 43 348 TH/s в основном из-за Cormint (23 350 до 6 865), а прошивки с сайта держатся.</li>
-      <li>Для плана 2027: рост дают версии 180 и Antminer, их и продвигать. Отдельная задача: перевести пользователей старых версий (site, 160, 146) на 180 через рассылку и уведомление в прошивке, иначе отток старых версий будет и дальше съедать прирост.</li>
     </ul>`;
-  return `<div class="sec"><div class="card leads hr-web">
-    <div class="ch-top"><div class="ch-h" style="flex:1"><h3 class="onest">Хешрейт прошивок с сайта${isY?' за 2026 год':': Q4'}</h3><span class="tag">· WM + AM</span></div></div>
-    <div class="ch-sub">Источник: ${H.src} и «Сводка». Это разбивка по Whatsminer и Antminer; в плитке TH/s и на графике по кварталам хешрейт по сайту из дашборда, он считается по-другому, поэтому цифры не совпадают. Средний dev fee-хешрейт за квартал, TH/s, по воркерам прошивок, скачанных с сайта (site…, Site160…, site180…, siteANT, Yandex, Google и др.).</div>
+  }else{
+    const cells=f=>QS.map(Q=>`<td class="num">${S[Q.q]?fmt(R(f(S[Q.q]))):'—'}</td>`).join('');
+    const avgY=f=>R(QS.reduce((x,Q)=>x+(S[Q.q]?f(S[Q.q]):0),0)/QS.filter(Q=>S[Q.q]).length);
+    const r=(n,f,b)=>`<tr${b?' class="tot"':''}><td>${n}</td>${cells(f)}<td class="num">${fmt(avgY(f))}</td><td class="num">${sg(f(S.Q4)-f(S.Q1))} (${pc(f(S.Q4),f(S.Q1))})</td></tr>`;
+    const ra=A&&A.Q1&&A.Q4?`<tr><td>Весь хешрейт, все источники</td>${QS.map(Q=>`<td class="num">${A[Q.q]?fmt(R(A[Q.q].avg)):'—'}</td>`).join('')}<td class="num">${fmt(R(QS.reduce((x,Q)=>x+(A[Q.q]?A[Q.q].avg:0),0)/4))}</td><td class="num">${sg(A.Q4.avg-A.Q1.avg)} (${pc(A.Q4.avg,A.Q1.avg)})</td></tr><tr><td>Доля сайта</td>${QS.map(Q=>`<td class="num">${shr(Q.q)}</td>`).join('')}<td></td><td></td></tr>`:'';
+    tbl=`<table class="qt"><thead><tr><th>TH/s, среднее за квартал</th>${QS.map(Q=>`<th>${Q.q}</th>`).join('')}<th>Среднее за год</th><th>Q4 к Q1</th></tr></thead><tbody>${r('Whatsminer (WM)',wm)}${r('Antminer (AM)',am)}${r('Всего с сайта',tot,1)}${ra}
+      <tr><td>Устройств на конец квартала</td>${QS.map(Q=>`<td class="num">${S[Q.q]?fmt(R(S[Q.q].devEnd)):'—'}</td>`).join('')}<td></td><td class="num">${sg(S.Q4.devEnd-S.Q1.devEnd)}</td></tr></tbody></table>`;
+    const md=modDelta('Q4','Q1'),up=md.filter(x=>x.d>0),dn=md.filter(x=>x.d<0);
+    concl=`<ul class="hr-c">
+      <li>Средний хешрейт по сайту за год ${fmt(avgY(tot))} TH/s. Q4 к Q1 ${sg(S.Q4.avg-S.Q1.avg)} TH/s (${pc(S.Q4.avg,S.Q1.avg)}).</li>
+      <li>Три квартала подряд хешрейт падал (${['Q1','Q2','Q3'].map(q=>fmt(R(S[q].avg))).join(', ')} TH/s), в Q4 развернулся: ${pc(S.Q4.avg,S.Q3.avg)} к Q3.</li>
+      ${dn.length?`<li>Падение за год дали серии: ${fmtM(dn)} TH/s.</li>`:''}
+      ${up.length?`<li>Выросли: ${fmtM(up)} TH/s.</li>`:''}
+      ${A&&A.Q1&&A.Q4?`<li>Доля сайта во всём хешрейте выросла с ${shr('Q1')} в Q1 до ${shr('Q4')} в Q4: весь хешрейт упал сильнее (${pc(A.Q4.avg,A.Q1.avg)}), чем хешрейт прошивок с сайта.</li>`:''}
+      <li>Для плана 2027: рост дают новые серии Whatsminer (M5x, M6x), старые M3x и M2x теряют хешрейт. Отдельная задача: перевести пользователей старых версий прошивки на новую через рассылку и уведомление в прошивке.</li>
+    </ul>`;
+  }
+  return `<div class="sec"><div class="card leads hr-web">${head}
+    <div class="ch-sub">Источник: дашборд, источник Site (воркеры прошивок, скачанных с сайта), данные по ${ruDate(S.Q4.last||'').slice(0,10)}. Whatsminer: серии M2x, M3x, M5x, M6x; Antminer: S19, S21, T19, T21. Весь хешрейт: источник All.</div>
     <div class="tw">${tbl}</div>
     <h4 class="onest" style="font-size:14px;margin:16px 0 6px">Выводы</h4>${concl}
   </div></div>`}
@@ -1219,7 +1229,7 @@ function asicQ(q){const h=HR.byQ&&HR.byQ[q];return h&&h.devEnd!=null?h.devEnd-h.
 function hrQuarters(daily){if(!daily||!daily.rows||!daily.models)return null;const n=daily.models.length;const out={};
   const rng={Q1:['2026-01-01','2026-03-31'],Q2:['2026-04-01','2026-06-30'],Q3:['2026-07-01','2026-09-30'],Q4:['2026-10-01','2026-12-31']};
   Object.entries(rng).forEach(([q,[a,b]])=>{const rows=daily.rows.filter(r=>r[0]>=a&&r[0]<=b);if(!rows.length)return;
-    const hs=rows.reduce((s,r)=>s+(+r[n+1]||0),0)/rows.length;out[q]={avg:hs,days:rows.length,devStart:+rows[0][2*n+2]||0,devEnd:+rows[rows.length-1][2*n+2]||0,last:rows[rows.length-1][0]}});
+    const hs=rows.reduce((s,r)=>s+(+r[n+1]||0),0)/rows.length;const mm=daily.models.map((m,i)=>rows.reduce((s,r)=>s+(+r[i+1]||0),0)/rows.length);out[q]={avg:hs,m:mm,models:daily.models,days:rows.length,devStart:+rows[0][2*n+2]||0,devEnd:+rows[rows.length-1][2*n+2]||0,last:rows[rows.length-1][0]}});
   return out}
 async function loadHashrate(){
   const url=DATA&&DATA.dash&&DATA.dash._hrUrl;if(!url)return;
