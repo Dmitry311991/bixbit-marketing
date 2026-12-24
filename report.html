@@ -505,8 +505,7 @@ const TARGETS_Q4={
     {k:'ctr',l:'CTR',plan:9,fmt:'pct',better:'up'},
     {k:'conversions',l:'Конверсии',plan:200,better:'up'},
     {k:'cpl',l:'CPL',plan:58,fmt:'usd',better:'down'},
-    {k:'planfix_leads',l:'Лиды Planfix (с меткой РК)',plan:null,better:'up'},
-    {k:'ad_leads',l:'Лиды в Planfix всего, с HARD',plan:null,better:'up'},
+    {k:'planfix_leads',l:'Лиды Planfix',plan:null,better:'up'},
     {m:'mql_google',l:'MQL',plan:142,manual:true},{m:'sql_google',l:'SQL',plan:100,manual:true}]},
   yandex:{title:'Яндекс Директ',note:'Whatsminer РФ (поиск), геоаудитории ферм, перезапуск AMS РФ',rows:[
     {k:'budget',l:'Бюджет',plan:4600,fmt:'usd',better:'plan'},
@@ -803,7 +802,7 @@ function adsCharts(){
   const D=DATA.dash,CH=[['google','Google Ads','var(--s1)'],['yandex','Яндекс Директ','var(--s2)'],['linkedin','LinkedIn Ads','var(--s3)'],['aads','A-ADS','var(--s4)']];
   const g=(q,id,k)=>{const x=(D[q]||{})[id]||{};return x[k]!=null?+x[k]:0};
   const rows=CH.map(([id,n,c])=>({id,n,c,b4:g('Q4',id,'budget'),b3:g('Q3',id,'budget'),l4:adLeads('Q4',id),l3:adLeads('Q3',id),plan:BUDGET_Q4[id]||0}));
-  rows.forEach(r=>{r.n2=r.n+({google:' (Planfix с HARD)',yandex:' (конверсии)',linkedin:' (Lead Gen Forms)',aads:' (Planfix)'}[r.id]||'')});
+  rows.forEach(r=>{r.n2=r.n+({google:' (Planfix)',yandex:' (конверсии)',linkedin:' (Lead Gen Forms)',aads:' (Planfix)'}[r.id]||'')});
   const B=rows.reduce((a,r)=>a+r.b4,0),L=rows.reduce((a,r)=>a+r.l4,0),L3=rows.reduce((a,r)=>a+r.l3,0),P=rows.reduce((a,r)=>a+r.plan,0);
   const u0=v=>'$'+NF.format(Math.round(v)),pct=v=>NF.format(v)+'%';
   const inner=(big,small)=>`<text x="50%" y="46%" text-anchor="middle" class="dn-big">${big}</text><text x="50%" y="60%" text-anchor="middle" class="dn-sm">${small}</text>`;
@@ -815,7 +814,7 @@ function adsCharts(){
   /* 1. бюджет */
   const c1=`<div class="dn-wrap">${donutSVG(rows.map(r=>({v:r.b4,c:r.c,tt:`<b>${r.n}</b><br>${u0(r.b4)} · ${pct(B?r.b4/B*100:0)} бюджета`})),{inner:inner(u0(B),'бюджет Q4'),aria:'Бюджет Q4 по каналам'})}${leg(rows.map(r=>({c:r.c,n:r.n,a:u0(r.b4),b:pct(B?r.b4/B*100:0)})))}</div>`;
   /* 2. лиды */
-  const c2=`<div class="dn-wrap">${donutSVG(rows.map(r=>({v:r.l4,c:r.c,tt:`<b>${r.n2}</b><br>${fmt(r.l4)} лидов · ${pct(L?r.l4/L*100:0)}${r.id==='linkedin'?'<br>MQL '+fmt(leadMan('mql_linkedin'))+', в Planfix автоматически не поступают':''}${r.id==='yandex'?'<br>150 скачиваний прошивки, в Planfix 23 заявки с основного сайта':''}`})),{inner:inner(fmt(L),'лидов'),aria:'Лиды Q4 по каналам'})}${leg(rows.map(r=>({c:r.c,n:r.n,a:fmt(r.l4),b:pct(L?r.l4/L*100:0)})))}</div>`;
+  const c2=`<div class="dn-wrap">${donutSVG(rows.map(r=>({v:r.l4,c:r.c,tt:`<b>${r.n2}</b><br>${fmt(r.l4)} лидов · ${pct(L?r.l4/L*100:0)}${r.id==='linkedin'?'<br>MQL '+fmt(leadMan('mql_linkedin'))+', в Planfix автоматически не поступают':''}${r.id==='yandex'?'<br>Конверсии Директа: 119 из «Whatsminer прошивка РФ», 1 из «Экосистемы». В Planfix 23 заявки с основного сайта':''}`})),{inner:inner(fmt(L),'лидов'),aria:'Лиды Q4 по каналам'})}${leg(rows.map(r=>({c:r.c,n:r.n,a:fmt(r.l4),b:pct(L?r.l4/L*100:0)})))}</div>`;
   /* 3. выполнение плана бюджета */
   const c3=`<div class="rg-grid">${rows.filter(r=>r.plan).map(r=>{const pp=r.b4/r.plan*100;return `<div class="rg">${ringSVG(pp,r.c,{tt:`<b>${r.n}</b><br>${u0(r.b4)} из ${u0(r.plan)}`,aria:r.n+' '+pct(pp)})}<div class="rg-n">${r.n}</div><div class="rg-v num">${u0(r.b4)} из ${u0(r.plan)}</div></div>`}).join('')}</div>`;
   const over=rows.filter(r=>r.plan&&r.b4>r.plan*1.1);
@@ -823,7 +822,7 @@ function adsCharts(){
   const S=180,inn=donutSVG(rows.map(r=>({v:r.l3,c:r.c,tt:`<b>${r.n2}</b><br>Q3: ${fmt(r.l3)} лидов`})),{size:112,thick:18});
   const c4=`<div class="dn-wrap"><div class="dn-stack">${donutSVG(rows.map(r=>({v:r.l4,c:r.c,tt:`<b>${r.n2}</b><br>Q4: ${fmt(r.l4)} лидов (Q3: ${fmt(r.l3)})`})),{size:S,thick:22,aria:'Лиды Q3 и Q4'})}<div class="dn-in">${inn}</div></div>
     <ul class="dn-leg dn-leg2"><li class="dn-hd"><span></span><span class="dn-ln"></span><b>Q3</b><b>Q4</b></li>${rows.map(r=>`<li><i style="background:${r.c}"></i><span class="dn-ln">${r.n}</span><span class="dn-lp num">${fmt(r.l3)}</span><b class="num">${fmt(r.l4)}</b></li>`).join('')}<li class="dn-hd"><span></span><span class="dn-ln">Всего</span><span class="dn-lp num">${fmt(L3)}</span><b class="num">${fmt(L)}</b></li></ul></div>`;
-  return `<div class="sec"><div class="sec-h"><h2>Реклама в цифрах: Q4</h2><p>Главное по платным каналам. Лиды: Google и A-ADS из Planfix (Google вместе с HARD-воронкой), Яндекс и LinkedIn как конверсии: в Planfix они автоматически не поступают (Яндекс в основном скачивания прошивки с yandex-сайта без формы). Наведите на сектор, чтобы увидеть точные значения. Данные дашборда${D._at?' по '+ruDate(D._at).slice(0,10):''}.</p></div><div class="grid g2 cx-grid">
+  return `<div class="sec"><div class="sec-h"><h2>Реклама в цифрах: Q4</h2><p>Главное по платным каналам. Лиды: Google и A-ADS из Planfix, Яндекс и LinkedIn как конверсии: в Planfix они автоматически не поступают (Яндекс в основном скачивания прошивки с yandex-сайта без формы). Наведите на сектор, чтобы увидеть точные значения. Данные дашборда${D._at?' по '+ruDate(D._at).slice(0,10):''}.</p></div><div class="grid g2 cx-grid">
     ${card('Куда ушёл бюджет',c1,(()=>{const t=rows.slice().sort((a,b)=>b.b4-a.b4);return `${t[0].n} получил ${pct(B?t[0].b4/B*100:0)} бюджета, ${t[1].n} ${pct(B?t[1].b4/B*100:0)}.`})())}
     ${card('Откуда лиды',c2,`${top.n} дал ${pct(L?top.l4/L*100:0)} лидов при ${pct(B?top.b4/B*100:0)} бюджета. ${gapR.n}: ${pct(B?gapR.b4/B*100:0)} бюджета и ${pct(L?gapR.l4/L*100:0)} лидов.${(()=>{const li=rows.find(r=>r.id==='linkedin'),m=leadMan('mql_linkedin');return li&&li.l4&&m!=null?` LinkedIn: ${fmt(li.l4)} лид из форм, но MQL из них ${fmt(m)}.`:''})()}`)}
     ${card('Выполнение плана по бюджету',c3,`Потрачено ${u0(B)} из ${u0(P)} (${pct(B/P*100)} плана).${over.length?' Выше плана: '+over.map(r=>`${r.n} ${pct(r.b4/r.plan*100)}`).join(', ')+'.':''}`)}
@@ -1595,14 +1594,17 @@ document.addEventListener('change',e=>{const el=e.target.closest('[data-cin]');i
 /* Ключевые события GA4 без мусорного трафика PMax (Cross-network: Кения, Эфиопия, Венесуэла, 16.09–10.10). Проверено через GA4 API 24.12.2026. */
 const SITE_KE={Q1:{raw:111662,junk:102016,clean:9646,lead:330},Q2:{raw:9901,junk:1279,clean:8622,lead:568},Q3:{raw:104689,junk:94139,clean:10550,lead:842},Q4:{raw:101189,junk:98941,clean:2248,lead:462,to:'22.12.2026'}};
 const SITE_KE_NOTE=q=>{const k=SITE_KE[q];return `GA4 показывает ${NF.format(k.raw)} ключевых событий, из них ${NF.format(k.junk)} (${NF.format(k.junk/k.raw*100)}%) — мусорный трафик Performance Max (Cross-network) из Кении, Эфиопии и Венесуэлы 16.09–10.10: события firm_google, click_registration_fw и click_login_fw срабатывали при загрузке страницы /en/firmwares/google-site. Здесь — без этого трафика. Заявки и контакты: формы (generate_lead, Send_form_rack, Zapros_antminer_shanks, Form_Thanks_*), клики в Telegram и контакты отдела продаж, регистрация AMS.`};
-/* Лиды из рекламы: Google и A-ADS из Planfix (Google Q4: воронка прошивок по UTM 142 + HARD-воронка 15 = 157, выгрузка 24.12),
+/* Лиды из рекламы: Google и A-ADS из Planfix (Google Q4: 141 лид в Planfix),
    Яндекс и LinkedIn как конверсии: в Planfix они автоматически не поступают (Яндекс: скачивания прошивки с yandex-сайта без формы; LinkedIn: Lead Gen Forms). */
-const AD_LEADS_FIX={Q4:{google:157}};
+const AD_LEADS_FIX={};
+/* Яндекс Q4: конверсии по кабинету Директа (24.12.2026): всего 120, CPA $23,70; «Whatsminer прошивка РФ» 119, «Экосистема РФ» 1, остальные 0 */
+const YANDEX_FIX={Q4:{total:120,camps:{'BiXBiT | Whatsminer прошивка | РФ | Поиск':119,'BiXBiT | Экосистема | РФ | Поиск':1}}};
 const AD_CH=[['google','Google Ads'],['yandex','Яндекс Директ'],['linkedin','LinkedIn Ads'],['aads','A-ADS']];
 function adLeads(q,id){if(AD_LEADS_FIX[q]&&AD_LEADS_FIX[q][id]!=null)return AD_LEADS_FIX[q][id];const x=((DATA.dash[q]||{})[id])||{};return +(id==='yandex'||id==='linkedin'?x.conversions:x.planfix_leads)||0}
 function adLeadsQ(q){return AD_CH.reduce((a,[id])=>a+adLeads(q,id),0)}
-const AD_LEADS_SRC='Google и A-ADS: лиды Planfix (Google вместе с HARD-воронкой). Яндекс и LinkedIn: конверсии, в Planfix они автоматически не поступают';
+const AD_LEADS_SRC='Google и A-ADS: лиды Planfix. Яндекс и LinkedIn: конверсии, в Planfix они автоматически не поступают';
 function applyOverrides(){if(!DATA||!DATA.dash)return;QS.forEach(Q=>{const d=DATA.dash[Q.q];if(!d)return;
+  const yf=YANDEX_FIX[Q.q];if(yf&&d.yandex&&!d.yandex.conv_fix){d.yandex.conv_dash=d.yandex.conversions;d.yandex.conversions=yf.total;d.yandex.cpl=d.yandex.budget?d.yandex.budget/yf.total:null;d.yandex.conv_fix=1;(d.yandex.campaigns||[]).forEach(c=>{c.conversions=yf.camps[c.name]||0})}
   if(d.google)d.google.ad_leads=adLeads(Q.q,'google');
   if(SITE_KE[Q.q]&&d.site&&d.site.conv!=null&&!d.site.conv_clean){d.site.conv_raw=d.site.conv;d.site.conv=SITE_KE[Q.q].clean;d.site.lead_ev=SITE_KE[Q.q].lead;d.site.conv_clean=1}
   if(!d.seo)return;
