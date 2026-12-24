@@ -505,7 +505,8 @@ const TARGETS_Q4={
     {k:'ctr',l:'CTR',plan:9,fmt:'pct',better:'up'},
     {k:'conversions',l:'Конверсии',plan:200,better:'up'},
     {k:'cpl',l:'CPL',plan:58,fmt:'usd',better:'down'},
-    {k:'planfix_leads',l:'Лиды Planfix',plan:null,better:'up'},
+    {k:'planfix_leads',l:'Лиды Planfix (с меткой РК)',plan:null,better:'up'},
+    {k:'ad_leads',l:'Лиды в Planfix всего, с HARD',plan:null,better:'up'},
     {m:'mql_google',l:'MQL',plan:142,manual:true},{m:'sql_google',l:'SQL',plan:100,manual:true}]},
   yandex:{title:'Яндекс Директ',note:'Whatsminer РФ (поиск), геоаудитории ферм, перезапуск AMS РФ',rows:[
     {k:'budget',l:'Бюджет',plan:4600,fmt:'usd',better:'plan'},
@@ -801,8 +802,8 @@ function ringSVG(p,c,o){const S=o.size||96,T=o.thick||10,r=(S-T)/2,C=2*Math.PI*r
 function adsCharts(){
   const D=DATA.dash,CH=[['google','Google Ads','var(--s1)'],['yandex','Яндекс Директ','var(--s2)'],['linkedin','LinkedIn Ads','var(--s3)'],['aads','A-ADS','var(--s4)']];
   const g=(q,id,k)=>{const x=(D[q]||{})[id]||{};return x[k]!=null?+x[k]:0};
-  const rows=CH.map(([id,n,c])=>({id,n,c,b4:g('Q4',id,'budget'),b3:g('Q3',id,'budget'),l4:g('Q4',id,id==='linkedin'?'conversions':'planfix_leads'),l3:g('Q3',id,id==='linkedin'?'conversions':'planfix_leads'),plan:BUDGET_Q4[id]||0}));
-  rows.forEach(r=>{r.n2=r.id==='linkedin'?r.n+' (Lead Gen Forms)':r.n});
+  const rows=CH.map(([id,n,c])=>({id,n,c,b4:g('Q4',id,'budget'),b3:g('Q3',id,'budget'),l4:adLeads('Q4',id),l3:adLeads('Q3',id),plan:BUDGET_Q4[id]||0}));
+  rows.forEach(r=>{r.n2=r.n+({google:' (Planfix с HARD)',yandex:' (конверсии)',linkedin:' (Lead Gen Forms)',aads:' (Planfix)'}[r.id]||'')});
   const B=rows.reduce((a,r)=>a+r.b4,0),L=rows.reduce((a,r)=>a+r.l4,0),L3=rows.reduce((a,r)=>a+r.l3,0),P=rows.reduce((a,r)=>a+r.plan,0);
   const u0=v=>'$'+NF.format(Math.round(v)),pct=v=>NF.format(v)+'%';
   const inner=(big,small)=>`<text x="50%" y="46%" text-anchor="middle" class="dn-big">${big}</text><text x="50%" y="60%" text-anchor="middle" class="dn-sm">${small}</text>`;
@@ -814,7 +815,7 @@ function adsCharts(){
   /* 1. бюджет */
   const c1=`<div class="dn-wrap">${donutSVG(rows.map(r=>({v:r.b4,c:r.c,tt:`<b>${r.n}</b><br>${u0(r.b4)} · ${pct(B?r.b4/B*100:0)} бюджета`})),{inner:inner(u0(B),'бюджет Q4'),aria:'Бюджет Q4 по каналам'})}${leg(rows.map(r=>({c:r.c,n:r.n,a:u0(r.b4),b:pct(B?r.b4/B*100:0)})))}</div>`;
   /* 2. лиды */
-  const c2=`<div class="dn-wrap">${donutSVG(rows.map(r=>({v:r.l4,c:r.c,tt:`<b>${r.n2}</b><br>${fmt(r.l4)} лидов · ${pct(L?r.l4/L*100:0)}${r.id==='linkedin'?'<br>MQL '+fmt(leadMan('mql_linkedin'))+', в Planfix автоматически не поступают':''}`})),{inner:inner(fmt(L),'лидов'),aria:'Лиды Q4 по каналам'})}${leg(rows.map(r=>({c:r.c,n:r.n,a:fmt(r.l4),b:pct(L?r.l4/L*100:0)})))}</div>`;
+  const c2=`<div class="dn-wrap">${donutSVG(rows.map(r=>({v:r.l4,c:r.c,tt:`<b>${r.n2}</b><br>${fmt(r.l4)} лидов · ${pct(L?r.l4/L*100:0)}${r.id==='linkedin'?'<br>MQL '+fmt(leadMan('mql_linkedin'))+', в Planfix автоматически не поступают':''}${r.id==='yandex'?'<br>150 скачиваний прошивки, в Planfix 23 заявки с основного сайта':''}`})),{inner:inner(fmt(L),'лидов'),aria:'Лиды Q4 по каналам'})}${leg(rows.map(r=>({c:r.c,n:r.n,a:fmt(r.l4),b:pct(L?r.l4/L*100:0)})))}</div>`;
   /* 3. выполнение плана бюджета */
   const c3=`<div class="rg-grid">${rows.filter(r=>r.plan).map(r=>{const pp=r.b4/r.plan*100;return `<div class="rg">${ringSVG(pp,r.c,{tt:`<b>${r.n}</b><br>${u0(r.b4)} из ${u0(r.plan)}`,aria:r.n+' '+pct(pp)})}<div class="rg-n">${r.n}</div><div class="rg-v num">${u0(r.b4)} из ${u0(r.plan)}</div></div>`}).join('')}</div>`;
   const over=rows.filter(r=>r.plan&&r.b4>r.plan*1.1);
@@ -822,7 +823,7 @@ function adsCharts(){
   const S=180,inn=donutSVG(rows.map(r=>({v:r.l3,c:r.c,tt:`<b>${r.n2}</b><br>Q3: ${fmt(r.l3)} лидов`})),{size:112,thick:18});
   const c4=`<div class="dn-wrap"><div class="dn-stack">${donutSVG(rows.map(r=>({v:r.l4,c:r.c,tt:`<b>${r.n2}</b><br>Q4: ${fmt(r.l4)} лидов (Q3: ${fmt(r.l3)})`})),{size:S,thick:22,aria:'Лиды Q3 и Q4'})}<div class="dn-in">${inn}</div></div>
     <ul class="dn-leg dn-leg2"><li class="dn-hd"><span></span><span class="dn-ln"></span><b>Q3</b><b>Q4</b></li>${rows.map(r=>`<li><i style="background:${r.c}"></i><span class="dn-ln">${r.n}</span><span class="dn-lp num">${fmt(r.l3)}</span><b class="num">${fmt(r.l4)}</b></li>`).join('')}<li class="dn-hd"><span></span><span class="dn-ln">Всего</span><span class="dn-lp num">${fmt(L3)}</span><b class="num">${fmt(L)}</b></li></ul></div>`;
-  return `<div class="sec"><div class="sec-h"><h2>Реклама в цифрах: Q4</h2><p>Главное по платным каналам. Лиды Google, Яндекса и A-ADS из Planfix (с меткой кампании), LinkedIn из Lead Gen Forms: в Planfix они автоматически не поступают. Наведите на сектор, чтобы увидеть точные значения. Данные дашборда${D._at?' по '+ruDate(D._at).slice(0,10):''}.</p></div><div class="grid g2 cx-grid">
+  return `<div class="sec"><div class="sec-h"><h2>Реклама в цифрах: Q4</h2><p>Главное по платным каналам. Лиды: Google и A-ADS из Planfix (Google вместе с HARD-воронкой), Яндекс и LinkedIn как конверсии: в Planfix они автоматически не поступают (Яндекс в основном скачивания прошивки с yandex-сайта без формы). Наведите на сектор, чтобы увидеть точные значения. Данные дашборда${D._at?' по '+ruDate(D._at).slice(0,10):''}.</p></div><div class="grid g2 cx-grid">
     ${card('Куда ушёл бюджет',c1,(()=>{const t=rows.slice().sort((a,b)=>b.b4-a.b4);return `${t[0].n} получил ${pct(B?t[0].b4/B*100:0)} бюджета, ${t[1].n} ${pct(B?t[1].b4/B*100:0)}.`})())}
     ${card('Откуда лиды',c2,`${top.n} дал ${pct(L?top.l4/L*100:0)} лидов при ${pct(B?top.b4/B*100:0)} бюджета. ${gapR.n}: ${pct(B?gapR.b4/B*100:0)} бюджета и ${pct(L?gapR.l4/L*100:0)} лидов.${(()=>{const li=rows.find(r=>r.id==='linkedin'),m=leadMan('mql_linkedin');return li&&li.l4&&m!=null?` LinkedIn: ${fmt(li.l4)} лид из форм, но MQL из них ${fmt(m)}.`:''})()}`)}
     ${card('Выполнение плана по бюджету',c3,`Потрачено ${u0(B)} из ${u0(P)} (${pct(B/P*100)} плана).${over.length?' Выше плана: '+over.map(r=>`${r.n} ${pct(r.b4/r.plan*100)}`).join(', ')+'.':''}`)}
@@ -942,9 +943,9 @@ function renderQ4(){
       edit:thsAuto?null:(planAuth()?'Q4':null),login:!thsAuto&&!dashAuthSync()&&!HR.loading},
     {label:'Лиды всего',src:'PLANFIX',value:man('Q4','leads_total'),valueText:fmt(man('Q4','leads_total')),sub:man('Q4','leads_total')!=null?((man('Q4','leads_hard')!=null?`Soft ${fmt(man('Q4','leads_total')-man('Q4','leads_hard'))} · Hard ${fmt(man('Q4','leads_hard'))}<br>`:'')+(man('Q3','leads_total')!=null?deltaHTML(man('Q4','leads_total'),man('Q3','leads_total'),'up')+` <span class="kpi-s">· Q3: ${fmt(man('Q3','leads_total'))}</span>`:'Все каналы: реклама, SEO, email, мессенджеры')+(man('Q4','leads_qual')!=null?`<br>В квалификации ${fmt(man('Q4','leads_qual'))}${man('Q4','leads_replied')!=null?`, ответили ${fmt(man('Q4','leads_replied'))}`:''}`:'')):'Все каналы — из CRM',edit:'Q4'},
     {label:'Прирост устройств в AMS',src:'ВРУЧНУЮ',value:amsGain('Q4'),valueText:amsGain('Q4')!=null?(amsGain('Q4')>=0?'+':'')+fmt(amsGain('Q4'))+(man('Q3','ams_dev')?` <small>${(amsGain('Q4')>=0?'+':'')+NF.format(amsGain('Q4')/man('Q3','ams_dev')*100)}%</small>`:''):null,sub:man('Q4','ams_dev')!=null?`Онлайн за неделю: ${fmt(man('Q4','ams_dev'))} (Q3: ${fmt(man('Q3','ams_dev'))})`+(man('Q4','ams_old')!=null?`<br>Старый AMS ${fmt(man('Q4','ams_old'))} · новый ${fmt(man('Q4','ams_new'))}. Все устройства на прошивке, хаб в новом AMS пока не поддерживается`:''):(amsGain('Q4')!=null&&amsGain('Q3')!=null?`Q3: ${(amsGain('Q3')>=0?'+':'')+fmt(amsGain('Q3'))}`:'Из AMS — новые устройства за квартал'),edit:'Q4'},
-    {label:'Лиды Planfix · реклама',src:'ДАШБОРД',value:Q4.ads.planfix_leads,valueText:fmt(Q4.ads.planfix_leads),sub:deltaHTML(Q4.ads.planfix_leads,Q3.ads.planfix_leads,'up')+` <span class="kpi-s">· Q3: ${fmt(Q3.ads.planfix_leads)}</span>`},
+    {label:'Лиды из рекламы',src:'PLANFIX + КОНВ.',value:adLeadsQ('Q4'),valueText:fmt(adLeadsQ('Q4')),sub:deltaHTML(adLeadsQ('Q4'),adLeadsQ('Q3'),'up')+` <span class="kpi-s">· Q3: ${fmt(adLeadsQ('Q3'))}</span><br>`+AD_CH.map(([id,n])=>`${n.split(' ')[0]} ${fmt(adLeads('Q4',id))}`).join(' · ')+`<br>Цена лида $${NF.format(Math.round(Q4.ads.budget/adLeadsQ('Q4')))}`},
     {label:'Бюджет рекламы',src:'ДАШБОРД',value:Q4.ads.budget,valueText:fmt(Q4.ads.budget,'usd'),plan:budPlan,planText:fmt(budPlan,'usd'),pct:Q4.ads.budget/budPlan*100,
-      sub:`Цена лида Planfix: ${fmt(Q4.ads.cpl_pf,'usd')} ${deltaHTML(Q4.ads.cpl_pf,Q3.ads.cpl_pf,'down')}`},
+      sub:`Цена лида из рекламы: $${NF.format(Math.round(Q4.ads.budget/adLeadsQ('Q4')))} ${deltaHTML(Q4.ads.budget/adLeadsQ('Q4'),Q3.ads.budget/adLeadsQ('Q3'),'down')}`},
     {label:'Задачи выполнены',src:'ПЛАН',value:done,valueText:fmt(done),plan:total,planText:fmt(total),pct:total?done/total*100:0,sub:`${total?NF.format(done/total*100):0}% · в работе ${c.prog} · перенесено ${c.moved}`}
   ];
   let h=`<div class="sec" style="margin-top:0"><div class="card leads sum-card"><div class="ch-top"><div class="ch-h" style="flex:1"><h3 class="onest">Итог квартала</h3><span class="tag">· главное за Q4 и решения на Q1 2027</span></div></div>${notesHTML('Q4','summary','Итог квартала')}</div></div>`;
@@ -1032,14 +1033,14 @@ function dirCard(d,list,mode){
 function renderYear(){
   const D=DATA.dash,P=DATA.plan;
   const all=QS.flatMap(Q=>P[Q.q]);const c=statusCounts(all);
-  const spend=QS.reduce((a,Q)=>a+D[Q.q].ads.budget,0),pf=QS.reduce((a,Q)=>a+D[Q.q].ads.planfix_leads,0);
+  const spend=QS.reduce((a,Q)=>a+D[Q.q].ads.budget,0),pf=QS.reduce((a,Q)=>a+adLeadsQ(Q.q),0);
   const gconv=QS.reduce((a,Q)=>a+D[Q.q].seo.gconv,0);
   const sumMan=k=>{let s=0,n=0;QS.forEach(Q=>{const v=man(Q.q,k);if(v!=null){s+=v;n++}});return n?s:null};
   const ths=thsQ('Q4');const thsGain=thsQ('Q4')!=null&&thsQ('Q1')!=null&&hrAvg('Q1')!=null?thsQ('Q4')-thsQ('Q1'):sumMan('ths_gain'),asic=sumN(QS.map(Q=>asicQ(Q.q))),mql=sumQ(q=>leadTotal(q,'mql')),sql=sumQ(q=>leadTotal(q,'sql'));
   const kpis=[
     {label:'Задачи за год',src:'ПЛАН',value:c.done,valueText:fmt(c.done),plan:all.length,planText:fmt(all.length),pct:all.length?c.done/all.length*100:0,sub:`${NF.format(all.length?c.done/all.length*100:0)}% выполнено · перенесено ${c.moved}`},
     {label:'Рекламный бюджет',src:'ДАШБОРД',value:spend,valueText:fmt(spend,'usd'),plan:77000,planText:'$77–143,5 тыс.',pct:spend/77000*100,sub:'Годовой план контекст + LinkedIn: $77 000–143 500'},
-    {label:'Лиды Planfix · реклама',src:'ДАШБОРД',value:pf,valueText:fmt(pf),sub:`Средняя цена лида ${fmt(pf?spend/pf:null,'usd')}`},
+    {label:'Лиды из рекламы за год',src:'PLANFIX + КОНВ.',value:pf,valueText:fmt(pf),sub:`Средняя цена лида $${NF.format(Math.round(pf?spend/pf:0))}<br>`+AD_CH.map(([id,n])=>`${n.split(' ')[0]} ${fmt(sumN(QS.map(Q=>adLeads(Q.q,id))))}`).join(' · ')},
     {label:'Лиды из органики Google',src:D.Q4.seo.gconv_src==='metrika'?'МЕТРИКА':'ДАШБОРД',value:gconv,valueText:fmt(gconv),plan:1800,planText:fmt(1800),pct:gconv/1800*100,sub:D.Q4.seo.gconv_src==='metrika'?'Формы + мессенджеры из поиска Google (Метрика). Цель выполнена при падении визитов из Google с 8 827 до 2 449 за квартал: доля визитов с заявкой выросла с 4% в Q1 до 16% в Q4, из поиска остаётся более целевой трафик':'Цель SEO на 2026: 1 800 лидов Google',warn:D.Q4.seo.gconv_src!=='metrika'},
     {label:'Прирост TH/s за год',src:hrAvg('Q4')!=null?'ДАШБОРД':'ВРУЧНУЮ',value:thsGain,valueText:(thsGain>=0?'+':'')+fmt(thsGain),sub:ths!=null?`На конец Q4: ${fmt(ths)} TH/s`:'Сумма приростов по кварталам',edit:'Q4'},
     {label:'Лиды всего за год',src:'PLANFIX',value:sumMan('leads_total'),valueText:fmt(sumMan('leads_total')),sub:sumMan('leads_total')!=null?(sumMan('leads_hard')!=null?`Soft ${fmt(sumMan('leads_total')-sumMan('leads_hard'))} · Hard ${fmt(sumMan('leads_hard'))}<br>`:'')+'По кварталам: '+QS.map(Q=>Q.q+' '+fmt(man(Q.q,'leads_total'))).join(' · '):'Все каналы — из CRM по кварталам',edit:'Q4'},
@@ -1061,8 +1062,8 @@ function renderYear(){
     ${mk('Задачи выполнено, %',doneRate,'pct0','up')}
     ${mk('Рекламный бюджет',QS.map(Q=>D[Q.q].ads.budget),'usd','plan','Q1: только тестовые запуски на $1 453 (Google $953, A-ADS $365, Яндекс $112, LinkedIn $23), 8 лидов Planfix. Полноценная реклама не шла из-за блокировок',1)}
     ${mk('Хешрейт по сайту, ср. TH/s',QS.map(Q=>thsQ(Q.q)),null,'up',HR.byQ?'Источник Site из таблицы Mining dashboard':'Войдите, чтобы подтянуть хешрейт')}
-    ${mk('Лиды Planfix · реклама',QS.map(Q=>D[Q.q].ads.planfix_leads),null,'up',null,1)}
-    ${mk('Цена лида Planfix',QS.map(Q=>D[Q.q].ads.cpl_pf||null),'usd','down')}
+    ${mk('Лиды из рекламы',QS.map(Q=>adLeadsQ(Q.q)),null,'up',AD_LEADS_SRC,1)}
+    ${mk('Цена лида из рекламы',QS.map(Q=>adLeadsQ(Q.q)?D[Q.q].ads.budget/adLeadsQ(Q.q):null),'usd','down')}
     ${mk('Визиты сайта (GA4)',QS.map(Q=>D[Q.q].site.visits),null,'up',null,1)}
     ${mk('Пользователи из ИИ',QS.map(Q=>D[Q.q].ai.users),null,'up')}
     ${mk('Клики из Google (органика)',QS.map(Q=>D[Q.q].seo.gclicks),null,'up','Методика сбора в дашборде менялась между кварталами',1)}
@@ -1594,7 +1595,15 @@ document.addEventListener('change',e=>{const el=e.target.closest('[data-cin]');i
 /* Ключевые события GA4 без мусорного трафика PMax (Cross-network: Кения, Эфиопия, Венесуэла, 16.09–10.10). Проверено через GA4 API 24.12.2026. */
 const SITE_KE={Q1:{raw:111662,junk:102016,clean:9646,lead:330},Q2:{raw:9901,junk:1279,clean:8622,lead:568},Q3:{raw:104689,junk:94139,clean:10550,lead:842},Q4:{raw:101189,junk:98941,clean:2248,lead:462,to:'22.12.2026'}};
 const SITE_KE_NOTE=q=>{const k=SITE_KE[q];return `GA4 показывает ${NF.format(k.raw)} ключевых событий, из них ${NF.format(k.junk)} (${NF.format(k.junk/k.raw*100)}%) — мусорный трафик Performance Max (Cross-network) из Кении, Эфиопии и Венесуэлы 16.09–10.10: события firm_google, click_registration_fw и click_login_fw срабатывали при загрузке страницы /en/firmwares/google-site. Здесь — без этого трафика. Заявки и контакты: формы (generate_lead, Send_form_rack, Zapros_antminer_shanks, Form_Thanks_*), клики в Telegram и контакты отдела продаж, регистрация AMS.`};
+/* Лиды из рекламы: Google и A-ADS из Planfix (Google Q4: воронка прошивок по UTM 142 + HARD-воронка 15 = 157, выгрузка 24.12),
+   Яндекс и LinkedIn как конверсии: в Planfix они автоматически не поступают (Яндекс: скачивания прошивки с yandex-сайта без формы; LinkedIn: Lead Gen Forms). */
+const AD_LEADS_FIX={Q4:{google:157}};
+const AD_CH=[['google','Google Ads'],['yandex','Яндекс Директ'],['linkedin','LinkedIn Ads'],['aads','A-ADS']];
+function adLeads(q,id){if(AD_LEADS_FIX[q]&&AD_LEADS_FIX[q][id]!=null)return AD_LEADS_FIX[q][id];const x=((DATA.dash[q]||{})[id])||{};return +(id==='yandex'||id==='linkedin'?x.conversions:x.planfix_leads)||0}
+function adLeadsQ(q){return AD_CH.reduce((a,[id])=>a+adLeads(q,id),0)}
+const AD_LEADS_SRC='Google и A-ADS: лиды Planfix (Google вместе с HARD-воронкой). Яндекс и LinkedIn: конверсии, в Planfix они автоматически не поступают';
 function applyOverrides(){if(!DATA||!DATA.dash)return;QS.forEach(Q=>{const d=DATA.dash[Q.q];if(!d)return;
+  if(d.google)d.google.ad_leads=adLeads(Q.q,'google');
   if(SITE_KE[Q.q]&&d.site&&d.site.conv!=null&&!d.site.conv_clean){d.site.conv_raw=d.site.conv;d.site.conv=SITE_KE[Q.q].clean;d.site.lead_ev=SITE_KE[Q.q].lead;d.site.conv_clean=1}
   if(!d.seo)return;
   const g=man(Q.q,'seo_g_leads'),y=man(Q.q,'seo_y_leads');if(g!=null){d.seo.gconv=g;d.seo.gconv_src='metrika'}if(y!=null){d.seo.yleads=y;d.seo.yleads_src='metrika'}})}
