@@ -976,9 +976,7 @@ function renderQ4(){
       sub:`Цена лида из рекламы: $${NF.format(Math.round(Q4.ads.budget/adLeadsQ('Q4')))} ${deltaHTML(Q4.ads.budget/adLeadsQ('Q4'),Q3.ads.budget/adLeadsQ('Q3'),'down')}`},
     {label:'Задачи выполнены',src:'ПЛАН',value:done,valueText:fmt(done),plan:total,planText:fmt(total),pct:total?done/total*100:0,sub:`${total?NF.format(done/total*100):0}% · в работе ${c.prog} · перенесено ${c.moved}`}
   ];
-  const sumTxt=((NOTES.Q4||{}).summary)||'';const sumPrev=(sumTxt.split(/\n\s*\n/).map(x=>x.trim()).find(x=>/^Коротко/i.test(x))||sumTxt.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean)[1]||sumTxt).replace(/^Коротко:\s*/i,'').replace(/^./,c=>c.toUpperCase());
-  const sumFold=LS.get('bx_sum_fold',true);
-  let h=`<div class="sec" style="margin-top:0"><div class="card leads sum-card${sumFold?' folded':''}" id="sumCard"><div class="ch-top"><div class="ch-h" style="flex:1"><h3 class="onest">Итог квартала</h3><span class="tag">· главное за Q4 и решения на Q1 2027</span></div><button class="toggle sum-tg" type="button" data-sumfold aria-expanded="${!sumFold}">${sumFold?'Развернуть':'Свернуть'}</button></div>${sumPrev?`<p class="sum-prev" data-sumfold>${esc(sumPrev)}</p>`:''}<div class="sum-body">${notesHTML('Q4','summary','Итог квартала')}</div></div></div>`;
+  let h=sumCardHTML('Q4','Итог квартала','главное за Q4 и решения на Q1 2027','bx_sum_fold');
   h+=`<div class="grid g4">${kpis.map(kpiTile).join('')}</div>`;
   h+=leadsBlock('q4');
   h+=hashrateBlock('q4');
@@ -1037,6 +1035,13 @@ function channelCard(id){
     ${hasManual?`<button class="edit-link" data-edit="Q4" style="margin-top:10px">Ввести ручные показатели</button>`:''}
     ${notesHTML('Q4',id)}
   </div>`}
+
+/* сворачиваемый блок итогов */
+function sumCardHTML(q,title,tag,lsKey){
+  const txt=((NOTES[q]||{}).summary)||'';const paras=txt.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  const prev=(paras.find(x=>/^Коротко/i.test(x))||paras[1]||txt).replace(/^Коротко:\s*/i,'').replace(/^./,c=>c.toUpperCase());
+  const f=LS.get(lsKey,true);
+  return `<div class="sec" style="margin-top:0"><div class="card leads sum-card${f?' folded':''}" data-lskey="${lsKey}"><div class="ch-top"><div class="ch-h" style="flex:1"><h3 class="onest">${title}</h3><span class="tag">· ${tag}</span></div><button class="toggle sum-tg" type="button" data-sumfold aria-expanded="${!f}">${f?'Развернуть':'Свернуть'}</button></div>${prev?`<p class="sum-prev" data-sumfold>${esc(prev)}</p>`:''}<div class="sum-body">${notesHTML(q,'summary',title)}</div></div></div>`}
 function notesHTML(q,id,label){const v=((NOTES[q]||{})[id])||'';
   return `<div class="notes"><label for="n_${q}_${id}">${label||'Комментарий и результаты'}<span class="saved" id="ns_${q}_${id}">сохранено</span></label><textarea id="n_${q}_${id}" data-note="${q}|${id}" placeholder="Свободный текст: что сделано, выводы, договорённости…">${esc(v)}</textarea></div>`}
 
@@ -1078,7 +1083,8 @@ function renderYear(){
     {label:'Устройства в AMS за год',src:'ВРУЧНУЮ',value:(()=>{const a=man('Q4','ams_dev'),b=man('Q1','ams_dev');return a!=null&&b!=null?a-b:sumMan('ams_dev_gain')})(),valueText:(()=>{const a=man('Q4','ams_dev'),b=man('Q1','ams_dev');const v=a!=null&&b!=null?a-b:sumMan('ams_dev_gain');return v!=null?(v>=0?'+':'')+fmt(v):null})(),sub:man('Q4','ams_dev')!=null&&man('Q1','ams_dev')!=null?'Изменение с конца Q1. По кварталам: '+QS.map(Q=>Q.q+' '+fmt(man(Q.q,'ams_dev'))).join(' · '):'Сумма приростов по кварталам',edit:'Q4'},
     {label:'MQL / SQL за год',src:'ВРУЧНУЮ',value:mql,valueText:mql!=null?fmt(mql)+' / '+fmt(sql):null,sub:asic!=null?`ASIC в AMS: ${asic>=0?'+':''}${fmt(asic)}`:'Сумма по кварталам из CRM',edit:'Q4'}
   ];
-  let h=`<div class="grid g4">${kpis.map(kpiTile).join('')}</div>`;
+  let h=sumCardHTML('Y','Итог года','главное за 2026 и с чем идём в 2027','bx_sum_fold_y');
+  h+=`<div class="grid g4">${kpis.map(kpiTile).join('')}</div>`;
   h+=leadsBlock('year');
   h+=hashrateBlock('year');
   h+=aiBlock('year');
@@ -1666,7 +1672,7 @@ document.addEventListener('toggle',()=>autoNotes(document),true);
 function markClamps(root){requestAnimationFrame(()=>root.querySelectorAll('.tl:not(.hide) em.clamp:not(.open)').forEach(em=>{const b=em.nextElementSibling;if(b&&b.hasAttribute('data-more'))b.hidden=em.scrollHeight<=em.clientHeight+2}))}
 addEventListener('resize',()=>markClamps(document));
 document.addEventListener('click',e=>{
-  const sf=e.target.closest('[data-sumfold]');if(sf){const c=document.getElementById('sumCard');const f=c.classList.toggle('folded');LS.set('bx_sum_fold',f);const b=c.querySelector('.sum-tg');b.textContent=f?'Развернуть':'Свернуть';b.setAttribute('aria-expanded',!f);if(!f)c.querySelectorAll('textarea').forEach(fitTa);return}
+  const sf=e.target.closest('[data-sumfold]');if(sf){const c=sf.closest('.sum-card');const f=c.classList.toggle('folded');LS.set(c.dataset.lskey,f);const b=c.querySelector('.sum-tg');b.textContent=f?'Развернуть':'Свернуть';b.setAttribute('aria-expanded',!f);if(!f)c.querySelectorAll('textarea').forEach(fitTa);return}
   const t=e.target.closest('[data-toggle]');if(t){const id=t.dataset.toggle,el=document.getElementById(id);el.classList.toggle('hide');OPEN[id]=!el.classList.contains('hide');t.textContent=(OPEN[id]?'Скрыть':'Показать')+t.textContent.replace(/^(Показать|Скрыть)/,'');markClamps(el);return}
   const fl=e.target.closest('[data-filter]');if(fl){const [id,g]=fl.dataset.filter.split('|');FILTERS[id]=FILTERS[id]===g?null:g;OPEN[id]=true;render();return}
   const cp=e.target.closest('[data-camp]');if(cp){openCamp(cp.dataset.camp);return}
