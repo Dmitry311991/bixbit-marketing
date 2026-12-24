@@ -801,30 +801,32 @@ function ringSVG(p,c,o){const S=o.size||96,T=o.thick||10,r=(S-T)/2,C=2*Math.PI*r
 function adsCharts(){
   const D=DATA.dash,CH=[['google','Google Ads','var(--s1)'],['yandex','Яндекс Директ','var(--s2)'],['linkedin','LinkedIn Ads','var(--s3)'],['aads','A-ADS','var(--s4)']];
   const g=(q,id,k)=>{const x=(D[q]||{})[id]||{};return x[k]!=null?+x[k]:0};
-  const rows=CH.map(([id,n,c])=>({id,n,c,b4:g('Q4',id,'budget'),b3:g('Q3',id,'budget'),l4:g('Q4',id,'planfix_leads'),l3:g('Q3',id,'planfix_leads'),plan:BUDGET_Q4[id]||0}));
+  const rows=CH.map(([id,n,c])=>({id,n,c,b4:g('Q4',id,'budget'),b3:g('Q3',id,'budget'),l4:g('Q4',id,id==='linkedin'?'conversions':'planfix_leads'),l3:g('Q3',id,id==='linkedin'?'conversions':'planfix_leads'),plan:BUDGET_Q4[id]||0}));
+  rows.forEach(r=>{r.n2=r.id==='linkedin'?r.n+' (Lead Gen Forms)':r.n});
   const B=rows.reduce((a,r)=>a+r.b4,0),L=rows.reduce((a,r)=>a+r.l4,0),L3=rows.reduce((a,r)=>a+r.l3,0),P=rows.reduce((a,r)=>a+r.plan,0);
   const u0=v=>'$'+NF.format(Math.round(v)),pct=v=>NF.format(v)+'%';
   const inner=(big,small)=>`<text x="50%" y="46%" text-anchor="middle" class="dn-big">${big}</text><text x="50%" y="60%" text-anchor="middle" class="dn-sm">${small}</text>`;
   const leg=(items)=>`<ul class="dn-leg">${items.map(x=>`<li><i style="background:${x.c}"></i><span class="dn-ln">${x.n}</span><b class="num">${x.a}</b><span class="dn-lp num">${x.b}</span></li>`).join('')}</ul>`;
   const card=(title,body,take)=>`<div class="card cx"><h3 class="onest">${title}</h3><div class="cx-body">${body}</div>${take?`<p class="cx-take">${take}</p>`:''}</div>`;
+  const leadMan=k=>{const a=man('Q4',k),b=man('Q4',k.replace('mql_','sql_'));return a==null?null:a+(b||0)};
   const top=rows.slice().sort((a,b)=>b.l4-a.l4)[0];
   const gapR=rows.map(r=>({r,d:(B?r.b4/B:0)-(L?r.l4/L:0)})).sort((a,b)=>b.d-a.d)[0].r;
   /* 1. бюджет */
   const c1=`<div class="dn-wrap">${donutSVG(rows.map(r=>({v:r.b4,c:r.c,tt:`<b>${r.n}</b><br>${u0(r.b4)} · ${pct(B?r.b4/B*100:0)} бюджета`})),{inner:inner(u0(B),'бюджет Q4'),aria:'Бюджет Q4 по каналам'})}${leg(rows.map(r=>({c:r.c,n:r.n,a:u0(r.b4),b:pct(B?r.b4/B*100:0)})))}</div>`;
   /* 2. лиды */
-  const c2=`<div class="dn-wrap">${donutSVG(rows.map(r=>({v:r.l4,c:r.c,tt:`<b>${r.n}</b><br>${fmt(r.l4)} лидов · ${pct(L?r.l4/L*100:0)}`})),{inner:inner(fmt(L),'лидов Planfix'),aria:'Лиды Planfix Q4 по каналам'})}${leg(rows.map(r=>({c:r.c,n:r.n,a:fmt(r.l4),b:pct(L?r.l4/L*100:0)})))}</div>`;
+  const c2=`<div class="dn-wrap">${donutSVG(rows.map(r=>({v:r.l4,c:r.c,tt:`<b>${r.n2}</b><br>${fmt(r.l4)} лидов · ${pct(L?r.l4/L*100:0)}${r.id==='linkedin'?'<br>MQL '+fmt(leadMan('mql_linkedin'))+', в Planfix автоматически не поступают':''}`})),{inner:inner(fmt(L),'лидов'),aria:'Лиды Q4 по каналам'})}${leg(rows.map(r=>({c:r.c,n:r.n,a:fmt(r.l4),b:pct(L?r.l4/L*100:0)})))}</div>`;
   /* 3. выполнение плана бюджета */
   const c3=`<div class="rg-grid">${rows.filter(r=>r.plan).map(r=>{const pp=r.b4/r.plan*100;return `<div class="rg">${ringSVG(pp,r.c,{tt:`<b>${r.n}</b><br>${u0(r.b4)} из ${u0(r.plan)}`,aria:r.n+' '+pct(pp)})}<div class="rg-n">${r.n}</div><div class="rg-v num">${u0(r.b4)} из ${u0(r.plan)}</div></div>`}).join('')}</div>`;
   const over=rows.filter(r=>r.plan&&r.b4>r.plan*1.1);
   /* 4. лиды Q3 (внутри) и Q4 (снаружи) */
-  const S=180,inn=donutSVG(rows.map(r=>({v:r.l3,c:r.c,tt:`<b>${r.n}</b><br>Q3: ${fmt(r.l3)} лидов`})),{size:112,thick:18});
-  const c4=`<div class="dn-wrap"><div class="dn-stack">${donutSVG(rows.map(r=>({v:r.l4,c:r.c,tt:`<b>${r.n}</b><br>Q4: ${fmt(r.l4)} лидов (Q3: ${fmt(r.l3)})`})),{size:S,thick:22,aria:'Лиды Q3 и Q4'})}<div class="dn-in">${inn}</div></div>
+  const S=180,inn=donutSVG(rows.map(r=>({v:r.l3,c:r.c,tt:`<b>${r.n2}</b><br>Q3: ${fmt(r.l3)} лидов`})),{size:112,thick:18});
+  const c4=`<div class="dn-wrap"><div class="dn-stack">${donutSVG(rows.map(r=>({v:r.l4,c:r.c,tt:`<b>${r.n2}</b><br>Q4: ${fmt(r.l4)} лидов (Q3: ${fmt(r.l3)})`})),{size:S,thick:22,aria:'Лиды Q3 и Q4'})}<div class="dn-in">${inn}</div></div>
     <ul class="dn-leg dn-leg2"><li class="dn-hd"><span></span><span class="dn-ln"></span><b>Q3</b><b>Q4</b></li>${rows.map(r=>`<li><i style="background:${r.c}"></i><span class="dn-ln">${r.n}</span><span class="dn-lp num">${fmt(r.l3)}</span><b class="num">${fmt(r.l4)}</b></li>`).join('')}<li class="dn-hd"><span></span><span class="dn-ln">Всего</span><span class="dn-lp num">${fmt(L3)}</span><b class="num">${fmt(L)}</b></li></ul></div>`;
-  return `<div class="sec"><div class="sec-h"><h2>Реклама в цифрах: Q4</h2><p>Главное по платным каналам. Наведите на сектор, чтобы увидеть точные значения. Данные дашборда${D._at?' по '+ruDate(D._at).slice(0,10):''}.</p></div><div class="grid g2 cx-grid">
-    ${card('Куда ушёл бюджет',c1,`Google получил ${pct(B?rows[0].b4/B*100:0)} бюджета, ${gapR.n} ${pct(B?gapR.b4/B*100:0)}.`)}
-    ${card('Откуда лиды Planfix',c2,`${top.n} дал ${pct(L?top.l4/L*100:0)} лидов при ${pct(B?top.b4/B*100:0)} бюджета. ${gapR.n}: ${pct(B?gapR.b4/B*100:0)} бюджета и ${pct(L?gapR.l4/L*100:0)} лидов.`)}
+  return `<div class="sec"><div class="sec-h"><h2>Реклама в цифрах: Q4</h2><p>Главное по платным каналам. Лиды Google, Яндекса и A-ADS из Planfix (с меткой кампании), LinkedIn из Lead Gen Forms: в Planfix они автоматически не поступают. Наведите на сектор, чтобы увидеть точные значения. Данные дашборда${D._at?' по '+ruDate(D._at).slice(0,10):''}.</p></div><div class="grid g2 cx-grid">
+    ${card('Куда ушёл бюджет',c1,(()=>{const t=rows.slice().sort((a,b)=>b.b4-a.b4);return `${t[0].n} получил ${pct(B?t[0].b4/B*100:0)} бюджета, ${t[1].n} ${pct(B?t[1].b4/B*100:0)}.`})())}
+    ${card('Откуда лиды',c2,`${top.n} дал ${pct(L?top.l4/L*100:0)} лидов при ${pct(B?top.b4/B*100:0)} бюджета. ${gapR.n}: ${pct(B?gapR.b4/B*100:0)} бюджета и ${pct(L?gapR.l4/L*100:0)} лидов.${(()=>{const li=rows.find(r=>r.id==='linkedin'),m=leadMan('mql_linkedin');return li&&li.l4&&m!=null?` LinkedIn: ${fmt(li.l4)} лид из форм, но MQL из них ${fmt(m)}.`:''})()}`)}
     ${card('Выполнение плана по бюджету',c3,`Потрачено ${u0(B)} из ${u0(P)} (${pct(B/P*100)} плана).${over.length?' Выше плана: '+over.map(r=>`${r.n} ${pct(r.b4/r.plan*100)}`).join(', ')+'.':''}`)}
-    ${card('Лиды Planfix: Q3 и Q4',c4,`Внутреннее кольцо Q3, внешнее Q4. Всего ${fmt(L)} лидов против ${fmt(L3)} в Q3 (${L3?(L>=L3?'+':'')+NF.format((L-L3)/L3*100)+'%':'—'}). Средняя цена лида ${u0(L?B/L:0)}.`)}
+    ${card('Лиды: Q3 и Q4',c4,`Внутреннее кольцо Q3, внешнее Q4. Всего ${fmt(L)} лидов против ${fmt(L3)} в Q3 (${L3?(L>=L3?'+':'')+NF.format((L-L3)/L3*100)+'%':'—'}). Средняя цена лида ${u0(L?B/L:0)}.`)}
   </div></div>`}
 
 /* ═══════════════ ХЕШРЕЙТ ПРОШИВОК С САЙТА (Website · WM + AM) ═══════════════ */
