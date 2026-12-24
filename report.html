@@ -401,6 +401,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .rg .dn-sm{font-size:10px}
 .rg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center}.rg .dn{margin:0 auto 6px}.rg-n{font-size:13px}.rg-v{font-size:11px;color:var(--muted)}
 @media(max-width:640px){.rg-grid{grid-template-columns:repeat(2,1fr)}.dn-wrap{justify-content:center}}
+.ac-t td{vertical-align:middle}.ac-t td:first-child{white-space:normal;min-width:130px;max-width:190px}.ac-c{display:flex;align-items:center;justify-content:flex-end;gap:8px}.ac-b{display:block;height:8px;border-radius:0 4px 4px 0;min-width:2px;max-width:90px;flex:none}.ac-c{position:relative}.ac-t td .ac-c .ac-b{width:auto}
 </style>
 </head>
 <body>
@@ -829,6 +830,34 @@ function adsCharts(){
     ${card('Лиды: Q3 и Q4',c4,`Внутреннее кольцо Q3, внешнее Q4. Всего ${fmt(L)} лидов против ${fmt(L3)} в Q3 (${L3?(L>=L3?'+':'')+NF.format((L-L3)/L3*100)+'%':'—'}). Средняя цена лида ${u0(L?B/L:0)}.`)}
   </div></div>`}
 
+
+/* ═══════════════ ДЕЙСТВИЯ ПОЛЬЗОВАТЕЛЕЙ ПО НАПРАВЛЕНИЯМ (Q4) ═══════════════ */
+const ACTIONS_Q4={period:'1.10–22.12.2026',
+  cols:[['dl','Скачали файл с сайта','Метрика, цель «Скачивание любого файла»'],['req','Запросили прошивку через форму','Planfix, заявки с продуктом «Прошивка»'],['partner','Запросы на партнёрство','лист MQL/SQL: партнёры и потенциальные'],['msg','Перешли в мессенджер','Метрика, цель «Переход в мессенджер»']],
+  rows:[{n:'LinkedIn',dl:0,req:0,partner:'0',msg:2},
+        {n:'Google Ads',dl:62,req:142,partner:'1 потенц.',msg:767},
+        {n:'Яндекс Директ',dl:200,req:23,partner:'0',msg:28},
+        {n:'Сайт',dl:654,req:723,partner:'4',msg:250,sub:'органика, прямые заходы, ссылки'},
+        {n:'Прочее',dl:22,req:32,partner:'3 + 1 потенц.',msg:8,sub:'A-ADS и другая реклама, ChatGPT, баннер, BCL2026'}],
+  tot:{dl:938,req:920,partner:'7 + 2 потенц.',msg:1055},direct:19};
+function actionsBlock(){const A=ACTIONS_Q4;
+  const mx=k=>Math.max(...A.rows.map(r=>+r[k]||0),1);
+  const cell=(r,k,c)=>{const v=r[k];if(typeof v==='string')return `<td class="num">${esc(v)}</td>`;return `<td class="num"><div class="ac-c"><span class="ac-b" style="width:${v/mx(k)*100}%;background:${c}"></span><b>${fmt(v)}</b></div></td>`};
+  const cols=['var(--s1)','var(--s3)',null,'var(--s2)'];
+  return `<div class="sec"><div class="card leads"><div class="ch-top"><div class="ch-h" style="flex:1"><h3 class="onest">Что делают пользователи: скачивания, запросы, партнёрства, мессенджеры</h3><span class="tag">· Q4, ${A.period}</span></div></div>
+    <div class="ch-sub">Метрика: модель «последний значимый переход», число срабатываний цели. «Сайт» = всё, кроме рекламы: органика Google и Яндекса, прямые заходы, ссылки с других сайтов.</div>
+    <div class="tw"><table class="qt ac-t"><thead><tr><th>Направление</th>${A.cols.map(c=>`<th data-tt="${esc(c[2])}">${c[1]}</th>`).join('')}</tr></thead><tbody>
+      ${A.rows.map(r=>`<tr><td>${r.n}${r.sub?`<div class="kpi-s">${r.sub}</div>`:''}</td>${A.cols.map((c,i)=>cell(r,c[0],cols[i])).join('')}</tr>`).join('')}
+      <tr class="tot"><td>Всего</td>${A.cols.map(c=>`<td class="num"><b>${typeof A.tot[c[0]]==='string'?esc(A.tot[c[0]]):fmt(A.tot[c[0]])}</b></td>`).join('')}</tr></tbody></table></div>
+    <p class="cx-take" style="margin-top:12px">Ещё ${fmt(A.direct)} человек написали в личные сообщения (Direct message в Planfix), к рекламному каналу они не привязаны.</p>
+    <ul class="hr-c" style="margin-top:8px">
+      <li>Яндекс Директ: 200 скачиваний по цели «любой файл», 141 клик «Скачать» на yandex-сайте, в кабинете Директа 120 конверсий. В отчёте лидами Яндекса считаем 120.</li>
+      <li>Google Ads: 767 переходов в мессенджер, в основном Венесуэла и Кения: клиенты пишут в WhatsApp, а не заполняют форму. В Planfix через форму пришло 142 заявки.</li>
+      <li>Партнёры с сайта: сервис-центр «Компас», YDM Group, партнёр из Ирана и из России. Потенциальный партнёр из Google: Palash Jain, Индонезия, около 750 устройств. Конференция BCL2026: Pushminer, Headframe, Asicminerplace и потенциальный Intermine Solutions.</li>
+      <li>Цель «Скачивание любого файла» считает все файлы, не только прошивку. Отдельная цель на скачивание прошивки после переезда на CMS не работает. Ещё 138 заявок с сайта пришли в Planfix без продукта и в таблицу не вошли.</li>
+    </ul>
+  </div></div>`}
+
 /* ═══════════════ ХЕШРЕЙТ ПРОШИВОК С САЙТА (Website · WM + AM) ═══════════════ */
 function hashrateBlock(mode){
   const isY=mode==='year',S=HR.byQ,A=HR.all;
@@ -953,6 +982,7 @@ function renderQ4(){
   h+=hashrateBlock('q4');
   h+=aiBlock('q4');
   h+=adsCharts();
+  h+=actionsBlock();
   /* каналы */
   h+=`<div class="sec"><div class="sec-h"><h2>Каналы: план и факт Q4</h2><p>План — из «План 2026 · Ожидаемый результат Q4». Сравнение — с Q3 по данным дашборда.</p></div><div class="grid g2 ch-grid">`;
   ['google','yandex','linkedin','aads','seo','ai','site'].forEach(id=>{h+=channelCard(id)});
