@@ -371,6 +371,20 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @media (max-width:480px){#cmPanel{width:100vw}}
 .hr-c{margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--text)}.hr-c li{margin:3px 0}.hr-web .qt tr.tot td{font-weight:600}
 .mt td.q3c{color:var(--muted)}
+.cx{padding:18px 20px}.cx h3{font-size:16px;margin:0 0 6px;display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.cx-leg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-bottom:10px}.cx-leg span{display:inline-flex;align-items:center;gap:6px}
+.cx-leg i{display:inline-block;width:10px;height:10px;border-radius:2px}.cx-leg i.cx-q4{background:var(--bar-hl)}.cx-leg i.cx-q3{background:var(--neu)}.cx-leg i.cx-plan-s{width:2px;height:12px;background:var(--text);border-radius:0}
+.cx-item{margin:0 0 12px}.cx-n{font-size:13px;margin-bottom:4px}
+.cx-row{display:flex;align-items:center;gap:10px;margin:3px 0}
+.cx-track{position:relative;flex:1;height:10px;background:var(--bar-track);border-radius:4px}
+.cx-track>span{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;cursor:default}
+.cx-track>span.cx-q4{background:var(--bar-hl)}.cx-track>span.cx-q3{background:var(--neu)}
+.cx-track>span.cx-over{background:repeating-linear-gradient(45deg,var(--bar-hl) 0 6px,var(--err) 6px 9px)}
+.cx-track>span.cx-cut{background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(255,255,255,.55) 5px 8px)}
+.cx-plan{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--text);z-index:2;margin-left:-1px}
+.cx-v{min-width:120px;font-size:12px;color:var(--text);white-space:nowrap}.cx-v small{color:var(--muted);font-size:11px}
+.cx-take{margin:6px 0 0;padding-top:10px;border-top:1px solid var(--border);font-size:13px;line-height:1.5;color:var(--text)}
+@media(max-width:640px){.cx-v{min-width:0}.cx-v small{display:block}}
 </style>
 </head>
 <body>
@@ -758,6 +772,43 @@ function leadsBlock(mode){
   </div></div>`}
 
 
+
+
+/* ═══════════════ ДИАГРАММЫ ПО РЕКЛАМЕ (Q4) ═══════════════ */
+function adsCharts(){
+  const D=DATA.dash,CH=[['google','Google Ads'],['yandex','Яндекс Директ'],['linkedin','LinkedIn Ads'],['aads','A-ADS']];
+  const g=(q,id,k)=>{const x=(D[q]||{})[id]||{};return x[k]!=null?+x[k]:null};
+  const rows=CH.map(([id,n])=>({id,n,b4:g('Q4',id,'budget')||0,b3:g('Q3',id,'budget')||0,l4:g('Q4',id,'planfix_leads')||0,l3:g('Q3',id,'planfix_leads')||0,plan:BUDGET_Q4[id]||0}));
+  rows.forEach(r=>{r.c4=r.l4?r.b4/r.l4:null;r.c3=r.l3?r.b3/r.l3:null});
+  const B=rows.reduce((a,r)=>a+r.b4,0),L=rows.reduce((a,r)=>a+r.l4,0),L3=rows.reduce((a,r)=>a+r.l3,0),P=rows.reduce((a,r)=>a+r.plan,0);
+  const usd=v=>fmt(v,'usd'),pct=v=>NF.format(v)+'%';
+  const bar=(w,cls,tt,lab)=>`<div class="cx-row"><div class="cx-track"><span class="${cls}" style="width:${Math.max(w>0?1.5:0,Math.min(100,w))}%" data-tt="${tt}"></span></div><span class="cx-v num">${lab}</span></div>`;
+  const card=(title,legend,body,take)=>`<div class="card cx"><h3 class="onest">${title}</h3>${legend?`<div class="cx-leg">${legend}</div>`:''}<div class="cx-body">${body}</div>${take?`<p class="cx-take">${take}</p>`:''}</div>`;
+  const sw=(cls,l)=>`<span><i class="${cls}"></i>${l}</span>`;
+  /* 1. бюджет: факт и план */
+  const m1=Math.max(...rows.map(r=>Math.max(r.b4,r.plan)),1);
+  const c1=rows.map(r=>`<div class="cx-item"><div class="cx-n">${r.n}</div><div class="cx-row"><div class="cx-track">${r.plan?`<em class="cx-plan" style="left:${r.plan/m1*100}%" data-tt="План Q4: ${usd(r.plan)}"></em>`:''}<span class="cx-q4${r.plan&&r.b4>r.plan*1.1?' cx-over':''}" style="width:${Math.max(1.5,r.b4/m1*100)}%" data-tt="<b>${r.n}</b><br>Факт Q4: ${usd(r.b4)}<br>План Q4: ${usd(r.plan)}"></span></div><span class="cx-v num">${usd(r.b4)}${r.plan?` <small>из ${usd(r.plan)} · ${pct(r.b4/r.plan*100)}</small>`:''}</span></div></div>`).join('');
+  const over=rows.filter(r=>r.plan&&r.b4>r.plan*1.1);
+  /* 2. лиды Planfix Q3 и Q4 */
+  const m2=Math.max(...rows.map(r=>Math.max(r.l3,r.l4)),1);
+  const c2=rows.map(r=>`<div class="cx-item"><div class="cx-n">${r.n}</div>${bar(r.l3/m2*100,'cx-q3',`<b>${r.n}</b><br>Q3: ${fmt(r.l3)} лидов`,fmt(r.l3))}${bar(r.l4/m2*100,'cx-q4',`<b>${r.n}</b><br>Q4: ${fmt(r.l4)} лидов`,fmt(r.l4))}</div>`).join('');
+  /* 3. цена лида Planfix */
+  const cs=rows.flatMap(r=>[r.c3,r.c4]).filter(v=>v!=null).sort((a,b)=>a-b);
+  const m3=cs.length>3?cs[Math.floor(cs.length*0.7)]*1.3:(cs[cs.length-1]||1);const u0=v=>'$'+NF.format(Math.round(v));
+  const cb=(v,cls,tt)=>v==null?`<div class="cx-row"><div class="cx-track"></div><span class="cx-v num">нет лидов</span></div>`:`<div class="cx-row"><div class="cx-track"><span class="${cls}${v>m3?' cx-cut':''}" style="width:${Math.max(1.5,Math.min(100,v/m3*100))}%" data-tt="${tt}"></span></div><span class="cx-v num">${u0(v)}</span></div>`;
+  const c3=rows.map(r=>`<div class="cx-item"><div class="cx-n">${r.n}</div>${cb(r.c3,'cx-q3',`<b>${r.n}</b><br>Q3: ${r.c3!=null?u0(r.c3):'—'} за лид (${usd(r.b3)} / ${fmt(r.l3)})`)}${cb(r.c4,'cx-q4',`<b>${r.n}</b><br>Q4: ${r.c4!=null?u0(r.c4):'—'} за лид (${usd(r.b4)} / ${fmt(r.l4)})`)}</div>`).join('');
+  const best=rows.filter(r=>r.c4!=null&&r.l4>=3).sort((a,b)=>a.c4-b.c4)[0];
+  /* 4. доля бюджета и лидов */
+  const c4=rows.map(r=>{const sb=B?r.b4/B*100:0,sl=L?r.l4/L*100:0;return `<div class="cx-item"><div class="cx-n">${r.n}</div>${bar(sb,'cx-q3',`<b>${r.n}</b><br>Доля бюджета: ${pct(sb)} (${usd(r.b4)})`,pct(sb))}${bar(sl,'cx-q4',`<b>${r.n}</b><br>Доля лидов Planfix: ${pct(sl)} (${fmt(r.l4)})`,pct(sl))}</div>`}).join('');
+  const gap=rows.map(r=>({r,d:(B?r.b4/B*100:0)-(L?r.l4/L*100:0)})).sort((a,b)=>b.d-a.d)[0];
+  const top=rows.slice().sort((a,b)=>b.l4-a.l4)[0];
+  return `<div class="sec"><div class="sec-h"><h2>Реклама в цифрах: Q4</h2><p>Главное по платным каналам на одном экране. Наведите на столбец, чтобы увидеть точные значения. Данные дашборда${D._at?' по '+ruDate(D._at).slice(0,10):''}.</p></div><div class="grid g2 cx-grid">
+    ${card('Бюджет: факт и план',sw('cx-q4','Факт Q4')+sw('cx-plan-s','План Q4'),c1,`Потрачено ${usd(B)} из ${usd(P)} (${pct(B/P*100)} плана).${over.length?' Выше плана: '+over.map(r=>`${r.n} ${pct(r.b4/r.plan*100)}`).join(', ')+'.':''}`)}
+    ${card('Лиды Planfix: Q3 и Q4',sw('cx-q3','Q3')+sw('cx-q4','Q4'),c2,`Всего ${fmt(L)} лидов против ${fmt(L3)} в Q3 (${L3?(L>=L3?'+':'')+NF.format((L-L3)/L3*100)+'%':'—'}). Больше всего даёт ${top.n}: ${fmt(top.l4)}.`)}
+    ${card('Цена лида Planfix',sw('cx-q3','Q3')+sw('cx-q4','Q4')+'<span>чем короче, тем лучше</span>',c3,best?`Дешевле всего лид из ${best.n}: ${u0(best.c4)}. Средняя цена ${u0(L?B/L:0)}.${rows.some(r=>(r.c4||0)>m3||(r.c3||0)>m3)?' Столбцы со штриховкой обрезаны, цена выше шкалы.':''}`:'')}
+    ${card('Доля в бюджете и в лидах',sw('cx-q3','Доля бюджета')+sw('cx-q4','Доля лидов Planfix'),c4,gap&&gap.d>5?`${gap.r.n}: ${pct(B?gap.r.b4/B*100:0)} бюджета и ${pct(L?gap.r.l4/L*100:0)} лидов. ${top.n}: ${pct(B?top.b4/B*100:0)} бюджета и ${pct(L?top.l4/L*100:0)} лидов.`:'')}
+  </div></div>`}
+
 /* ═══════════════ ХЕШРЕЙТ ПРОШИВОК С САЙТА (Website · WM + AM) ═══════════════ */
 function hashrateBlock(mode){
   const isY=mode==='year',S=HR.byQ,A=HR.all;
@@ -881,6 +932,7 @@ function renderQ4(){
   h+=leadsBlock('q4');
   h+=hashrateBlock('q4');
   h+=aiBlock('q4');
+  h+=adsCharts();
   /* каналы */
   h+=`<div class="sec"><div class="sec-h"><h2>Каналы: план и факт Q4</h2><p>План — из «План 2026 · Ожидаемый результат Q4». Сравнение — с Q3 по данным дашборда.</p></div><div class="grid g2 ch-grid">`;
   ['google','yandex','linkedin','aads','seo','ai','site'].forEach(id=>{h+=channelCard(id)});
