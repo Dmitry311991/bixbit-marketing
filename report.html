@@ -762,11 +762,11 @@ function hashrateBlock(mode){
   const isY=mode==='year',S=HR.byQ,A=HR.all;
   const head=`<div class="ch-top"><div class="ch-h" style="flex:1"><h3 class="onest">Хешрейт прошивок с сайта${isY?' за 2026 год':': Q4'}</h3><span class="tag">· WM + AM · дашборд</span></div></div>`;
   if(!S||!S.Q4||!S.Q3)return `<div class="sec"><div class="card leads hr-web">${head}<p class="ai-empty" style="margin:6px 0 0">${HR.loading?'Загружаю хешрейт из дашборда…':(HR.err?esc(HR.err):'Войдите, чтобы подтянуть хешрейт из дашборда.')}</p></div></div>`;
-  const R=Math.round,sg=v=>(v>=0?'+':'')+NF.format(R(v)),pc=(a,b)=>b?(a-b>=0?'+':'')+NF.format((a-b)/b*100)+'%':'—';
+  const R=Math.round,sg=v=>(v>=0?'+':'')+NF.format(R(v)),pc=(a,b)=>b>=50?(a-b>=0?'+':'')+NF.format((a-b)/b*100)+'%':'—';
   const ms=S.Q4.models||[],isWM=m=>/^M/.test(m);
   const wm=q=>q&&q.m?q.m.reduce((x,v,i)=>x+(isWM(ms[i])?v:0),0):null,am=q=>q&&q.m?q.m.reduce((x,v,i)=>x+(isWM(ms[i])?0:v),0):null;
   const tot=q=>q?q.avg:null,shr=q=>A&&A[q]&&S[q]?NF.format(S[q].avg/A[q].avg*100)+'%':'—';
-  const modDelta=(a,b)=>ms.map((m,i)=>({m,d:(S[a].m[i]||0)-(S[b].m[i]||0)})).filter(x=>Math.abs(x.d)>=1).sort((x,y)=>y.d-x.d);
+  const modDelta=(a,b)=>ms.map((m,i)=>({m,d:(S[a].m[i]||0)-(S[b].m[i]||0)})).filter(x=>Math.abs(x.d)>=20).sort((x,y)=>y.d-x.d);
   const fmtM=l=>l.map(x=>`${x.m} ${sg(x.d)}`).join(', ');
   let tbl,concl;
   if(!isY){
@@ -774,7 +774,7 @@ function hashrateBlock(mode){
     const ra=A&&A.Q3&&A.Q4?`<tr><td>Весь хешрейт, все источники</td><td class="num">${fmt(R(A.Q3.avg))}</td><td class="num">${fmt(R(A.Q4.avg))}</td><td class="num">${sg(A.Q4.avg-A.Q3.avg)}</td><td class="num">${pc(A.Q4.avg,A.Q3.avg)}</td></tr><tr><td>Доля сайта</td><td class="num">${shr('Q3')}</td><td class="num">${shr('Q4')}</td><td></td><td></td></tr>`:'';
     tbl=`<table class="qt"><thead><tr><th>TH/s, среднее за квартал</th><th>Q3</th><th>Q4</th><th>Рост</th><th>Рост, %</th></tr></thead><tbody>${r('Whatsminer (WM)',wm)}${r('Antminer (AM)',am)}${r('Всего с сайта',tot,1)}${ra}
       <tr><td>Устройств на конец квартала</td><td class="num">${fmt(R(S.Q3.devEnd))}</td><td class="num">${fmt(R(S.Q4.devEnd))}</td><td class="num">${sg(S.Q4.devEnd-S.Q3.devEnd)}</td><td class="num">${pc(S.Q4.devEnd,S.Q3.devEnd)}</td></tr></tbody></table>`;
-    const md=modDelta('Q4','Q3'),up=md.filter(x=>x.d>0&&isWM(x.m)),dn=md.filter(x=>x.d<0);
+    const md=modDelta('Q4','Q3'),up=md.filter(x=>x.d>0&&isWM(x.m)),dn=md.filter(x=>x.d<0).reverse();
     concl=`<ul class="hr-c">
       <li>Хешрейт прошивок с сайта вырос на ${pc(S.Q4.avg,S.Q3.avg).replace('+','')} к Q3 (${sg(S.Q4.avg-S.Q3.avg)} TH/s)${A&&A.Q4&&A.Q3?`, а весь хешрейт на ${pc(A.Q4.avg,A.Q3.avg).replace('+','')}. Сайт теперь даёт ${shr('Q4')} всего хешрейта против ${shr('Q3')} в Q3`:''}.</li>
       <li>План Q4: средний хешрейт ${fmt(R(S.Q4.avg))} из ${fmt(KPI_Q4.ths)} TH/s (${NF.format(S.Q4.avg/KPI_Q4.ths*100)}%), прирост ${sg(S.Q4.avg-S.Q3.avg)} из +${fmt(KPI_Q4.ths_gain)} (${NF.format((S.Q4.avg-S.Q3.avg)/KPI_Q4.ths_gain*100)}%).</li>
@@ -791,7 +791,7 @@ function hashrateBlock(mode){
     const ra=A&&A.Q1&&A.Q4?`<tr><td>Весь хешрейт, все источники</td>${QS.map(Q=>`<td class="num">${A[Q.q]?fmt(R(A[Q.q].avg)):'—'}</td>`).join('')}<td class="num">${fmt(R(QS.reduce((x,Q)=>x+(A[Q.q]?A[Q.q].avg:0),0)/4))}</td><td class="num">${sg(A.Q4.avg-A.Q1.avg)} (${pc(A.Q4.avg,A.Q1.avg)})</td></tr><tr><td>Доля сайта</td>${QS.map(Q=>`<td class="num">${shr(Q.q)}</td>`).join('')}<td></td><td></td></tr>`:'';
     tbl=`<table class="qt"><thead><tr><th>TH/s, среднее за квартал</th>${QS.map(Q=>`<th>${Q.q}</th>`).join('')}<th>Среднее за год</th><th>Q4 к Q1</th></tr></thead><tbody>${r('Whatsminer (WM)',wm)}${r('Antminer (AM)',am)}${r('Всего с сайта',tot,1)}${ra}
       <tr><td>Устройств на конец квартала</td>${QS.map(Q=>`<td class="num">${S[Q.q]?fmt(R(S[Q.q].devEnd)):'—'}</td>`).join('')}<td></td><td class="num">${sg(S.Q4.devEnd-S.Q1.devEnd)}</td></tr></tbody></table>`;
-    const md=modDelta('Q4','Q1'),up=md.filter(x=>x.d>0),dn=md.filter(x=>x.d<0);
+    const md=modDelta('Q4','Q1'),up=md.filter(x=>x.d>0),dn=md.filter(x=>x.d<0).reverse();
     concl=`<ul class="hr-c">
       <li>Средний хешрейт по сайту за год ${fmt(avgY(tot))} TH/s. Q4 к Q1 ${sg(S.Q4.avg-S.Q1.avg)} TH/s (${pc(S.Q4.avg,S.Q1.avg)}).</li>
       <li>Три квартала подряд хешрейт падал (${['Q1','Q2','Q3'].map(q=>fmt(R(S[q].avg))).join(', ')} TH/s), в Q4 развернулся: ${pc(S.Q4.avg,S.Q3.avg)} к Q3.</li>
