@@ -14,6 +14,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;
   --page:#f9f9f9;--surface:#fff;--fill:#f5f4f4;--hover:#f5f4f4;--border:#e5e5e5;--border-soft:#f2f2f2;--border-strong:#d2cece;
   --text:#060606;--muted:#666;--subtle:#808080;--disabled:#b5b5b5;
   --primary:#7b0138;--primary-hover:#a31455;--primary-active:#5f012c;--hl:#fbf4f7;--hl2:#f6e4ec;
@@ -28,6 +29,7 @@
   --neu-bg:#f5f4f4;--neu-fg:#3c3c3c;--neu-bd:#d2cece;--neu:#9b9b9b;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;
   --page:#1b1a1a;--surface:#161515;--fill:#1b1a1a;--hover:#262525;--border:#262525;--border-soft:#262525;--border-strong:#3c3c3c;
   --text:#fff;--muted:#9b9b9b;--subtle:#808080;--disabled:#3c3c3c;
   --primary:#c8417e;--primary-hover:#d68faf;--primary-active:#a31455;--hl:#262525;--hl2:#2f0116;
@@ -42,6 +44,7 @@
   --neu-bg:#1b1a1a;--neu-fg:#d2cece;--neu-bd:#3c3c3c;--neu:#808080;
   color-scheme:dark}}
 :root[data-theme="dark"]{
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;
   --page:#1b1a1a;--surface:#161515;--fill:#1b1a1a;--hover:#262525;--border:#262525;--border-soft:#262525;--border-strong:#3c3c3c;
   --text:#fff;--muted:#9b9b9b;--subtle:#808080;--disabled:#3c3c3c;
   --primary:#c8417e;--primary-hover:#d68faf;--primary-active:#a31455;--hl:#262525;--hl2:#2f0116;
@@ -385,6 +388,19 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .cx-v{min-width:120px;font-size:12px;color:var(--text);white-space:nowrap}.cx-v small{color:var(--muted);font-size:11px}
 .cx-take{margin:6px 0 0;padding-top:10px;border-top:1px solid var(--border);font-size:13px;line-height:1.5;color:var(--text)}
 @media(max-width:640px){.cx-v{min-width:0}.cx-v small{display:block}}
+.dn-wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.dn{display:block;flex:none;overflow:visible}.dn .dn-seg{transition:opacity .15s}.dn:hover .dn-seg{opacity:.55}.dn .dn-seg:hover{opacity:1}
+.dn-big{font:600 20px Onest,Inter,sans-serif;fill:var(--text)}.dn-sm{font:12px Inter,sans-serif;fill:var(--muted)}.dn-pct{font:600 17px Onest,Inter,sans-serif;fill:var(--text)}
+.dn-leg{list-style:none;margin:0;padding:0;flex:1;min-width:200px;font-size:13px}
+.dn-leg li{display:grid;grid-template-columns:12px 1fr auto 48px;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border-soft)}
+.dn-leg li:last-child{border-bottom:0}.dn-leg i{width:12px;height:12px;border-radius:3px}.dn-leg b{font-weight:600;text-align:right}.dn-lp{color:var(--muted);text-align:right}
+.dn-leg2 li{grid-template-columns:12px 1fr 48px 48px}.dn-err{fill:var(--err)}
+.dn-leg li.dn-hd{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}.dn-leg li.dn-hd b{font-weight:500}
+.cx-body .dn-leg li.dn-hd:last-child{color:var(--text);font-size:13px;text-transform:none;letter-spacing:0}.cx-body .dn-leg li.dn-hd:last-child b{font-weight:600}
+.dn-stack{position:relative;width:180px;height:180px;flex:none}.dn-in{position:absolute;left:34px;top:34px}
+.rg .dn-sm{font-size:10px}
+.rg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center}.rg .dn{margin:0 auto 6px}.rg-n{font-size:13px}.rg-v{font-size:11px;color:var(--muted)}
+@media(max-width:640px){.rg-grid{grid-template-columns:repeat(2,1fr)}.dn-wrap{justify-content:center}}
 </style>
 </head>
 <body>
@@ -774,39 +790,41 @@ function leadsBlock(mode){
 
 
 
-/* ═══════════════ ДИАГРАММЫ ПО РЕКЛАМЕ (Q4) ═══════════════ */
+/* ═══════════════ ДИАГРАММЫ ПО РЕКЛАМЕ (Q4): КРУГОВЫЕ ═══════════════ */
+function donutSVG(segs,o){/* segs: [{v,c,tt}] */
+  const S=o.size||180,T=o.thick||26,r=(S-T)/2,C=2*Math.PI*r,tot=segs.reduce((a,x)=>a+(x.v||0),0),gap=segs.filter(x=>x.v>0).length>1?2.5:0;
+  let off=0;const arcs=tot?segs.map(x=>{if(!(x.v>0))return '';const len=x.v/tot*C,d=Math.max(0.01,len-gap);const a=`<circle class="dn-seg" cx="${S/2}" cy="${S/2}" r="${r}" fill="none" stroke="${x.c}" stroke-width="${T}" stroke-dasharray="${d} ${C-d}" stroke-dashoffset="${-off}" data-tt="${x.tt}"/>`;off+=len;return a}).join(''):'';
+  return `<svg class="dn" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" role="img" aria-label="${esc(o.aria||'')}"><g transform="rotate(-90 ${S/2} ${S/2})"><circle cx="${S/2}" cy="${S/2}" r="${r}" fill="none" stroke="var(--bar-track)" stroke-width="${T}"/>${arcs}</g>${o.inner||''}</svg>`}
+function ringSVG(p,c,o){const S=o.size||96,T=o.thick||10,r=(S-T)/2,C=2*Math.PI*r,d=Math.min(100,Math.max(0,p))/100*C;
+  return `<svg class="dn" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" role="img" aria-label="${esc(o.aria||'')}"><g transform="rotate(-90 ${S/2} ${S/2})"><circle cx="${S/2}" cy="${S/2}" r="${r}" fill="none" stroke="var(--bar-track)" stroke-width="${T}"/>${d>0?`<circle cx="${S/2}" cy="${S/2}" r="${r}" fill="none" stroke="${c}" stroke-width="${T}" stroke-linecap="round" stroke-dasharray="${d} ${C}" data-tt="${o.tt||''}"/>`:''}</g>
+    <text x="50%" y="${p>100?'44%':'50%'}" text-anchor="middle" dominant-baseline="central" class="dn-pct${p>110?' dn-err':''}">${NF.format(p)}%</text>${p>110?`<text x="50%" y="64%" text-anchor="middle" class="dn-sm dn-err">перерасход</text>`:''}</svg>`}
 function adsCharts(){
-  const D=DATA.dash,CH=[['google','Google Ads'],['yandex','Яндекс Директ'],['linkedin','LinkedIn Ads'],['aads','A-ADS']];
-  const g=(q,id,k)=>{const x=(D[q]||{})[id]||{};return x[k]!=null?+x[k]:null};
-  const rows=CH.map(([id,n])=>({id,n,b4:g('Q4',id,'budget')||0,b3:g('Q3',id,'budget')||0,l4:g('Q4',id,'planfix_leads')||0,l3:g('Q3',id,'planfix_leads')||0,plan:BUDGET_Q4[id]||0}));
-  rows.forEach(r=>{r.c4=r.l4?r.b4/r.l4:null;r.c3=r.l3?r.b3/r.l3:null});
+  const D=DATA.dash,CH=[['google','Google Ads','var(--s1)'],['yandex','Яндекс Директ','var(--s2)'],['linkedin','LinkedIn Ads','var(--s3)'],['aads','A-ADS','var(--s4)']];
+  const g=(q,id,k)=>{const x=(D[q]||{})[id]||{};return x[k]!=null?+x[k]:0};
+  const rows=CH.map(([id,n,c])=>({id,n,c,b4:g('Q4',id,'budget'),b3:g('Q3',id,'budget'),l4:g('Q4',id,'planfix_leads'),l3:g('Q3',id,'planfix_leads'),plan:BUDGET_Q4[id]||0}));
   const B=rows.reduce((a,r)=>a+r.b4,0),L=rows.reduce((a,r)=>a+r.l4,0),L3=rows.reduce((a,r)=>a+r.l3,0),P=rows.reduce((a,r)=>a+r.plan,0);
-  const usd=v=>fmt(v,'usd'),pct=v=>NF.format(v)+'%';
-  const bar=(w,cls,tt,lab)=>`<div class="cx-row"><div class="cx-track"><span class="${cls}" style="width:${Math.max(w>0?1.5:0,Math.min(100,w))}%" data-tt="${tt}"></span></div><span class="cx-v num">${lab}</span></div>`;
-  const card=(title,legend,body,take)=>`<div class="card cx"><h3 class="onest">${title}</h3>${legend?`<div class="cx-leg">${legend}</div>`:''}<div class="cx-body">${body}</div>${take?`<p class="cx-take">${take}</p>`:''}</div>`;
-  const sw=(cls,l)=>`<span><i class="${cls}"></i>${l}</span>`;
-  /* 1. бюджет: факт и план */
-  const m1=Math.max(...rows.map(r=>Math.max(r.b4,r.plan)),1);
-  const c1=rows.map(r=>`<div class="cx-item"><div class="cx-n">${r.n}</div><div class="cx-row"><div class="cx-track">${r.plan?`<em class="cx-plan" style="left:${r.plan/m1*100}%" data-tt="План Q4: ${usd(r.plan)}"></em>`:''}<span class="cx-q4${r.plan&&r.b4>r.plan*1.1?' cx-over':''}" style="width:${Math.max(1.5,r.b4/m1*100)}%" data-tt="<b>${r.n}</b><br>Факт Q4: ${usd(r.b4)}<br>План Q4: ${usd(r.plan)}"></span></div><span class="cx-v num">${usd(r.b4)}${r.plan?` <small>из ${usd(r.plan)} · ${pct(r.b4/r.plan*100)}</small>`:''}</span></div></div>`).join('');
-  const over=rows.filter(r=>r.plan&&r.b4>r.plan*1.1);
-  /* 2. лиды Planfix Q3 и Q4 */
-  const m2=Math.max(...rows.map(r=>Math.max(r.l3,r.l4)),1);
-  const c2=rows.map(r=>`<div class="cx-item"><div class="cx-n">${r.n}</div>${bar(r.l3/m2*100,'cx-q3',`<b>${r.n}</b><br>Q3: ${fmt(r.l3)} лидов`,fmt(r.l3))}${bar(r.l4/m2*100,'cx-q4',`<b>${r.n}</b><br>Q4: ${fmt(r.l4)} лидов`,fmt(r.l4))}</div>`).join('');
-  /* 3. цена лида Planfix */
-  const cs=rows.flatMap(r=>[r.c3,r.c4]).filter(v=>v!=null).sort((a,b)=>a-b);
-  const m3=cs.length>3?cs[Math.floor(cs.length*0.7)]*1.3:(cs[cs.length-1]||1);const u0=v=>'$'+NF.format(Math.round(v));
-  const cb=(v,cls,tt)=>v==null?`<div class="cx-row"><div class="cx-track"></div><span class="cx-v num">нет лидов</span></div>`:`<div class="cx-row"><div class="cx-track"><span class="${cls}${v>m3?' cx-cut':''}" style="width:${Math.max(1.5,Math.min(100,v/m3*100))}%" data-tt="${tt}"></span></div><span class="cx-v num">${u0(v)}</span></div>`;
-  const c3=rows.map(r=>`<div class="cx-item"><div class="cx-n">${r.n}</div>${cb(r.c3,'cx-q3',`<b>${r.n}</b><br>Q3: ${r.c3!=null?u0(r.c3):'—'} за лид (${usd(r.b3)} / ${fmt(r.l3)})`)}${cb(r.c4,'cx-q4',`<b>${r.n}</b><br>Q4: ${r.c4!=null?u0(r.c4):'—'} за лид (${usd(r.b4)} / ${fmt(r.l4)})`)}</div>`).join('');
-  const best=rows.filter(r=>r.c4!=null&&r.l4>=3).sort((a,b)=>a.c4-b.c4)[0];
-  /* 4. доля бюджета и лидов */
-  const c4=rows.map(r=>{const sb=B?r.b4/B*100:0,sl=L?r.l4/L*100:0;return `<div class="cx-item"><div class="cx-n">${r.n}</div>${bar(sb,'cx-q3',`<b>${r.n}</b><br>Доля бюджета: ${pct(sb)} (${usd(r.b4)})`,pct(sb))}${bar(sl,'cx-q4',`<b>${r.n}</b><br>Доля лидов Planfix: ${pct(sl)} (${fmt(r.l4)})`,pct(sl))}</div>`}).join('');
-  const gap=rows.map(r=>({r,d:(B?r.b4/B*100:0)-(L?r.l4/L*100:0)})).sort((a,b)=>b.d-a.d)[0];
+  const u0=v=>'$'+NF.format(Math.round(v)),pct=v=>NF.format(v)+'%';
+  const inner=(big,small)=>`<text x="50%" y="46%" text-anchor="middle" class="dn-big">${big}</text><text x="50%" y="60%" text-anchor="middle" class="dn-sm">${small}</text>`;
+  const leg=(items)=>`<ul class="dn-leg">${items.map(x=>`<li><i style="background:${x.c}"></i><span class="dn-ln">${x.n}</span><b class="num">${x.a}</b><span class="dn-lp num">${x.b}</span></li>`).join('')}</ul>`;
+  const card=(title,body,take)=>`<div class="card cx"><h3 class="onest">${title}</h3><div class="cx-body">${body}</div>${take?`<p class="cx-take">${take}</p>`:''}</div>`;
   const top=rows.slice().sort((a,b)=>b.l4-a.l4)[0];
-  return `<div class="sec"><div class="sec-h"><h2>Реклама в цифрах: Q4</h2><p>Главное по платным каналам на одном экране. Наведите на столбец, чтобы увидеть точные значения. Данные дашборда${D._at?' по '+ruDate(D._at).slice(0,10):''}.</p></div><div class="grid g2 cx-grid">
-    ${card('Бюджет: факт и план',sw('cx-q4','Факт Q4')+sw('cx-plan-s','План Q4'),c1,`Потрачено ${usd(B)} из ${usd(P)} (${pct(B/P*100)} плана).${over.length?' Выше плана: '+over.map(r=>`${r.n} ${pct(r.b4/r.plan*100)}`).join(', ')+'.':''}`)}
-    ${card('Лиды Planfix: Q3 и Q4',sw('cx-q3','Q3')+sw('cx-q4','Q4'),c2,`Всего ${fmt(L)} лидов против ${fmt(L3)} в Q3 (${L3?(L>=L3?'+':'')+NF.format((L-L3)/L3*100)+'%':'—'}). Больше всего даёт ${top.n}: ${fmt(top.l4)}.`)}
-    ${card('Цена лида Planfix',sw('cx-q3','Q3')+sw('cx-q4','Q4')+'<span>чем короче, тем лучше</span>',c3,best?`Дешевле всего лид из ${best.n}: ${u0(best.c4)}. Средняя цена ${u0(L?B/L:0)}.${rows.some(r=>(r.c4||0)>m3||(r.c3||0)>m3)?' Столбцы со штриховкой обрезаны, цена выше шкалы.':''}`:'')}
-    ${card('Доля в бюджете и в лидах',sw('cx-q3','Доля бюджета')+sw('cx-q4','Доля лидов Planfix'),c4,gap&&gap.d>5?`${gap.r.n}: ${pct(B?gap.r.b4/B*100:0)} бюджета и ${pct(L?gap.r.l4/L*100:0)} лидов. ${top.n}: ${pct(B?top.b4/B*100:0)} бюджета и ${pct(L?top.l4/L*100:0)} лидов.`:'')}
+  const gapR=rows.map(r=>({r,d:(B?r.b4/B:0)-(L?r.l4/L:0)})).sort((a,b)=>b.d-a.d)[0].r;
+  /* 1. бюджет */
+  const c1=`<div class="dn-wrap">${donutSVG(rows.map(r=>({v:r.b4,c:r.c,tt:`<b>${r.n}</b><br>${u0(r.b4)} · ${pct(B?r.b4/B*100:0)} бюджета`})),{inner:inner(u0(B),'бюджет Q4'),aria:'Бюджет Q4 по каналам'})}${leg(rows.map(r=>({c:r.c,n:r.n,a:u0(r.b4),b:pct(B?r.b4/B*100:0)})))}</div>`;
+  /* 2. лиды */
+  const c2=`<div class="dn-wrap">${donutSVG(rows.map(r=>({v:r.l4,c:r.c,tt:`<b>${r.n}</b><br>${fmt(r.l4)} лидов · ${pct(L?r.l4/L*100:0)}`})),{inner:inner(fmt(L),'лидов Planfix'),aria:'Лиды Planfix Q4 по каналам'})}${leg(rows.map(r=>({c:r.c,n:r.n,a:fmt(r.l4),b:pct(L?r.l4/L*100:0)})))}</div>`;
+  /* 3. выполнение плана бюджета */
+  const c3=`<div class="rg-grid">${rows.filter(r=>r.plan).map(r=>{const pp=r.b4/r.plan*100;return `<div class="rg">${ringSVG(pp,r.c,{tt:`<b>${r.n}</b><br>${u0(r.b4)} из ${u0(r.plan)}`,aria:r.n+' '+pct(pp)})}<div class="rg-n">${r.n}</div><div class="rg-v num">${u0(r.b4)} из ${u0(r.plan)}</div></div>`}).join('')}</div>`;
+  const over=rows.filter(r=>r.plan&&r.b4>r.plan*1.1);
+  /* 4. лиды Q3 (внутри) и Q4 (снаружи) */
+  const S=180,inn=donutSVG(rows.map(r=>({v:r.l3,c:r.c,tt:`<b>${r.n}</b><br>Q3: ${fmt(r.l3)} лидов`})),{size:112,thick:18});
+  const c4=`<div class="dn-wrap"><div class="dn-stack">${donutSVG(rows.map(r=>({v:r.l4,c:r.c,tt:`<b>${r.n}</b><br>Q4: ${fmt(r.l4)} лидов (Q3: ${fmt(r.l3)})`})),{size:S,thick:22,aria:'Лиды Q3 и Q4'})}<div class="dn-in">${inn}</div></div>
+    <ul class="dn-leg dn-leg2"><li class="dn-hd"><span></span><span class="dn-ln"></span><b>Q3</b><b>Q4</b></li>${rows.map(r=>`<li><i style="background:${r.c}"></i><span class="dn-ln">${r.n}</span><span class="dn-lp num">${fmt(r.l3)}</span><b class="num">${fmt(r.l4)}</b></li>`).join('')}<li class="dn-hd"><span></span><span class="dn-ln">Всего</span><span class="dn-lp num">${fmt(L3)}</span><b class="num">${fmt(L)}</b></li></ul></div>`;
+  return `<div class="sec"><div class="sec-h"><h2>Реклама в цифрах: Q4</h2><p>Главное по платным каналам. Наведите на сектор, чтобы увидеть точные значения. Данные дашборда${D._at?' по '+ruDate(D._at).slice(0,10):''}.</p></div><div class="grid g2 cx-grid">
+    ${card('Куда ушёл бюджет',c1,`Google получил ${pct(B?rows[0].b4/B*100:0)} бюджета, ${gapR.n} ${pct(B?gapR.b4/B*100:0)}.`)}
+    ${card('Откуда лиды Planfix',c2,`${top.n} дал ${pct(L?top.l4/L*100:0)} лидов при ${pct(B?top.b4/B*100:0)} бюджета. ${gapR.n}: ${pct(B?gapR.b4/B*100:0)} бюджета и ${pct(L?gapR.l4/L*100:0)} лидов.`)}
+    ${card('Выполнение плана по бюджету',c3,`Потрачено ${u0(B)} из ${u0(P)} (${pct(B/P*100)} плана).${over.length?' Выше плана: '+over.map(r=>`${r.n} ${pct(r.b4/r.plan*100)}`).join(', ')+'.':''}`)}
+    ${card('Лиды Planfix: Q3 и Q4',c4,`Внутреннее кольцо Q3, внешнее Q4. Всего ${fmt(L)} лидов против ${fmt(L3)} в Q3 (${L3?(L>=L3?'+':'')+NF.format((L-L3)/L3*100)+'%':'—'}). Средняя цена лида ${u0(L?B/L:0)}.`)}
   </div></div>`}
 
 /* ═══════════════ ХЕШРЕЙТ ПРОШИВОК С САЙТА (Website · WM + AM) ═══════════════ */
