@@ -523,6 +523,7 @@ const TARGETS_Q4={
     {k:'visits',m:'site_visits',l:'Визиты (сессии)',plan:220000,better:'up'},
     {k:'views',l:'Просмотры',plan:320000,better:'up'},
     {k:'conv',m:'site_conv',l:'Ключевые события',plan:2000,better:'up'},
+    {k:'lead_ev',l:'· из них заявки и контакты',plan:null,better:'up'},
     {k:'bounce',m:'site_bounce',l:'Отказы',plan:35,better:'down',fmt:'pct'},
     {k:'home_views',l:'Главная · просмотры',plan:8000,better:'up'},
     {k:'home_visits',l:'Главная · визиты',plan:7900,better:'up'},
@@ -894,7 +895,8 @@ function channelCard(id){
     const susp=!r.manual?suspicious(r.k,fact,cur):'';const suspP=!r.manual&&prv!=null?suspicious(r.k,prv,prev):'';
     const over=better==='plan'&&p!=null&&p>110;
     let factTxt=fact==null?(isMan||r.m?`<span class="manual-cell">ввести</span>`:'—'):fmt(fact,r.fmt);
-    if(susp)factTxt=`<span class="warnflag" data-tt="${esc(susp)}">${factTxt}</span>`;
+    if(id==='site'&&(r.k==='conv'||r.k==='lead_ev')&&cur.conv_clean)factTxt=`<span class="warnflag" style="text-decoration-color:var(--ok)" data-tt="${esc(SITE_KE_NOTE('Q4'))}">${factTxt}</span>`;
+    else if(susp)factTxt=`<span class="warnflag" data-tt="${esc(susp)}">${factTxt}</span>`;
     else if(over)factTxt=`<span class="over warnflag" data-tt="Перерасход: ${NF.format(p)}% от плана квартала">${factTxt}</span>`;
     const okCls=p==null||better==='plan'?'':(p>=100?'st-ok':'');
     let dyn;
@@ -913,7 +915,7 @@ function channelCard(id){
   const camp=cur.campaigns&&cur.campaigns.length?`<button class="btn btn-pri" data-camp="${id}">Кампании (${cur.campaigns.length})</button>`:(id==='seo'?`<button class="btn btn-pri" data-top="ru">Топ страниц</button>`:(id==='email'&&cur.count?`<button class="btn btn-pri" data-mail="Q4">Рассылки (${cur.count})</button>`:''));
   return `<div class="card ch">
     <div class="ch-top"><div class="ch-h" style="flex:1"><h3>${T.title}</h3>${id==='email'&&cur.count?'<span class="tag">· Mailchimp / Apollo</span>':(auto&&(cur.active!==undefined||id==='seo')&&Object.keys(cur).length?'<span class="tag">· дашборд</span>':'<span class="tag">· вручную</span>')}</div>${camp}</div>
-    <div class="ch-sub">${T.note}</div>${bud}
+    <div class="ch-sub">${T.note}${id==='site'&&cur.conv_clean?`<br>Ключевые события без мусорного трафика Performance Max из Кении, Эфиопии и Венесуэлы (16.09–10.10): в GA4 их ${NF.format(cur.conv_raw)}, из них ${NF.format(SITE_KE.Q4.junk)} мусорные. Наведите на цифру, чтобы увидеть подробности.`:''}</div>${bud}
     <div class="tw"><table class="mt"><thead><tr><th>Метрика</th><th class="r">План Q4</th><th class="r">Факт</th><th>% плана</th><th class="r">Динамика</th></tr></thead><tbody>${rows}</tbody></table></div>
     ${hasManual?`<button class="edit-link" data-edit="Q4" style="margin-top:10px">Ввести ручные показатели</button>`:''}
     ${notesHTML('Q4',id)}
@@ -1479,7 +1481,12 @@ document.addEventListener('change',e=>{const el=e.target.closest('[data-cin]');i
   saveStore('camp',o=>{o.Q4=o.Q4||{};o.Q4[id]=o.Q4[id]||{};o.Q4[id][name]=o.Q4[id][name]||{};o.Q4[id][name][f]=val}).then(ok=>{if(ok){renderCamp();render()}})});
 
 /* ═══════════════ SHELL ═══════════════ */
-function applyOverrides(){if(!DATA||!DATA.dash)return;QS.forEach(Q=>{const d=DATA.dash[Q.q];if(!d||!d.seo)return;
+/* Ключевые события GA4 без мусорного трафика PMax (Cross-network: Кения, Эфиопия, Венесуэла, 16.09–10.10). Проверено через GA4 API 24.12.2026. */
+const SITE_KE={Q3:{raw:104689,junk:94139,clean:10550,lead:842},Q4:{raw:101189,junk:98941,clean:2248,lead:462,to:'22.12.2026'}};
+const SITE_KE_NOTE=q=>{const k=SITE_KE[q];return `GA4 показывает ${NF.format(k.raw)} ключевых событий, из них ${NF.format(k.junk)} (${NF.format(k.junk/k.raw*100)}%) — мусорный трафик Performance Max (Cross-network) из Кении, Эфиопии и Венесуэлы 16.09–10.10: события firm_google, click_registration_fw и click_login_fw срабатывали при загрузке страницы /en/firmwares/google-site. Здесь — без этого трафика. Заявки и контакты: формы (generate_lead, Send_form_rack, Zapros_antminer_shanks, Form_Thanks_*), клики в Telegram и контакты отдела продаж, регистрация AMS.`};
+function applyOverrides(){if(!DATA||!DATA.dash)return;QS.forEach(Q=>{const d=DATA.dash[Q.q];if(!d)return;
+  if(SITE_KE[Q.q]&&d.site&&d.site.conv!=null&&!d.site.conv_clean){d.site.conv_raw=d.site.conv;d.site.conv=SITE_KE[Q.q].clean;d.site.lead_ev=SITE_KE[Q.q].lead;d.site.conv_clean=1}
+  if(!d.seo)return;
   const g=man(Q.q,'seo_g_leads'),y=man(Q.q,'seo_y_leads');if(g!=null){d.seo.gconv=g;d.seo.gconv_src='metrika'}if(y!=null){d.seo.yleads=y;d.seo.yleads_src='metrika'}})}
 function render(){
   if(!DATA)return;applyOverrides();
