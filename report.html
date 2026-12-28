@@ -838,7 +838,7 @@ function adsCharts(){
   return `<div class="sec"><div class="sec-h"><h2>Реклама в цифрах: Q4</h2><p>Главное по платным каналам. Лиды: Google и A-ADS из Planfix, Яндекс и LinkedIn как конверсии: в Planfix они автоматически не поступают (Яндекс в основном скачивания прошивки с yandex-сайта без формы). Наведите на сектор, чтобы увидеть точные значения. Данные дашборда${D._at?' по '+ruDate(D._at).slice(0,10):''}.</p></div><div class="grid g2 cx-grid">
     ${card('Куда ушёл бюджет',c1,(()=>{const t=rows.slice().sort((a,b)=>b.b4-a.b4);return `${t[0].n} получил ${pct(B?t[0].b4/B*100:0)} бюджета, ${t[1].n} ${pct(B?t[1].b4/B*100:0)}.`})())}
     ${card('Источники лидов',c2,`${top.n} дал ${pct(L?top.l4/L*100:0)} лидов при ${pct(B?top.b4/B*100:0)} бюджета. ${gapR.n}: ${pct(B?gapR.b4/B*100:0)} бюджета и ${pct(L?gapR.l4/L*100:0)} лидов.${(()=>{const li=rows.find(r=>r.id==='linkedin'),m=leadMan('mql_linkedin');return li&&li.l4&&m!=null?` LinkedIn: ${fmt(li.l4)} лид из форм, но MQL из них ${fmt(m)}.`:''})()}`)}
-    ${card('Выполнение плана по бюджету',c3,`Потрачено ${u0(B)} из ${u0(P)} (${pct(B/P*100)} плана).${over.length?' Выше плана: '+over.map(r=>`${r.n} ${pct(r.b4/r.plan*100)}`).join(', ')+'.':''}`)}
+    ${card('Распределение бюджета',c3,`Потрачено ${u0(B)} из ${u0(P)} (${pct(B/P*100)} плана).${over.length?' Выше плана: '+over.map(r=>`${r.n} ${pct(r.b4/r.plan*100)}`).join(', ')+'.':''}`)}
     ${card('Лиды: Q3 и Q4',c4,`Внутреннее кольцо Q3, внешнее Q4. Всего ${fmt(L)} лидов против ${fmt(L3)} в Q3 (${L3?(L>=L3?'+':'')+NF.format((L-L3)/L3*100)+'%':'—'}). Средняя цена лида ${u0(L?B/L:0)}.`)}
   </div></div>`}
 
