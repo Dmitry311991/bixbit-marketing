@@ -403,6 +403,15 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @media(max-width:640px){.rg-grid{grid-template-columns:repeat(2,1fr)}.dn-wrap{justify-content:center}}
 .ac-t td{vertical-align:middle}.ac-t td:first-child{white-space:normal;min-width:130px;max-width:190px}.ac-c{display:flex;align-items:center;justify-content:flex-end;gap:8px}.ac-b{display:block;height:8px;border-radius:0 4px 4px 0;min-width:2px;max-width:90px;flex:none}.ac-c{position:relative}.ac-t td .ac-c .ac-b{width:auto}
 .sum-card .sum-tg{margin:0 0 0 auto;flex:none}.sum-prev{display:none;margin:6px 0 0;font-size:14px;line-height:1.6;color:var(--text);cursor:pointer;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.sum-card:not(.folded) .sum-prev{display:none}.sum-card.folded .sum-body{display:none}
+.pt-drop{margin-top:14px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+.pt-drop>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:13px;font-weight:600;color:var(--text)}
+.pt-drop>summary::-webkit-details-marker{display:none}
+.pt-drop>summary::after{content:'';width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-left:auto;margin-top:-3px;transition:transform .15s}
+.pt-drop[open]>summary::after{transform:rotate(-135deg);margin-top:3px}
+.pt-drop .pt-more{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.02em;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.pt-drop[open] .pt-more{display:none}
+.pt-drop>.tw,.pt-drop>ul{margin-left:14px;margin-right:14px}.pt-drop>ul{margin-bottom:12px}
+.pt-t th,.pt-t td{text-align:left!important}.pt-t td{vertical-align:top}.pt-t td:nth-child(2),.pt-t td:nth-child(3){white-space:nowrap}.pt-t td:last-child{min-width:220px}
 </style>
 </head>
 <body>
@@ -838,9 +847,30 @@ const ACTIONS_Q4={period:'1.10–22.12.2026',
   rows:[{n:'LinkedIn',dl:0,req:0,partner:'0',msg:2},
         {n:'Google Ads',dl:62,req:142,partner:'1 потенц.',msg:767},
         {n:'Яндекс Директ',dl:200,req:23,partner:'0',msg:28},
-        {n:'Сайт',dl:654,req:723,partner:'4',msg:250,sub:'органика, прямые заходы, ссылки'},
+        {n:'Сайт',dl:654,req:723,partner:'4 + 1 потенц.',msg:250,sub:'органика, прямые заходы, ссылки'},
         {n:'Прочее',dl:22,req:32,partner:'3 + 1 потенц.',msg:8,sub:'A-ADS и другая реклама, ChatGPT, баннер, BCL2026'}],
-  tot:{dl:938,req:920,partner:'7 + 2 потенц.',msg:1055},direct:19};
+  tot:{dl:938,req:920,partner:'7 + 3 потенц.',msg:1055},direct:19};
+const PARTNERS_Q4=[
+  {n:'@oayk471',c:'РФ',st:'p',src:'Сайт',now:'Протестировал, запустился, ставит прошивку. Хешрейт около 90 TH/s'},
+  {n:'Mohsen Abdollahi',c:'Иран',st:'p',src:'Сайт',now:'На партнёрской прошивке, тест завершён, хешрейта почти нет: 1–2 TH/s'},
+  {n:'Сервис-центр «Компас»',c:'РФ',st:'p',src:'Сайт',now:'Тесты завершили, хешрейт не вырос: из-за падения биткоина мало работы'},
+  {n:'YDM Group',c:'РФ',st:'p',src:'Сайт',now:'Как у «Компаса»: из-за падения биткоина хешрейт не вырос'},
+  {n:'Pushminer',c:'РФ, пул',st:'p',src:'BCL2026',now:'Партнёрская сборка выдана, ещё на тестах'},
+  {n:'Headframe',c:'РФ',st:'p',src:'BCL2026',now:'Партнёрская сборка есть, тесты ориентировочно в начале года'},
+  {n:'Asicminerplace',c:'Греция',st:'p',src:'BCL2026',now:'Статус уточняется'},
+  {n:'Palash Jain',c:'Индонезия, ~750 устройств',st:'pp',src:'Google Ads (мессенджер)',now:'Статус уточняется'},
+  {n:'Intermine Solutions',c:'ОАЭ',st:'pp',src:'BCL2026',now:'Ещё не тестируют, работу перенесли на после Нового года'},
+  {n:'hmoshkboo',c:'ОАЭ',st:'pp',src:'Сайт',now:'На тестах без партнёрской сборки, поэтому пока потенциальный'}];
+function partnersDrop(){const P=PARTNERS_Q4,np=P.filter(x=>x.st==='p').length,npp=P.length-np;
+  return `<details class="pt-drop"><summary><span class="pt-sum">Партнёры: ${np} подтверждённых и ${npp} потенциальных</span><span class="pt-more">подробнее</span></summary>
+    <div class="tw"><table class="qt pt-t"><thead><tr><th>Партнёр</th><th>Статус</th><th>Откуда</th><th>Где сейчас</th></tr></thead><tbody>
+    ${P.map(x=>`<tr><td><b>${esc(x.n)}</b><div class="kpi-s">${esc(x.c)}</div></td><td><span class="badge ${x.st==='p'?'b-ok':'b-warn'}">${x.st==='p'?'Партнёр':'Потенциальный'}</span></td><td>${esc(x.src)}</td><td>${esc(x.now)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <ul class="hr-c" style="margin-top:10px">
+      <li>По этапам: запустились и дают хешрейт 1 (около 90 TH/s), тест завершили без хешрейта 3 (причина: падение биткоина), на тестах с партнёрской сборкой 2, статус уточняется 1, потенциальные 3.</li>
+      <li>По источникам: сайт 4 + 1 потенциальный, BCL2026 3 + 1 потенциальный, Google Ads 1 потенциальный.</li>
+      <li>Итог: сейчас партнёры дают около 91–92 TH/s, почти всё от одного клиента. Основной эффект ожидаем в Q1 2027, когда завершатся тесты Pushminer, Headframe и Intermine.</li>
+    </ul></details>`}
 function actionsBlock(){const A=ACTIONS_Q4;
   const mx=k=>Math.max(...A.rows.map(r=>+r[k]||0),1);
   const cell=(r,k,c)=>{const v=r[k];if(typeof v==='string')return `<td class="num">${esc(v)}</td>`;return `<td class="num"><div class="ac-c"><span class="ac-b" style="width:${v/mx(k)*100}%;background:${c}"></span><b>${fmt(v)}</b></div></td>`};
@@ -850,11 +880,12 @@ function actionsBlock(){const A=ACTIONS_Q4;
     <div class="tw"><table class="qt ac-t"><thead><tr><th>Направление</th>${A.cols.map(c=>`<th data-tt="${esc(c[2])}">${c[1]}</th>`).join('')}</tr></thead><tbody>
       ${A.rows.map(r=>`<tr><td>${r.n}${r.sub?`<div class="kpi-s">${r.sub}</div>`:''}</td>${A.cols.map((c,i)=>cell(r,c[0],cols[i])).join('')}</tr>`).join('')}
       <tr class="tot"><td>Всего</td>${A.cols.map(c=>`<td class="num"><b>${typeof A.tot[c[0]]==='string'?esc(A.tot[c[0]]):fmt(A.tot[c[0]])}</b></td>`).join('')}</tr></tbody></table></div>
+    ${partnersDrop()}
     <p class="cx-take" style="margin-top:12px">Ещё ${fmt(A.direct)} человек написали в личные сообщения (Direct message в Planfix), к рекламному каналу они не привязаны.</p>
     <ul class="hr-c" style="margin-top:8px">
       <li>Яндекс Директ: 200 скачиваний по цели «любой файл», 141 клик «Скачать» на yandex-сайте, в кабинете Директа 120 конверсий. В отчёте лидами Яндекса считаем 120.</li>
       <li>Google Ads: 767 переходов в мессенджер, в основном Венесуэла и Кения: клиенты пишут в WhatsApp, а не заполняют форму. В Planfix через форму пришло 142 заявки.</li>
-      <li>Партнёры с сайта: сервис-центр «Компас», YDM Group, партнёр из Ирана и из России. Потенциальный партнёр из Google: Palash Jain, Индонезия, около 750 устройств. Конференция BCL2026: Pushminer, Headframe, Asicminerplace и потенциальный Intermine Solutions.</li>
+      <li>Партнёры с сайта: @oayk471, сервис-центр «Компас», YDM Group, партнёр из Ирана и потенциальный hmoshkboo (ОАЭ). Потенциальный партнёр из Google: Palash Jain, Индонезия, около 750 устройств. Конференция BCL2026: Pushminer, Headframe, Asicminerplace и потенциальный Intermine Solutions.</li>
     </ul>
   </div></div>`}
 
