@@ -655,6 +655,8 @@ const LS={
 let MANUAL=LS.get('bx_report_manual_v1',{});
 let NOTES=LS.get('bx_report_notes_v1',{});
 let HR={byQ:null,all:null,err:'',loading:false,at:null};
+let HRSNAP=null;/* снимок хешрейта в общем хранилище: виден всем без входа */
+function hrApplySnap(){if(HRSNAP&&HRSNAP.byQ&&!HR.byQ){HR.byQ=HRSNAP.byQ;HR.all=HRSNAP.all||null;HR.at=HRSNAP.at||null;HR.snap=true}}
 const FILTERS={},OPEN={};
 let CAMP_MAN=LS.get('bx_report_camp_v1',{});
 let WORKERS=LS.get('bx_report_workers_v1',null);
@@ -1364,7 +1366,7 @@ async function login(em,pw){
     try{const r=await fetch(cfg.url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw})});
       const j=await r.json();if(r.ok&&j.access_token){authSet(name,authFrom(j,em));res[name]=true}else res[name]=j.error_description||j.msg||'ошибка входа'}catch(e){res[name]='нет связи'}}
   return res}
-function logout(){authSet('plan',null);authSet('dash',null);try{sessionStorage.removeItem('bx_report_plan_auth')}catch(e){}HR={byQ:null,all:null,err:'',loading:false,at:null};updateUser();render()}
+function logout(){authSet('plan',null);authSet('dash',null);try{sessionStorage.removeItem('bx_report_plan_auth')}catch(e){}HR={byQ:null,all:null,err:'',loading:false,at:null};hrApplySnap();updateUser();render()}
 function updateUser(){const b=document.getElementById('userBtn');if(!b)return;const a=planToken()||dashAuthSync();b.textContent=a?'Выйти':'Войти';b.title=a?('Вы вошли как '+(a.email||'')+'. Нажмите, чтобы выйти'):'Войти, чтобы сохранять факт и подтянуть хешрейт'}
 
 /* ═══════════════ HASHRATE (таблица Mining dashboard через дашборд) ═══════════════ */
@@ -1382,21 +1384,33 @@ async function loadHashrate(){
   HR.loading=true;HR.err='';render();
   const get=async src=>{const r=await fetch(url+'?source='+encodeURIComponent(src)+'&token='+encodeURIComponent(a.token)+'&_='+Date.now());return r.json()};
   try{const d=await get('Site');if(d.error)throw new Error(d.error==='auth'?'Сессия дашборда истекла — войдите снова':(d.message||d.error));
-    HR.byQ=hrQuarters(d.daily);HR.at=new Date().toISOString();
-    get('All').then(x=>{if(!x.error){HR.all=hrQuarters(x.daily);render()}}).catch(()=>{});
+    HR.byQ=hrQuarters(d.daily);HR.at=new Date().toISOString();HR.snap=false;
+    get('All').then(x=>{if(!x.error){HR.all=hrQuarters(x.daily);render();hrSaveSnap()}}).catch(()=>{});
   }catch(e){HR.err='Хешрейт: '+(e.message||e);if(/истекла/.test(HR.err))authSet('dash',null)}
   HR.loading=false;render()}
+
+/* Сохраняем свежий хешрейт в общее хранилище, чтобы отчёт видели все без входа в дашборд.
+   Пишем, только если есть вход в план-отчёт и в дашборде появился новый день. */
+async function hrSaveSnap(){
+  const a=planToken();if(!a||!HR.byQ)return;
+  const lastOf=b=>{const q=b&&(b.Q4||b.Q3||b.Q2||b.Q1);return q?q.last:''};
+  if(HRSNAP&&lastOf(HRSNAP.byQ)===lastOf(HR.byQ)&&!!HRSNAP.all===!!HR.all)return;
+  const snap={byQ:HR.byQ,all:HR.all,at:HR.at};
+  try{const w=await fetch(CFG.plan.url+'/rest/v1/task_history',{method:'POST',headers:{apikey:CFG.plan.key,Authorization:'Bearer '+a.token,'Content-Type':'application/json',Prefer:'return=minimal'},
+      body:JSON.stringify({task_id:0,period_id:STORE_PID,field:'__report_hr__',old_value:'',new_value:JSON.stringify(snap),changed_by:a.email||'отчёт digital'})});
+    if(w.ok)HRSNAP=snap}catch(e){}}
 
 /* ═══════════════ ОБЩЕЕ ХРАНИЛИЩЕ (план-отчёт, task_history) ═══════════════ */
 const STORE_PID='__report__';
 async function loadStore(){
-  try{const r=await fetch(CFG.plan.url+'/rest/v1/task_history?period_id=eq.'+STORE_PID+'&select=field,new_value,changed_at,changed_by&order=changed_at.desc&limit=60',{headers:{apikey:CFG.plan.key,Authorization:'Bearer '+CFG.plan.key}});
+  try{const r=await fetch(CFG.plan.url+'/rest/v1/task_history?period_id=eq.'+STORE_PID+'&select=field,new_value,changed_at,changed_by&order=changed_at.desc&limit=300',{headers:{apikey:CFG.plan.key,Authorization:'Bearer '+CFG.plan.key}});
     if(!r.ok)return;const rows=await r.json();const seen={};
     rows.forEach(x=>{if(seen[x.field])return;seen[x.field]=1;let v;try{v=JSON.parse(x.new_value||'{}')}catch(e){return}
       if(x.field==='__report_manual__'){MANUAL=v;LS.set('bx_report_manual_v1',v)}
       if(x.field==='__report_notes__'){NOTES=v;LS.set('bx_report_notes_v1',v)}
       if(x.field==='__report_camp__'){CAMP_MAN=v;LS.set('bx_report_camp_v1',v)}
-      if(x.field==='__report_workers__'){WORKERS=v;LS.set('bx_report_workers_v1',v)}});
+      if(x.field==='__report_workers__'){WORKERS=v;LS.set('bx_report_workers_v1',v)}
+      if(x.field==='__report_hr__'){HRSNAP=v;hrApplySnap()}});
     STORE_OK=true}catch(e){}}
 let STORE_OK=false,PENDING_ACT=null;
 async function saveStore(key,mutate){
