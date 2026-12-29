@@ -1013,21 +1013,23 @@ function addYearBtn(container,y){
   container.appendChild(b);
 }
 // «План 2027»: годовой план со всеми задачами года (пока только кнопка, вид годового плана подключим следующим шагом)
+function isYearPlan(p){ return !!(p && /^year\d{4}$/.test(p.id)); }
 function addYearPlanBtn(container,y){
+  const yp=periods['year'+y];
   const b=document.createElement('button');
-  b.className='per-btn yr-btn yr-plan-btn';
+  b.className='per-btn yr-btn yr-plan-btn'+(yp&&pid===yp.id?' on':'');
   b.textContent='План '+y;
-  b.title='Все задачи '+y+' года с разбивкой по кварталам';
+  b.title='Все задачи '+y+' года. Задачи в квартал переносятся через «Копировать в...»';
   b.onclick=function(){
-    const t=b.textContent; if(t==='Скоро') return;
-    b.textContent='Скоро'; setTimeout(function(){b.textContent=t;},1500);
+    if(!periods['year'+y]){ alert('Годовой план '+y+' ещё не создан'); return; }
+    pid='year'+y; yearView=null; planDir='all'; repDir='all'; renderAll();
   };
   container.appendChild(b);
 }
 function renderPeriodBtns(){
   ['perBtns','repPerBtns'].forEach(containerId=>{
     const container=document.getElementById(containerId); container.innerHTML='';
-    const plist=Object.values(periods).map(function(p,i){return {p:p,i:i};})
+    const plist=Object.values(periods).filter(function(p){return !isYearPlan(p);}).map(function(p,i){return {p:p,i:i};})
       .sort(function(a,b){return ((periodYear(a.p)||0)-(periodYear(b.p)||0))||(a.i-b.i);}).map(function(x){return x.p;});
     const maxYear=Math.max.apply(null,plist.map(periodYear).filter(Boolean).concat([0]));
     let lastYear=null;
@@ -2088,7 +2090,7 @@ function periodQ(p){
 }
 function yearPeriods(y){
   return Object.values(periods).map(function(p,i){return {p:p,i:i};})
-    .filter(function(x){return periodYear(x.p)===y;})
+    .filter(function(x){return !isYearPlan(x.p) && periodYear(x.p)===y;})
     .sort(function(a,b){return ((periodQ(a.p)||9)-(periodQ(b.p)||9))||(a.i-b.i);})
     .map(function(x){return x.p;});
 }
@@ -2477,7 +2479,7 @@ async function initFromDB() {
           agree: t.agree, budget: t.budget, st: t.st,
           res_actual: t.res_actual, files: t.files, comments: t.comments, priority: t.priority||'' });
       });
-      pid = Object.keys(periods)[0];
+      pid = Object.keys(periods).filter(function(k){return !isYearPlan(periods[k]);})[0] || Object.keys(periods)[0];
       // Critical fix: recompute nextId from actual data to avoid ID collisions
       // across sessions (was hardcoded to 5000 every load, causing tasks
       // with the same id to silently overwrite each other in Supabase,
