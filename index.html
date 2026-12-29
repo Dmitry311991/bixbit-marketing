@@ -896,9 +896,12 @@ function autoH(el){
   if(sh>0) el.style.height=sh+'px';
 }
 
+// Высота всех полей пачкой: сначала сброс, потом одно чтение, потом запись (без пересчёта страницы на каждое поле)
 function autoHAll(container){
-  var els=(container||document).querySelectorAll('textarea.ce, textarea.ce-name');
-  els.forEach(function(el){ autoH(el); });
+  var els=Array.prototype.slice.call((container||document).querySelectorAll('textarea.ce, textarea.ce-name'));
+  els.forEach(function(el){ el.style.height='auto'; });
+  var hs=els.map(function(el){ return el.scrollHeight; });
+  els.forEach(function(el,i){ if(hs[i]>0) el.style.height=hs[i]+'px'; });
 }
 function shortUrl(url){
   try{
@@ -1172,7 +1175,7 @@ function bindPlanRow(tr){
     });
   }
   tr.querySelectorAll('textarea.ce,textarea.ce-name').forEach(function(el){
-    autoH(el);
+    // высота задаётся пачкой в autoHAll после отрисовки
     el.addEventListener('input',function(){var t=task();if(t)t[this.dataset.f]=this.value;autoH(this);updateKPI();syncRepRow(id);debounceSave(id,pid);});
   });
   tr.querySelectorAll('input.fi').forEach(function(el){
@@ -1593,7 +1596,7 @@ function bindRepRow(tr){
   const id=+tr.dataset.id;
   const task=function(){return periods[pid].tasks.find(function(t){return t.id===id;});};
   tr.querySelectorAll('textarea.ce').forEach(function(el){
-    autoH(el);
+    // высота задаётся пачкой в autoHAll после отрисовки
     el.addEventListener('focus',function(){ this.dataset.oldVal=this.value; });
     el.addEventListener('input',function(){
       var t=task();
