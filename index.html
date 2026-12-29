@@ -1012,6 +1012,18 @@ function addYearBtn(container,y){
   b.onclick=function(){yearView=y; repDir='all'; renderAll();};
   container.appendChild(b);
 }
+// «План 2027»: годовой план со всеми задачами года (пока только кнопка, вид годового плана подключим следующим шагом)
+function addYearPlanBtn(container,y){
+  const b=document.createElement('button');
+  b.className='per-btn yr-btn yr-plan-btn';
+  b.textContent='План '+y;
+  b.title='Все задачи '+y+' года с разбивкой по кварталам';
+  b.onclick=function(){
+    const t=b.textContent; if(t==='Скоро') return;
+    b.textContent='Скоро'; setTimeout(function(){b.textContent=t;},1500);
+  };
+  container.appendChild(b);
+}
 function renderPeriodBtns(){
   ['perBtns','repPerBtns'].forEach(containerId=>{
     const container=document.getElementById(containerId); container.innerHTML='';
@@ -1030,6 +1042,7 @@ function renderPeriodBtns(){
         yl.title=col?'Показать отчёты и планы '+y:'Скрыть отчёты и планы '+y;
         yl.onclick=function(){ setYearCollapsed(y,!col); renderPeriodBtns(); };
         container.appendChild(yl);
+        if(containerId==='perBtns' && y>=2027 && !col) addYearPlanBtn(container,y);
       }
       lastYear=y;
       if(y && isYearCollapsed(y,maxYear)) return;
@@ -3401,6 +3414,7 @@ body.dark{
 #repBody textarea.ce[readonly]{cursor:default}
 .per-btn.yr-btn{margin-left:8px;border-style:dashed}
 .per-btn.yr-btn.on{border-style:solid}
+.per-btn.yr-plan-btn{margin-left:0;margin-right:8px;border-style:solid;border-color:var(--blue);color:var(--blue)}
 #panel-report tbody td:first-child,#panel-plan tbody td:first-child{overflow-wrap:anywhere;word-break:break-word}
 .per-year-btn{background:none;border:none;cursor:pointer;font-family:inherit;padding:6px 8px;border-radius:6px;color:var(--ds-muted,#666)}
 .per-year-btn:hover{background:var(--ds-fill,#f5f4f4);color:var(--ds-text,#060606)}
